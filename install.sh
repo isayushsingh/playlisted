@@ -26,6 +26,6 @@ cp -R "$DIR/build/$APP_NAME.app" "$DEST"
 open "$DEST"
 
 echo ""
-echo "✓ Playlisted is running — in your notch (Dynamic Island) or as ♪ in the menu bar."
+echo "✓ Playlisted is running — in your notch (Dynamic Island) or in the menu bar."
 echo "  First launch asks which you prefer; switch any time from the ⋯ menu."
 echo "  When macOS asks to let it control Music, click Allow."

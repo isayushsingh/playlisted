@@ -22,6 +22,7 @@ struct WelcomeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
+                GrooveMark().frame(width: 30, height: 30).padding(.bottom, 8)
                 Text("Welcome to Playlisted")
                     .font(.system(size: 22, weight: .bold)).tracking(-0.4)
                 Text("See which of your playlists already have the song that’s playing.")
@@ -108,7 +109,7 @@ private struct ModeCard: View {
                 } else {
                     HStack(spacing: 6) {
                         Spacer()
-                        Image(systemName: "music.note").font(.system(size: 8, weight: .bold))
+                        GrooveMark(color: .white).frame(width: 9, height: 9)
                         Image(systemName: "wifi").font(.system(size: 7))
                         Text("9:41").font(.system(size: 7, weight: .semibold))
                     }

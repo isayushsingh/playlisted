@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- The Playlisted mark: a record cut into list rows. Keep in step with Groove in Views/Groove.swift. -->
+  <defs><mask id="cut"><rect width="100" height="100" fill="#fff"/><g fill="#000"><rect y="27.3" width="100" height="5"/><rect y="42.1" width="100" height="5"/><rect y="56.9" width="100" height="5"/><rect y="71.7" width="100" height="5"/><circle cx="50" cy="50" r="6.9"/></g></mask></defs>
+  <circle cx="50" cy="50" r="50" fill="#111" mask="url(#cut)"/>
+</svg>

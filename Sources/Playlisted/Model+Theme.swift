@@ -17,7 +17,7 @@ extension Model {
                 tint = Color(hue: h, saturation: 0.55, brightness: 0.18)
                 accent = Color(hue: h, saturation: 0.5, brightness: 1)
             } else {
-                tint = Color(white: 0.11); accent = Color(red: 0.98, green: 0.35, blue: 0.45)
+                tint = Color(white: 0.11); accent = .brand
             }
             return
         }

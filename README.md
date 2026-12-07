@@ -160,7 +160,7 @@ Sources/Playlisted
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
 ├── Network.swift            the app's only HTTP helper (artwork, lyrics)
-└── Views/                   NotchView, IslandWide, PanelPlayer, PlaylistSearch, Liquid, RootView, WelcomeView, Components
+└── Views/                   NotchView, IslandWide, PanelPlayer, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
 ```
 
 ## Privacy
@@ -183,7 +183,7 @@ No accounts, no analytics.
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`. The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright).
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`. The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The logo is `Resources/Logo.svg`; the app icon is `Resources/AppIcon.svg`, turned into the icon set with `python3 scripts/render-icons.py`.
 
 ## License
 

@@ -125,17 +125,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             : (n == 0 ? "Not in your playlists" : "In \(n) playlist\(n == 1 ? "" : "s")")
     }
 
-    /// Template image: a music note with a cut-out badge ("+", a count, or none).
+    /// Template image: the Playlisted mark with a cut-out badge ("+", a count, or none).
     func barIcon(badge: String?) -> NSImage {
-        let size = NSSize(width: badge == nil ? 16 : 24, height: 18)
+        let size = NSSize(width: badge == nil ? 18 : 26, height: 18)
         let img = NSImage(size: size, flipped: false) { _ in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
-            if let note = NSImage(systemSymbolName: "music.note", accessibilityDescription: nil)?
-                .withSymbolConfiguration(cfg) {
-                let ns = note.size
-                note.draw(in: NSRect(x: 1, y: (size.height - ns.height) / 2, width: ns.width, height: ns.height))
-            }
+            Groove.draw(in: CGRect(x: 1, y: 1, width: 16, height: 16), ctx: ctx, color: NSColor.black.cgColor)
             if let badge {
                 let d: CGFloat = 12
                 let r = NSRect(x: size.width - d, y: size.height - d, width: d, height: d)

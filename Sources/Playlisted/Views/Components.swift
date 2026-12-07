@@ -77,9 +77,8 @@ struct Thumb: View {
             } else {
                 ZStack {
                     m.tint
-                    Image(systemName: "music.note")
-                        .font(.system(size: size * 0.45, weight: .semibold))
-                        .foregroundStyle(m.accent)
+                    GrooveMark(color: m.accent)
+                        .frame(width: size * 0.5, height: size * 0.5)
                 }
             }
         }

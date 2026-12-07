@@ -18,7 +18,9 @@
   }
   a { color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   a:hover { background: #000; color: #fff; text-decoration: none; }
-  h1 { font-size: clamp(56px, 13vw, 112px); line-height: .9; letter-spacing: -.05em; margin: 0 0 24px; }
+  h1 { font-size: clamp(56px, 13vw, 112px); line-height: .9; letter-spacing: -.055em; margin: 0 0 24px;
+       display: flex; align-items: center; gap: .2em; }
+  h1 svg { width: .78em; height: .78em; flex: none; }
   h2 {
     font: bold 13px/1 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em;
     border-top: 3px solid #000; padding-top: 10px; margin: 64px 0 20px;
@@ -40,7 +42,7 @@
 </head>
 <body>
 
-<h1>Playlisted</h1>
+<h1><svg viewBox="0 0 100 100" aria-hidden="true"><mask id="cut"><rect width="100" height="100" fill="#fff"/><g fill="#000"><rect y="27.3" width="100" height="5"/><rect y="42.1" width="100" height="5"/><rect y="56.9" width="100" height="5"/><rect y="71.7" width="100" height="5"/><circle cx="50" cy="50" r="6.9"/></g></mask><circle cx="50" cy="50" r="50" fill="#000" mask="url(#cut)"/></svg>playlisted</h1>
 
 <p class="q">Is this song already in one of my playlists?</p>
 
