@@ -3,234 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playlisted — already saved that song? Know instantly.</title>
-<meta name="description" content="A Dynamic Island for Apple Music on your MacBook's notch: see which of your playlists already have the song that's playing, add it in a click, and sing along with live lyrics.">
+<title>Playlisted</title>
+<meta name="description" content="A small macOS app for Apple Music. It sits in your MacBook's notch and tells you which of your playlists already have the song that's playing.">
 <meta property="og:title" content="Playlisted">
-<meta property="og:description" content="Already saved that song? Know instantly. A Dynamic Island for Apple Music on macOS.">
+<meta property="og:description" content="Is this song already in one of my playlists? A small macOS app for Apple Music.">
 <meta property="og:image" content="assets/hero.png">
 <link rel="icon" href="assets/icon.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.min.css">
 <style>
-  :root {
-    --bg: #0c0a13; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.08);
-    --text: #f4f2f8; --dim: rgba(244,242,248,.62); --pink: #ff5c86; --violet: #b77dff; --green: #4cf28c;
+  * { box-sizing: border-box; }
+  html { background: #fff; color: #000; }
+  body {
+    margin: 0 auto; padding: 40px 20px 80px; max-width: 760px;
+    font: 17px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { font-family: "Inter Variable", "Inter", -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text);
-         -webkit-font-smoothing: antialiased; line-height: 1.5; overflow-x: hidden; }
-  a { color: inherit; text-decoration: none; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
-
-  .glow { position: absolute; border-radius: 50%; filter: blur(120px); opacity: .55; pointer-events: none; z-index: 0; }
-
-  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(18px); background: rgba(12,10,19,.6); border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; align-items: center; height: 62px; gap: 12px; }
-  nav img { width: 30px; height: 30px; }
-  nav b { font-weight: 700; letter-spacing: -.2px; }
-  nav .links { margin-left: auto; display: flex; gap: 26px; align-items: center; font-size: 14px; color: var(--dim); }
-  nav .links a:hover { color: var(--text); }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px;
-         background: var(--text); color: #120d1f; transition: transform .15s ease, box-shadow .15s ease; }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,92,134,.35); }
-  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  nav .btn { padding: 7px 14px; font-size: 13px; }
-
-  header { position: relative; padding: 90px 0 70px; }
-  header .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 1; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .4px; color: var(--dim);
-             padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
-  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-  h1 { font-size: clamp(42px, 6vw, 72px); line-height: 1.02; letter-spacing: -2.6px; font-weight: 800; margin: 22px 0 20px; }
-  h1 em { font-style: normal; background: linear-gradient(90deg, var(--pink), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lede { font-size: 19px; color: var(--dim); max-width: 640px; margin: 0 auto; }
-  .cta { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
-  .shot { position: relative; margin-top: 56px; width: 100%; display: flex; justify-content: center; }
-  .shot img { width: 760px; max-width: 100%; display: block; animation: float 6s ease-in-out infinite; }
-  .wide { width: 100%; border-radius: 22px; border: 1px solid var(--line); display: block; }
-  @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
-
-  section { padding: 80px 0; position: relative; }
-  h2 { font-size: clamp(30px, 4vw, 42px); letter-spacing: -1.4px; line-height: 1.1; font-weight: 800; }
-  .sub { color: var(--dim); font-size: 17px; margin-top: 12px; max-width: 560px; }
-
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
-  .card { padding: 26px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
-  .card:hover { border-color: rgba(255,255,255,.18); transform: translateY(-2px); }
-  .card .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 16px;
-              background: linear-gradient(135deg, rgba(255,92,134,.22), rgba(183,125,255,.22)); border: 1px solid rgba(255,255,255,.1); }
-  .card h3 { font-size: 16px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 6px; }
-  .card p { font-size: 14px; color: var(--dim); }
-
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
-  .split img { width: 100%; border-radius: 22px; border: 1px solid var(--line); }
-  .steps { margin-top: 28px; display: grid; gap: 18px; }
-  .step { display: flex; gap: 16px; }
-  .step span { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
-               background: var(--card); border: 1px solid var(--line); }
-  .step b { display: block; font-size: 15px; }
-  .step p { color: var(--dim); font-size: 14px; }
-
-  .install { text-align: center; }
-  .term { margin: 34px auto 0; max-width: 720px; text-align: left; border-radius: 16px; background: #15111f; border: 1px solid var(--line); overflow: hidden; }
-  .term .bar { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  .term .bar i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.14); }
-  .term .row { display: flex; align-items: center; gap: 12px; padding: 16px 18px; font: 500 14px/1.5 "SF Mono", ui-monospace, Menlo, monospace; }
-  .term .row + .row { border-top: 1px solid var(--line); }
-  .term code { flex: 1; overflow-x: auto; white-space: nowrap; }
-  .term code::before { content: "$ "; color: var(--pink); }
-  .copy { flex: none; font: 600 12px "Inter Variable", sans-serif; color: var(--dim); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
-          background: transparent; cursor: pointer; }
-  .copy:hover { color: var(--text); }
-  .note { color: var(--dim); font-size: 14px; margin-top: 18px; }
-  .note b { color: var(--text); font-weight: 600; }
-  .note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-
-  .privacy { margin: 0 auto; max-width: 720px; text-align: center; padding: 36px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
-  .privacy p { color: var(--dim); margin-top: 10px; }
-
-  footer { padding: 40px 0 60px; color: var(--dim); font-size: 13px; }
-  footer .wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
-  footer .r { margin-left: auto; }
-
-  @media (max-width: 860px) {
-    .split { grid-template-columns: 1fr; }
-    .grid { grid-template-columns: 1fr 1fr; }
-    nav .links a:not(.btn) { display: none; }
+  a { color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { background: #000; color: #fff; text-decoration: none; }
+  h1 { font-size: clamp(56px, 13vw, 112px); line-height: .9; letter-spacing: -.05em; margin: 0 0 24px; }
+  h2 {
+    font: bold 13px/1 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em;
+    border-top: 3px solid #000; padding-top: 10px; margin: 64px 0 20px;
   }
-  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  p, ul, ol { margin: 0 0 16px; }
+  ul, ol { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  .q { font-size: 24px; line-height: 1.3; margin-bottom: 20px; }
+  .meta, figcaption, footer, code, pre { font-family: ui-monospace, Menlo, monospace; }
+  .meta { font-size: 14px; }
+  .meta a { margin-right: 14px; }
+  figure { margin: 32px 0; }
+  img { display: block; width: 100%; border: 2px solid #000; }
+  figcaption { font-size: 13px; margin-top: 8px; }
+  code { font-size: .88em; background: #eee; padding: 1px 4px; }
+  pre { background: #000; color: #fff; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; margin: 0 0 16px; }
+  footer { border-top: 3px solid #000; margin-top: 64px; padding-top: 10px; font-size: 13px; }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="wrap">
-    <img src="assets/icon.png" alt="">
-    <b>Playlisted</b>
-    <div class="links">
-      <a href="#features">Features</a>
-      <a href="#lyrics">Lyrics</a>
-      <a href="#how">How it works</a>
-      <a href="#install">Install</a>
-      <a class="btn" href="https://github.com/isayushsingh/playlisted">★ GitHub</a>
-    </div>
-  </div>
-</nav>
+<h1>Playlisted</h1>
 
-<header>
-  <div class="glow" style="width:520px;height:520px;background:#7a2a86;left:-120px;top:-80px"></div>
-  <div class="glow" style="width:460px;height:460px;background:#b3324f;right:-60px;top:40px"></div>
-  <div class="glow" style="width:420px;height:420px;background:#1d3f8f;right:20%;bottom:-260px"></div>
-  <div class="wrap">
-    <div>
-      <span class="eyebrow"><i></i> Free &amp; open source · macOS 13+</span>
-      <h1>Already saved that song?<br><em>Know instantly.</em></h1>
-      <p class="lede">A Dynamic Island for Apple Music on your MacBook's notch. See which of your playlists already have the song that's playing, even from Top 100 or radio. Add it to one in a click, and sing along with live lyrics.</p>
-      <div class="cta">
-        <a class="btn" href="#install">Install for Mac</a>
-        <a class="btn ghost" href="https://github.com/isayushsingh/playlisted">View source</a>
-      </div>
-    </div>
-    <div class="shot"><img src="assets/island.png" alt="Playlisted expanded in the notch: artwork and controls on the left, the playlists that have the song on the right"></div>
-  </div>
-</header>
+<p class="q">Is this song already in one of my playlists?</p>
 
-<section id="features">
-  <div class="wrap">
-    <h2>Everything you need.<br>Nothing you don't.</h2>
-    <p class="sub">One glance at the notch tells you whether to hit “Add to Playlist”, and a hover turns it into a beautiful now-playing player.</p>
-    <div class="grid">
-      <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v2.5a1.5 1.5 0 0 0 1.5 1.5h3A1.5 1.5 0 0 0 15 6.5V4"/></svg></div>
-        <h3>Lives in the notch</h3><p>Album art and a saved badge sit beside the notch. Hover and it grows into a full player, Dynamic Island style.</p></div>
-      <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
-        <h3>Saved, at a glance</h3><p>A green count when the song is already in your playlists, an orange ＋ when it isn’t. New songs get a quick peek.</p></div>
-      <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6M10.5 7.5v6M7.5 10.5h6"/></svg></div>
-        <h3>Add in a click</h3><p>Search your playlists, press Return, done. Works for streamed songs too, and never adds a duplicate.</p></div>
-      <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-        <h3>Sing along</h3><p>Optional live lyrics under the notch: one line at a time, in time with the song.</p></div>
-      <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div>
-        <h3>Works from anywhere</h3><p>Top 100, radio, autoplay, a friend’s playlist. Songs are matched against your own playlists, ignoring “feat.” and “Remastered”.</p></div>
-      <div class="card"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
-        <h3>Native and light</h3><p>Swift and SwiftUI, Liquid Glass on macOS 26, no accounts, no tracking. Prefer the menu bar? There’s a mode for that.</p></div>
-    </div>
-  </div>
-</section>
+<p class="meta">
+  macOS app for Apple Music. free, open source (MIT).<br>
+  <a href="https://github.com/isayushsingh/playlisted">source</a>
+  <a href="https://github.com/isayushsingh/playlisted/releases/latest">download</a>
+  <a href="#install">install</a>
+</p>
 
-<section id="lyrics">
-  <div class="wrap">
-    <h2>Working? Sing along.</h2>
-    <p class="sub">Turn on lyrics and a slim line under the notch keeps up with the song, so a glance is all it takes.</p>
-    <p style="margin-top:34px"><img class="wide" src="assets/lyrics.png" alt="Lyrics strip under the notch above a code editor"></p>
-  </div>
-</section>
+<figure>
+  <img src="assets/island.png" alt="Playlisted open in the notch: artwork and controls on the left, the playlists that have the song on the right">
+  <figcaption>fig. 1: hover the notch. left is the player, right is where the song is saved.</figcaption>
+</figure>
 
-<section id="how">
-  <div class="wrap split">
-    <div>
-      <img src="assets/add.png" alt="Searching playlists in the expanded island" style="width:100%;border:none;border-radius:0">
-      <img src="assets/states.png" alt="Collapsed island states and the peek on a new song" style="width:100%;border-radius:22px;margin-top:16px;border:none">
-    </div>
-    <div>
-      <h2>How it works</h2>
-      <div class="steps">
-        <div class="step"><span>1</span><div><b>It indexes your playlists</b><p>It reads the titles and artists in your playlists locally, in one quick pass, and again whenever you leave Music.</p></div></div>
-        <div class="step"><span>2</span><div><b>It hears every track change</b><p>Music announces each new song, including streamed ones. Playlisted matches it instantly.</p></div></div>
-        <div class="step"><span>3</span><div><b>You see the answer</b><p>A badge beside the notch, and on hover the playlists that have it. Click one to open it in Music.</p></div></div>
-        <div class="step"><span>4</span><div><b>Add it if it’s new</b><p>Search, press Return, and it’s in. Streamed songs are added to your library first, just like Music does.</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
+<h2>Why</h2>
 
-<section id="menubar">
-  <div class="wrap split">
-    <div>
-      <h2>No notch? Menu bar it.</h2>
-      <p class="sub">Choose the menu bar on first launch, or switch any time. Same look, same controls, same one-click add. The icon shows the count too.</p>
-      <p style="margin-top:28px"><img src="assets/badges.png" alt="Menu-bar badge states" style="width:100%;max-width:420px;border-radius:14px"></p>
-    </div>
-    <img src="assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips">
-  </div>
-</section>
+<p>I listen to a lot of public playlists and radio in Apple Music. When a good song comes on, I can never remember if I've already saved it somewhere. Music won't tell you unless you try to add it, and for songs that aren't in your library it can't tell you at all.</p>
 
-<section id="install" class="install">
-  <div class="wrap">
-    <h2>Install in one line</h2>
-    <p class="sub" style="margin-left:auto;margin-right:auto">Builds on your Mac in about a minute. Needs macOS 13+ and Apple's free command line tools.</p>
-    <div class="term">
-      <div class="bar"><i></i><i></i><i></i></div>
-      <div class="row"><code>xcode-select --install</code><button class="copy">Copy</button></div>
-      <div class="row"><code>curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash</code><button class="copy">Copy</button></div>
-    </div>
-    <p class="note">Pick <b>Dynamic Island</b> or <b>Menu Bar</b>, then click <b>Allow</b> when macOS asks to let <b>Playlisted</b> control <b>Music</b>.<br>
-      Want just one player? <b>System Settings → Control Center → Now Playing → Don't Show</b>.<br>
-      Rather not build it? <a href="https://github.com/isayushsingh/playlisted/releases/latest">Download the app</a>. It isn't notarized, so the first time, click <b>Open Anyway</b> in <b>System Settings → Privacy &amp; Security</b>.</p>
-  </div>
-</section>
+<p>So I made this. It sits in the notch and answers that one question, all the time.</p>
 
-<section>
-  <div class="wrap">
-    <div class="privacy">
-      <h2 style="font-size:28px">Private by design</h2>
-      <p>Your library never leaves your Mac. The only requests it makes are the current song's title and artist: to Apple's public search for the cover art, and, only if you turn lyrics on, to <a href="https://lrclib.net" style="text-decoration:underline">LRCLIB</a> for the lyrics. No accounts, no analytics.</p>
-    </div>
-  </div>
-</section>
+<h2>What it does</h2>
+
+<ul>
+  <li>Album art on the left of the notch, a badge on the right. A number means it's in that many of your playlists. A <b>+</b> means it isn't.</li>
+  <li>Hover to open it: play/pause, skip, seek, and the list of playlists that have the song. Click one to open it in Music.</li>
+  <li><b>+ Add</b> lets you search your playlists and add the song. Works for streamed songs too. It won't add a duplicate.</li>
+  <li>Works whatever is playing: Top 100, radio, autoplay, someone else's playlist.</li>
+  <li>Matching ignores "feat.", "Remastered", accents and punctuation.</li>
+  <li>Optional lyrics: one line under the notch, in time with the song.</li>
+  <li>No notch? It can live in the menu bar instead.</li>
+</ul>
+
+<figure>
+  <img src="assets/add.png" alt="Searching playlists for 'chill' in the expanded island">
+  <figcaption>fig. 2: adding a song. type, press return.</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/lyrics.png" alt="Lyrics strip under the notch above a code editor">
+  <figcaption>fig. 3: lyrics, if you want them.</figcaption>
+</figure>
+
+<figure>
+  <img src="assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips" style="max-width:460px">
+  <figcaption>fig. 4: menu bar mode.</figcaption>
+</figure>
+
+<h2 id="install">Install</h2>
+
+<p>Needs macOS 13 or later and Apple's free command line tools. This builds it on your Mac, which takes about a minute:</p>
+
+<pre>xcode-select --install
+curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash</pre>
+
+<p>On first launch, pick notch or menu bar, then click <b>Allow</b> when macOS asks if Playlisted can control Music. That's how it reads your playlists.</p>
+
+<p>Or <a href="https://github.com/isayushsingh/playlisted/releases/latest">download the app</a>. It isn't notarized (I don't have a paid Apple developer account), so the first time macOS blocks it. Go to System Settings &rarr; Privacy &amp; Security and click <b>Open Anyway</b>. You only do this once.</p>
+
+<p>Tip: hide Apple's own now-playing icon in System Settings &rarr; Control Center &rarr; Now Playing &rarr; Don't Show.</p>
+
+<h2>Privacy</h2>
+
+<p>Your library stays on your Mac. The app only sends the current song's title and artist: to Apple's public iTunes search for the cover art, and to <a href="https://lrclib.net">LRCLIB</a> for lyrics if you turned them on. No accounts, no analytics.</p>
+
+<h2>Known limits</h2>
+
+<ul>
+  <li>Apple Music only. Spotify's API doesn't allow this for small apps anymore.</li>
+  <li>Smart playlists are skipped.</li>
+  <li>It matches by title and artist, so a live version with the same name counts as saved.</li>
+  <li>Lyrics come from LRCLIB, so some songs don't have them.</li>
+</ul>
+
+<p>Bugs and ideas: <a href="https://github.com/isayushsingh/playlisted/issues">open an issue</a>.</p>
 
 <footer>
-  <div class="wrap">
-    <img src="assets/icon.png" alt="" width="22" height="22">
-    <span>Playlisted · MIT License · Made by Ayush Singh</span>
-    <span class="r">Not affiliated with Apple. Lyrics by LRCLIB. Screenshots show illustrative songs and lyrics.</span>
-  </div>
+  made by Ayush Singh, 2026. MIT license.<br>
+  not affiliated with Apple. screenshots are mockups with made-up songs.
 </footer>
 
-<script>
-  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
-    const t = b.previousElementSibling.textContent;
-    try { navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1400); } catch (e) {}
-  }));
-</script>
 </body>
 </html>
