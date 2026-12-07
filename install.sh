@@ -1,10 +1,10 @@
 #!/bin/bash
 # Playlisted installer — builds from source and installs to ~/Applications.
 #   From a clone:   ./install.sh
-#   One-liner:      curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/playlisted/main/install.sh | bash
+#   One-liner:      curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash
 set -euo pipefail
 
-REPO="https://github.com/YOUR_GITHUB_USERNAME/playlisted.git"
+REPO="https://github.com/isayushsingh/playlisted.git"
 APP_NAME="Playlisted"
 DEST="$HOME/Applications/$APP_NAME.app"
 

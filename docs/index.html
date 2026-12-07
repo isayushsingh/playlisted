@@ -85,6 +85,7 @@
   .copy:hover { color: var(--text); }
   .note { color: var(--dim); font-size: 14px; margin-top: 18px; }
   .note b { color: var(--text); font-weight: 600; }
+  .note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
   .privacy { margin: 0 auto; max-width: 720px; text-align: center; padding: 36px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
   .privacy p { color: var(--dim); margin-top: 10px; }
@@ -112,7 +113,7 @@
       <a href="#lyrics">Lyrics</a>
       <a href="#how">How it works</a>
       <a href="#install">Install</a>
-      <a class="btn" href="https://github.com/YOUR_GITHUB_USERNAME/playlisted">★ GitHub</a>
+      <a class="btn" href="https://github.com/isayushsingh/playlisted">★ GitHub</a>
     </div>
   </div>
 </nav>
@@ -128,7 +129,7 @@
       <p class="lede">A Dynamic Island for Apple Music on your MacBook's notch. See which of your playlists already have the song that's playing, even from Top 100 or radio. Add it to one in a click, and sing along with live lyrics.</p>
       <div class="cta">
         <a class="btn" href="#install">Install for Mac</a>
-        <a class="btn ghost" href="https://github.com/YOUR_GITHUB_USERNAME/playlisted">View source</a>
+        <a class="btn ghost" href="https://github.com/isayushsingh/playlisted">View source</a>
       </div>
     </div>
     <div class="shot"><img src="assets/island.png" alt="Playlisted expanded in the notch: artwork and controls on the left, the playlists that have the song on the right"></div>
@@ -200,10 +201,11 @@
     <div class="term">
       <div class="bar"><i></i><i></i><i></i></div>
       <div class="row"><code>xcode-select --install</code><button class="copy">Copy</button></div>
-      <div class="row"><code>curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/playlisted/main/install.sh | bash</code><button class="copy">Copy</button></div>
+      <div class="row"><code>curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash</code><button class="copy">Copy</button></div>
     </div>
     <p class="note">Pick <b>Dynamic Island</b> or <b>Menu Bar</b>, then click <b>Allow</b> when macOS asks to let <b>Playlisted</b> control <b>Music</b>.<br>
-      Want just one player? <b>System Settings → Control Center → Now Playing → Don't Show</b>.</p>
+      Want just one player? <b>System Settings → Control Center → Now Playing → Don't Show</b>.<br>
+      Rather not build it? <a href="https://github.com/isayushsingh/playlisted/releases/latest">Download the app</a>. It isn't notarized, so the first time, click <b>Open Anyway</b> in <b>System Settings → Privacy &amp; Security</b>.</p>
   </div>
 </section>
 

@@ -10,9 +10,3 @@ DerivedData/
 .vscode/
 .idea/
 .DS_Store
-
-# Local assistant / agent files
-CLAUDE.md
-CLAUDE.local.md
-.claude/
-AGENTS.md

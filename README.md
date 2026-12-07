@@ -14,7 +14,7 @@
   <a href="#features">Features</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="https://YOUR_GITHUB_USERNAME.github.io/playlisted/">Website</a>
+  <a href="https://isayushsingh.github.io/playlisted/">Website</a>
 </p>
 
 <p align="center">
@@ -84,7 +84,7 @@ No notch, or prefer the menu bar? Pick **Menu Bar** on the welcome screen (or la
 **Requirements:** macOS 13 Ventura or later, the Music app, and Apple's free command line tools (`xcode-select --install`). The Dynamic Island needs a MacBook with a notch; everything else works on any Mac.
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/playlisted.git
+git clone https://github.com/isayushsingh/playlisted.git
 cd playlisted
 ./install.sh
 ```
@@ -92,7 +92,7 @@ cd playlisted
 or in one line:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/playlisted/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash
 ```
 
 This builds the app on your Mac, copies it to `~/Applications`, and starts it. On first launch:
@@ -101,9 +101,27 @@ This builds the app on your Mac, copies it to `~/Applications`, and starts it. O
 2. When macOS asks whether **Playlisted** may control **Music**, click **Allow**. That's how it reads your playlists and controls playback.
 3. Optional: turn on **⋯ › Open at Login** and **⋯ › Show Lyrics**.
 
+### Or download the app
+
+Don't want to build it? Download `Playlisted.zip` from the [latest release](https://github.com/isayushsingh/playlisted/releases/latest), unzip it and move **Playlisted** to your Applications folder.
+
+The app isn't notarized by Apple (that needs a paid developer account), so macOS blocks it the first time:
+
+1. Open **Playlisted**. When macOS says it can't verify the app, click **Done** (on older macOS, **OK**). Don't move it to the Bin.
+2. Go to **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to the message about Playlisted.
+3. Click **Open Anyway** again and enter your password. macOS remembers this, so you only do it once.
+
+If macOS says the app is damaged instead, remove the download flag in Terminal and open it again:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Playlisted.app
+```
+
+The source is all in this repository, and building it yourself (above) avoids the warning entirely.
+
 > **Tip:** to keep just one music player at the top of your screen, hide Apple's: **System Settings → Control Center → Now Playing → Don't Show in Menu Bar**.
 
-To update, pull the latest code and run `./install.sh` (or `make install`) again. Your settings are kept. Because the app is built locally and not notarized, macOS may ask for the Music permission again after an update.
+To update, pull the latest code and run `./install.sh` (or `make install`) again, or download the new release and replace the app. Your settings are kept. Because the app isn't notarized, macOS may ask for the Music permission again after an update.
 
 ### Other commands
 
@@ -161,7 +179,7 @@ No accounts, no analytics.
 - Matching is by title and artist, so a live or remixed version with the same title can show as saved.
 - If two playlists share a name, adding goes to the first one.
 - Lyrics are community-sourced; some songs are missing or slightly out of time.
-- The app is built locally and ad-hoc signed; it isn't notarized.
+- The app is ad-hoc signed, not notarized, so a downloaded copy needs **Open Anyway** once (see [Install](#install)).
 
 ## Contributing
 
