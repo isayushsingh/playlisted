@@ -60,7 +60,9 @@ extension Model {
         menu.addItem(ClosureItem("Automation Settings…") { [weak self] in self?.openPrivacy() })
         menu.addItem(.separator())
         menu.addItem(ClosureItem("Quit Playlisted") { NSApp.terminate(nil) })
-        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        // Open after the click that asked for it has finished, not inside its handling.
+        let at = NSEvent.mouseLocation
+        DispatchQueue.main.async { menu.popUp(positioning: nil, at: at, in: nil) }
     }
 }
 

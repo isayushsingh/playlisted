@@ -27,6 +27,9 @@ struct GlassButton: View {
                 .frame(width: 24, height: 24)
                 .liquidGlass(Circle(), interactive: true)
                 .overlay(Circle().strokeBorder(.white.opacity(hover ? 0.3 : 0.08)))
+                // The whole circle is clickable, not just the symbol's pixels: a plain-style
+                // button only hit-tests what it draws, and the glass doesn't count.
+                .contentShape(Circle())
                 .scaleEffect(hover ? 1.08 : 1)
         }
         .buttonStyle(.plain)

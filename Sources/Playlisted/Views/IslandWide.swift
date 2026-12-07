@@ -183,6 +183,7 @@ private struct SavedSection: View {
                 Label(e + " — tap to allow", systemImage: "lock.fill")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.orange)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         } else if m.nowTitle == nil {
