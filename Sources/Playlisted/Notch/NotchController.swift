@@ -1,0 +1,266 @@
+//
+//  NotchController.swift
+//  Playlisted
+//
+//  Dynamic-Island-style UI around the MacBook notch: a black shape that merges with the
+//  notch, shows art + saved badge beside it, peeks on song change and expands on hover.
+//
+
+import AppKit
+import Combine
+import SwiftUI
+
+@MainActor
+final class NotchVM: ObservableObject {
+    enum Mode { case collapsed, peek, expanded }
+    enum Page { case main, add }
+    @Published var mode: Mode = .collapsed
+    @Published var page: Page = .main
+    @Published var notchW: CGFloat = 200
+    @Published var notchH: CGFloat = 32
+    /// Size of the black shape as laid out by SwiftUI (used for hover hit-testing).
+    var shapeSize: CGSize = .zero
+}
+
+/// Borderless, click-through-when-collapsed window pinned above the menu bar.
+final class NotchWindow: NSPanel {
+    init() {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                   backing: .buffered, defer: false)
+        isFloatingPanel = true
+        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = false
+        ignoresMouseEvents = true
+        acceptsMouseMovedEvents = true
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        isReleasedWhenClosed = false
+    }
+    /// Keyboard focus only while the add list (with its search box) is open: the island opens
+    /// on hover and must not steal typing otherwise.
+    var allowKey = false
+    override var canBecomeKey: Bool { allowKey }
+    override var canBecomeMain: Bool { false }
+    // Allow sitting over the menu bar.
+    override func constrainFrameRect(_ r: NSRect, to s: NSScreen?) -> NSRect { r }
+}
+
+/// Buttons work on the first click even though the window never becomes key.
+final class FirstMouseHostingView<V: View>: NSHostingView<V> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+@MainActor
+final class NotchController {
+    let m: Model
+    let vm = NotchVM()
+    var window: NotchWindow?
+    var enabled = false
+    var monitors: [Any] = []
+    var observers: [Any] = []
+    var pendingExpand: DispatchWorkItem?
+    var peekEnd: DispatchWorkItem?
+    var syncTimer: Timer?
+    /// Polls the pointer while expanded: mouse-moved events stop arriving once the pointer is
+    /// over our (never-key) window, so events alone can't tell when it leaves.
+    var trackTimer: Timer?
+    var lastInside = Date()
+    var expandedAt = Date()
+    var menuOpen = false
+    var lastSong: String?
+    var pageSub: AnyCancellable?
+    var resignObserver: Any?
+    var midX: CGFloat = 0
+    var topY: CGFloat = 0
+    /// Room for the largest expanded shape plus its shadow.
+    let winSize = NSSize(width: NW + 140, height: 680)
+
+    init(model: Model) { m = model }
+
+    func setEnabled(_ on: Bool) {
+        if on == enabled { if on { layoutOnScreen() }; return }
+        enabled = on
+        if on {
+            layoutOnScreen()
+            let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
+            if let g = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self] _ in
+                MainActor.assumeIsolated { self?.mouseMoved(NSEvent.mouseLocation) }
+            }) { monitors.append(g) }
+            if let l = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] e in
+                MainActor.assumeIsolated { self?.mouseMoved(NSEvent.mouseLocation) }
+                return e
+            }) { monitors.append(l) }
+            let nc = NotificationCenter.default
+            observers.append(nc.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.menuOpen = true }
+            })
+            observers.append(nc.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.menuOpen = false; self?.lastInside = Date() }
+            })
+        } else {
+            collapse()
+            monitors.forEach(NSEvent.removeMonitor); monitors = []
+            observers.forEach(NotificationCenter.default.removeObserver); observers = []
+            window?.orderOut(nil)
+        }
+    }
+
+    func layoutOnScreen() {
+        guard enabled, let s = notchScreen() else {
+            window?.orderOut(nil)
+            return
+        }
+        let left = s.auxiliaryTopLeftArea ?? .zero
+        let right = s.auxiliaryTopRightArea ?? .zero
+        vm.notchW = s.frame.width - left.width - right.width
+        vm.notchH = s.safeAreaInsets.top
+        midX = s.frame.minX + left.width + vm.notchW / 2
+        topY = s.frame.maxY
+        if window == nil {
+            let w = NotchWindow()
+            let host = FirstMouseHostingView(rootView: NotchView(m: m, vm: vm))
+            host.wantsLayer = true
+            host.layer?.backgroundColor = .clear
+            w.contentView = host
+            window = w
+            // Take focus for the search box when the add list opens; give it back when it closes.
+            pageSub = vm.$page.dropFirst().removeDuplicates().sink { [weak self] page in
+                DispatchQueue.main.async { page == .add ? self?.takeKey() : self?.dropKey() }
+            }
+            // Clicking another app while searching: let go and close.
+            resignObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didResignKeyNotification, object: w, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.vm.mode == .expanded else { return }
+                    if !self.shapeRect.insetBy(dx: -12, dy: -12).contains(NSEvent.mouseLocation) { self.collapse() }
+                }
+            }
+        }
+        window?.setFrame(NSRect(x: midX - winSize.width / 2, y: topY - winSize.height,
+                                width: winSize.width, height: winSize.height), display: true)
+        window?.orderFrontRegardless()
+    }
+
+    // MARK: Hover
+
+    /// Screen rect of the notch plus the ears beside it.
+    var collapsedRect: NSRect {
+        let w = vm.notchW + 2 * earWidth(vm.notchH)
+        return NSRect(x: midX - w / 2, y: topY - vm.notchH, width: w, height: vm.notchH + 2)
+    }
+
+    /// Screen rect of the black shape as currently laid out. While expanded it is never smaller
+    /// than a sane minimum, in case SwiftUI hasn't reported the new size yet.
+    var shapeRect: NSRect {
+        var s = vm.shapeSize
+        if vm.mode == .expanded {
+            s.width = max(s.width, NW + 28)
+            s.height = max(s.height, vm.notchH + 130)
+        }
+        return NSRect(x: midX - s.width / 2, y: topY - s.height, width: s.width, height: s.height + 2)
+    }
+
+    /// Only opens the island; closing is handled by `track()` while expanded.
+    func mouseMoved(_ p: NSPoint) {
+        guard enabled, vm.mode != .expanded else { return }
+        let inside = collapsedRect.contains(p) || (vm.mode == .peek && shapeRect.contains(p))
+        if inside {
+            guard pendingExpand == nil else { return }
+            let w = DispatchWorkItem { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.pendingExpand = nil
+                    let q = NSEvent.mouseLocation
+                    if self.collapsedRect.contains(q) || (self.vm.mode == .peek && self.shapeRect.contains(q)) { self.expand() }
+                }
+            }
+            pendingExpand = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
+        } else {
+            pendingExpand?.cancel(); pendingExpand = nil
+        }
+    }
+
+    func track() {
+        guard vm.mode == .expanded else { return }
+        let p = NSEvent.mouseLocation
+        let now = Date()
+        if menuOpen || window?.isKeyWindow == true || shapeRect.insetBy(dx: -12, dy: -12).contains(p) || collapsedRect.contains(p)
+            || now.timeIntervalSince(expandedAt) < 0.6 {   // grace while the shape grows
+            lastInside = now
+        } else if now.timeIntervalSince(lastInside) > 0.4 {
+            collapse()
+        }
+    }
+
+    func expand() {
+        guard vm.mode != .expanded else { return }
+        peekEnd?.cancel()
+        m.willShow()
+        vm.page = .main
+        vm.mode = .expanded
+        expandedAt = Date()
+        lastInside = Date()
+        window?.ignoresMouseEvents = false
+        syncTimer?.invalidate()
+        syncTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.m.syncPlayback() }
+        }
+        trackTimer?.invalidate()
+        let t = Timer(timeInterval: 0.08, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.track() }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        trackTimer = t
+    }
+
+    func takeKey() {
+        guard vm.mode == .expanded, let w = window else { return }
+        w.allowKey = true
+        w.makeKey()
+    }
+
+    /// Give keyboard focus back to whatever app had it.
+    func dropKey() {
+        guard let w = window else { return }
+        w.allowKey = false
+        if w.isKeyWindow {
+            w.orderOut(nil)
+            w.orderFrontRegardless()
+        }
+    }
+
+    func collapse() {
+        dropKey()
+        syncTimer?.invalidate(); syncTimer = nil
+        trackTimer?.invalidate(); trackTimer = nil
+        window?.ignoresMouseEvents = true
+        vm.mode = .collapsed
+        vm.page = .main
+    }
+
+    // MARK: Peek on song change
+
+    func modelChanged() {
+        let key = m.nowTitle.map { $0 + "|" + m.nowArtist }
+        guard key != lastSong else { return }
+        lastSong = key
+        // Never leave the add list open for a song other than the one it was opened for.
+        if vm.page == .add { vm.page = .main }
+        guard enabled, key != nil, vm.mode == .collapsed, window?.isVisible == true else { return }
+        vm.mode = .peek
+        peekEnd?.cancel()
+        let w = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                if self?.vm.mode == .peek { self?.vm.mode = .collapsed }
+            }
+        }
+        peekEnd = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5, execute: w)
+    }
+}
+
+/// Width of the "ear" beside the notch that holds the art / badge.
+func earWidth(_ notchH: CGFloat) -> CGFloat { notchH + 4 }

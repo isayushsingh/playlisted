@@ -1,0 +1,221 @@
+//
+//  AppDelegate.swift
+//  Playlisted
+//
+//  Menu-bar icon and panel, first-run welcome, and switching between island and menu bar.
+//
+
+import AppKit
+import SwiftUI
+import Combine
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    let panel = FloatingPanel()
+    let model = Model()
+    lazy var notch = NotchController(model: model)
+    var host: NSHostingController<RootView>!
+    var bag: AnyCancellable?
+    var clickMonitor: Any?
+    var keyMonitor: Any?
+    var syncTimer: Timer?
+    var resizeObserver: Any?
+    var topY: CGFloat = 0
+    var welcome: NSWindow?
+    var appliedMode: DisplayMode?
+    var screenObserver: Any?
+    var anchorX: CGFloat = 0
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        host = NSHostingController(rootView: RootView(m: model))
+        host.sizingOptions = .preferredContentSize
+        host.view.wantsLayer = true
+        host.view.layer?.backgroundColor = .clear
+        panel.contentViewController = host
+
+        resizeObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResizeNotification, object: panel, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reposition() }
+        }
+        if let b = item.button {
+            b.target = self
+            b.action = #selector(toggle(_:))
+            b.imagePosition = .imageOnly
+        }
+        bag = model.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.updateBar()
+                self.notch.modelChanged()
+                if self.model.displayMode != self.appliedMode { self.applyMode() }
+            }
+        }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.applyMode() } }
+        model.applyArt(nil)
+        updateBar()
+        if model.displayMode == nil {
+            item.isVisible = false
+            showWelcome()
+        } else {
+            applyMode()
+            model.start()
+        }
+    }
+
+    /// Island when chosen and a notch screen is present; otherwise the menu-bar icon.
+    func applyMode() {
+        guard let mode = model.displayMode else { return }
+        appliedMode = mode
+        let island = mode == .island && hasNotch()
+        item.isVisible = !island
+        if island && panel.isVisible { hide() }
+        notch.setEnabled(island)
+    }
+
+    // MARK: First run
+
+    func showWelcome() {
+        let view = WelcomeView(notch: hasNotch()) { [weak self] choice in self?.finishWelcome(choice) }
+        let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView],
+                         backing: .buffered, defer: false)
+        w.titlebarAppearsTransparent = true
+        w.titleVisibility = .hidden
+        w.isMovableByWindowBackground = true
+        let hc = NSHostingController(rootView: view)
+        w.contentViewController = hc
+        w.setContentSize(hc.view.fittingSize)
+        w.isReleasedWhenClosed = false
+        w.delegate = self
+        w.center()
+        welcome = w
+        NSApp.activate(ignoringOtherApps: true)
+        w.makeKeyAndOrderFront(nil)
+    }
+
+    func finishWelcome(_ choice: DisplayMode, closing: Bool = false) {
+        guard let w = welcome else { return }
+        welcome = nil
+        w.delegate = nil
+        if !closing { w.close() }
+        model.displayMode = choice
+        applyMode()
+        model.start()   // first Music access → the Automation prompt appears now
+    }
+
+    /// Closing the welcome window counts as accepting the default.
+    func windowWillClose(_ n: Notification) {
+        if (n.object as? NSWindow) === welcome {
+            finishWelcome(hasNotch() ? .island : .menuBar, closing: true)
+        }
+    }
+
+    func updateBar() {
+        guard let b = item.button else { return }
+        var badge: String? = nil
+        if model.nowTitle != nil && model.updated != nil {
+            let n = model.hits.count
+            badge = n > 0 ? (n > 9 ? "9+" : "\(n)") : "+"
+        }
+        b.image = barIcon(badge: badge)
+        let n = model.hits.count
+        b.toolTip = badge == nil ? "Playlisted"
+            : (n == 0 ? "Not in your playlists" : "In \(n) playlist\(n == 1 ? "" : "s")")
+    }
+
+    /// Template image: a music note with a cut-out badge ("+", a count, or none).
+    func barIcon(badge: String?) -> NSImage {
+        let size = NSSize(width: badge == nil ? 16 : 24, height: 18)
+        let img = NSImage(size: size, flipped: false) { _ in
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+            let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+            if let note = NSImage(systemSymbolName: "music.note", accessibilityDescription: nil)?
+                .withSymbolConfiguration(cfg) {
+                let ns = note.size
+                note.draw(in: NSRect(x: 1, y: (size.height - ns.height) / 2, width: ns.width, height: ns.height))
+            }
+            if let badge {
+                let d: CGFloat = 12
+                let r = NSRect(x: size.width - d, y: size.height - d, width: d, height: d)
+                // clear a thin ring so the badge floats off the note
+                ctx.setBlendMode(.clear)
+                ctx.fillEllipse(in: r.insetBy(dx: -1.6, dy: -1.6))
+                ctx.setBlendMode(.normal)
+                ctx.setFillColor(NSColor.black.cgColor)
+                ctx.fillEllipse(in: r)
+                // knock the label out of the badge
+                ctx.setBlendMode(.destinationOut)
+                let fontSize: CGFloat = badge == "+" ? 11 : (badge.count > 1 ? 7 : 8.5)
+                let str = NSAttributedString(string: badge, attributes: [
+                    .font: NSFont.systemFont(ofSize: fontSize, weight: .heavy),
+                    .foregroundColor: NSColor.black])
+                let ts = str.size()
+                str.draw(at: NSPoint(x: r.midX - ts.width / 2, y: r.midY - ts.height / 2 + (badge == "+" ? 0.5 : 0)))
+                ctx.setBlendMode(.normal)
+            }
+            return true
+        }
+        img.isTemplate = true
+        return img
+    }
+
+    func reposition() {
+        let f = panel.frame
+        panel.setFrameOrigin(NSPoint(x: anchorX, y: topY - f.height))
+        panel.invalidateShadow()
+    }
+
+    @objc func toggle(_ sender: Any?) {
+        panel.isVisible ? hide() : show()
+    }
+
+    func show() {
+        guard let b = item.button, let bw = b.window else { return }
+        model.willShow()
+        let r = bw.convertToScreen(b.convert(b.bounds, to: nil))
+        let screen = (bw.screen ?? NSScreen.main)?.visibleFrame ?? .zero
+        let size = host.view.fittingSize
+        panel.setContentSize(size)
+        topY = r.minY - 6
+        anchorX = min(max(r.midX - size.width / 2, screen.minX + 8), screen.maxX - size.width - 8)
+        reposition()
+
+        panel.alphaValue = 0
+        panel.orderFrontRegardless()
+        panel.makeKey()
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.18
+            panel.animator().alphaValue = 1
+        }
+        syncTimer?.invalidate()
+        syncTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.model.syncPlayback() }
+        }
+        clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hide() }
+        }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
+            let escape: UInt16 = 53
+            // Esc closes the panel unless a text field (the playlist search) wants it first.
+            if e.keyCode == escape, !(NSApp.keyWindow?.firstResponder is NSText) {
+                MainActor.assumeIsolated { self?.hide() }
+                return nil
+            }
+            return e
+        }
+    }
+
+    func hide() {
+        syncTimer?.invalidate(); syncTimer = nil
+        if let m = clickMonitor { NSEvent.removeMonitor(m); clickMonitor = nil }
+        if let m = keyMonitor { NSEvent.removeMonitor(m); keyMonitor = nil }
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.12
+            panel.animator().alphaValue = 0
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated { self?.panel.orderOut(nil) }
+        })
+    }
+}

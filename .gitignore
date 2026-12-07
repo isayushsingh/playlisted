@@ -1,0 +1,18 @@
+# Build products
+.build/
+build/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local assistant / agent files
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
