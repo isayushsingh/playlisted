@@ -42,20 +42,27 @@ func asLiteral(_ s: String) -> String {
     "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
 }
 
-// One line per playlist: "playlist" (no tab, so empty playlists are known too),
-// then one line per (playlist, track): "playlist<TAB>title<TAB>artist"
+// One line per playlist, "P<TAB>playlist id<TAB>name" (so empty playlists are known too), then
+// one per track in it: "T<TAB>playlist id<TAB>track id<TAB>date added to library<TAB>title<TAB>artist".
+// A song's persistent ID is the same in every playlist and in the library.
 let libraryScript = """
 tell application "Music"
     set acc to {}
     repeat with p in (get every user playlist)
         try
             if (smart of p) is false and (special kind of p) is not folder then
-                set pn to name of p
-                set end of acc to pn
+                set pp to persistent ID of p
+                set end of acc to "P" & tab & pp & tab & (name of p)
                 set ns to name of every track of p
                 set ars to artist of every track of p
+                set ids to persistent ID of every track of p
+                set ds to date added of every track of p
                 repeat with i from 1 to count of ns
-                    set end of acc to pn & tab & (item i of ns) & tab & (item i of ars)
+                    set d to ""
+                    try
+                        set d to (item i of ds) as «class isot» as string
+                    end try
+                    set end of acc to "T" & tab & pp & tab & (item i of ids) & tab & d & tab & (item i of ns) & tab & (item i of ars)
                 end repeat
             end if
         end try
@@ -63,6 +70,18 @@ tell application "Music"
 end tell
 set AppleScript's text item delimiters to linefeed
 return acc as text
+"""
+
+/// A cheap fingerprint of the playlists (ids, names, total lengths): if it hasn't changed since
+/// the last full scan, nothing was added, removed or renamed, and the scan can be skipped.
+let playlistsSignatureScript = """
+tell application "Music"
+    set a to persistent ID of every user playlist
+    set b to name of every user playlist
+    set c to duration of every user playlist
+end tell
+set AppleScript's text item delimiters to linefeed
+return (a as text) & linefeed & (b as text) & linefeed & (c as text)
 """
 
 
@@ -112,6 +131,42 @@ func addCurrentTrackScript(to playlist: String, expected title: String) -> Strin
                 delay 0.25
             end repeat
             error "Couldn't add to your library" number 9002
+        end timeout
+    end tell
+    """
+}
+
+/// Removes the given entries (track persistent IDs) from one user playlist; the songs stay in the
+/// library and in other playlists. Finds the playlist by persistent ID, else by name. Returns how
+/// many entries were removed.
+func removeTracksScript(playlistID: String, playlistName: String, trackIDs: [String]) -> String {
+    let ids = "{" + trackIDs.map(asLiteral).joined(separator: ", ") + "}"
+    return """
+    tell application "Music"
+        with timeout of 20 seconds
+            set p to missing value
+            if \(asLiteral(playlistID)) is not "" then
+                try
+                    set p to (first user playlist whose persistent ID is \(asLiteral(playlistID)))
+                end try
+            end if
+            if p is missing value then
+                if not (exists user playlist \(asLiteral(playlistName))) then error "Playlist not found" number 9003
+                set p to user playlist \(asLiteral(playlistName))
+            end if
+            set n to 0
+            repeat with tid in \(ids)
+                set found to (every track of p whose persistent ID is (contents of tid))
+                repeat with t in found
+                    try
+                        delete t
+                        set n to n + 1
+                    on error
+                        error "Can't edit this playlist" number 9004
+                    end try
+                end repeat
+            end repeat
+            return n as text
         end timeout
     end tell
     """

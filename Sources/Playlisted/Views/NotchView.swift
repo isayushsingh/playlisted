@@ -49,15 +49,10 @@ struct NotchView: View {
         content
             .padding(.horizontal, flare)
             .background(
-                ZStack {
-                    // Collapsed: pure black so it melts into the notch.
-                    shape.fill(Color.black).opacity(liquid ? 0 : 1)
-                    if liquid {
-                        LiquidFill(m: m, shape: shape, notchH: vm.notchH, glowX: expanded ? 0.22 : 0.5, smoke: 0.82)
-                            .transition(.opacity)
-                    }
-                }
-                .shadow(color: .black.opacity(liquid ? 0.45 : 0), radius: 18, y: 8)
+                // Pure black in every state, so the island always reads as the notch itself; the
+                // only colour is the small glow around the album art. (Cheap: no blur, no glass.)
+                shape.fill(Color.black)
+                    .shadow(color: .black.opacity(liquid ? 0.4 : 0), radius: 16, y: 6)
             )
             // Report the shape's size for hover hit-testing. Both the preference and onChange are
             // needed: with the preference alone the size could arrive late and the island closed early.
@@ -70,7 +65,10 @@ struct NotchView: View {
             .onPreferenceChange(ShapeSizeKey.self) { vm.shapeSize = $0 }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .environment(\.colorScheme, .dark)
-            .animation(.spring(response: 0.5, dampingFraction: 0.72), value: vm.mode)
+            // Opening may overshoot a touch; closing must not, or the shape dips behind the notch
+            // before it settles.
+            .animation(vm.mode == .collapsed ? .spring(response: 0.34, dampingFraction: 1)
+                                             : .spring(response: 0.42, dampingFraction: 0.82), value: vm.mode)
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: vm.page)
             .animation(.easeInOut(duration: 0.3), value: m.hits)
             .animation(.easeInOut(duration: 0.25), value: m.nowTitle)
@@ -100,7 +98,12 @@ struct NotchView: View {
         case .expanded:
             Expanded(m: m, vm: vm)
                 .frame(width: NW)
-                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                // In: fade and settle once the shape has started growing. Out: gone quickly, so the
+                // content is never squeezed while the shape shrinks.
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: .top))
+                        .animation(.easeOut(duration: 0.22).delay(0.06)),
+                    removal: .opacity.animation(.easeIn(duration: 0.1))))
         }
     }
 
@@ -149,7 +152,7 @@ struct NotchBadge: View {
     var body: some View {
         let n = m.hits.count
         Group {
-            if m.updated == nil || m.addingTo != nil {
+            if m.updated == nil || m.busy {
                 ProgressView().controlSize(.mini).tint(.white)
             } else {
                 let saved = n > 0
@@ -194,7 +197,7 @@ struct Expanded: View {
         VStack(spacing: 0) {
             HeaderBar(m: m) { Spacer(minLength: vm.notchW + 12) }
             .frame(height: vm.notchH)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 18)   // same inset as the body, so the tag lines up with the art
 
             IslandWide(m: m, vm: vm)
         }

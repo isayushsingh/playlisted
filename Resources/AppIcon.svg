@@ -1,13 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- App icon on Apple's 1024 grid: 824 pt rounded square, white mark at 56% of it. -->
-  <defs>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/>
-    </filter>
-    <mask id="cut"><rect width="100" height="100" fill="#fff"/><g fill="#000"><rect y="27.3" width="100" height="5"/><rect y="42.1" width="100" height="5"/><rect y="56.9" width="100" height="5"/><rect y="71.7" width="100" height="5"/><circle cx="50" cy="50" r="6.9"/></g></mask>
-  </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="#111" filter="url(#shadow)"/>
-  <g transform="translate(281.3 281.3) scale(4.614)">
-    <circle cx="50" cy="50" r="50" fill="#fff" mask="url(#cut)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+  <clipPath id="tile0"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  <linearGradient id="tg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e9ec"/></linearGradient>
+  <radialGradient id="vin0" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a2a2d"/><stop offset=".55" stop-color="#121214"/><stop offset="1" stop-color="#050506"/></radialGradient>
+  <linearGradient id="sheen0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".16"/>
+     <stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".58" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="lab0" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ff8aa0"/><stop offset=".6" stop-color="#EA4F6F"/><stop offset="1" stop-color="#c23a58"/></radialGradient>
+  <linearGradient id="pk0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dcdce0"/><stop offset="1" stop-color="#c9c9cf"/></linearGradient>
+  <linearGradient id="lip0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <filter id="sh0" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".35"/></filter>
+  <filter id="psh0" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="-6" stdDeviation="14" flood-color="#000" flood-opacity=".45"/></filter>
+</defs>
+<g clip-path="url(#tile0)">
+  <rect x="100" y="100" width="824" height="824" fill="url(#tg0)"/>
+  <clipPath id="rc0"><rect x="0" y="0" height="878" width="1024"/></clipPath>
+  <g clip-path="url(#rc0)"><g filter="url(#sh0)">
+    <circle cx="512" cy="490" r="340" fill="url(#vin0)"/>
+  </g></g>
+  <circle cx="512" cy="490" r="163" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="172" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="181" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="190" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="199" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="208" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="217" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="226" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="235" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="244" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="253" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="262" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="271" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="280" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="289" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="298" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="307" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/><circle cx="512" cy="490" r="316" fill="none" stroke="#fff" stroke-opacity="0.035" stroke-width="2"/><circle cx="512" cy="490" r="325" fill="none" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/>
+  <circle cx="512" cy="490" r="340" fill="url(#sheen0)"/>
+  <circle cx="512" cy="490" r="339" fill="none" stroke="#fff" stroke-opacity="0.05" stroke-width="2"/>
+  <mask id="gm0"><rect x="0" y="0" height="1024" width="1024" fill="#fff"/><rect x="394" y="436.428" width="236" height="11.799999999999992" fill="#000"/><rect x="394" y="471.356" width="236" height="11.799999999999999" fill="#000"/><rect x="394" y="506.284" width="236" height="11.799999999999999" fill="#000"/><rect x="394" y="541.212" width="236" height="11.799999999999999" fill="#000"/>
+                 <circle cx="512" cy="490" r="16.284" fill="#000"/></mask>
+                 <circle cx="512" cy="490" r="118" fill="url(#lab0)" mask="url(#gm0)"/>
+  <path d="M136,686 Q136,660 162,660 L297,660 C371,660 392,748 512,748 C632,748 653,660 727,660 L862,660 Q888,660 888,686 L888,739 A149,149 0 0 1 739,888 L285,888 A149,149 0 0 1 136,739 Z" fill="url(#pk0)" filter="url(#psh0)"/>
+  <path d="M136,686 Q136,660 162,660 L297,660 C371,660 392,748 512,748 C632,748 653,660 727,660 L862,660 Q888,660 888,686"
+        fill="none" stroke="url(#lip0)" stroke-width="4" opacity="0.9"/>
+</g>
 </svg>

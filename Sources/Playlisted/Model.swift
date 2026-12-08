@@ -13,6 +13,8 @@ import ServiceManagement
 final class Model: ObservableObject {
     @Published var nowTitle: String?
     @Published var nowArtist: String = ""
+    /// Persistent ID of the playing track, when Music reports one (library songs).
+    @Published var nowID: String?
     @Published var artwork: NSImage?
     @Published var loading = false
     @Published var updated: Date?
@@ -29,6 +31,7 @@ final class Model: ObservableObject {
     @Published var accent = Color.white
     @Published var allPlaylists: [String] = []
     @Published var addingTo: String?
+    @Published var removingFrom: String?
     @Published var addError: String?
     /// Time-synced lyrics under the island (off by default; uses lrclib.net when on).
     @Published var showLyrics = UserDefaults.standard.bool(forKey: "showLyrics") {
@@ -47,6 +50,11 @@ final class Model: ObservableObject {
 
     var songs: [Song] = []
     var byTitle: [String: [Song]] = [:]
+    var byID: [String: [Song]] = [:]
+    var addedLog = AddedLog.load()
+    /// Playlist fingerprint at the last full scan, and when that scan ran.
+    var lastSignature: String?
+    var lastFullScan: Date?
     var artCache: [String: NSImage] = [:]
     var observer: Any?
     var lyricsFor: String?
@@ -67,7 +75,8 @@ final class Model: ObservableObject {
             let name = n.userInfo?["Name"] as? String
             let artist = n.userInfo?["Artist"] as? String
             let total = (n.userInfo?["Total Time"] as? NSNumber)?.doubleValue
-            MainActor.assumeIsolated { self?.handlePlayer(state: state, name: name, artist: artist, total: total) }
+            let id = persistentIDString(n.userInfo?["PersistentID"])
+            MainActor.assumeIsolated { self?.handlePlayer(state: state, name: name, artist: artist, total: total, id: id) }
         }
         // Music doesn't announce playlist edits, so re-index whenever the user leaves Music:
         // that's right after they'd have added a song to a playlist.
@@ -84,7 +93,7 @@ final class Model: ObservableObject {
         ) { [weak self] n in
             let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
             guard app?.bundleIdentifier == "com.apple.Music" else { return }
-            MainActor.assumeIsolated { self?.handlePlayer(state: "Stopped", name: nil, artist: nil, total: nil) }
+            MainActor.assumeIsolated { self?.handlePlayer(state: "Stopped", name: nil, artist: nil, total: nil, id: nil) }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
@@ -101,14 +110,17 @@ final class Model: ObservableObject {
         if !loading, updated == nil || Date().timeIntervalSince(updated!) > 60 { refresh() }
     }
 
-    func handlePlayer(state: String?, name: String?, artist: String?, total: Double?) {
+    func handlePlayer(state: String?, name: String?, artist: String?, total: Double?, id: String?) {
         if state == "Stopped" {
-            nowTitle = nil; nowArtist = ""; applyArt(nil)
+            nowTitle = nil; nowArtist = ""; nowID = nil; applyArt(nil)
             isPlaying = false; basePosition = 0; duration = 0
         } else {
             if let name {
-                if name != nowTitle || (artist ?? "") != nowArtist { basePosition = 0; stamp = Date() }
+                let changed = name != nowTitle || (artist ?? "") != nowArtist
+                if changed { basePosition = 0; stamp = Date() }
                 setNow(name, artist ?? "")
+                // Music's notification has no track ID on recent macOS: ask once per song.
+                if let id { nowID = id } else if changed { nowID = nil; readCurrentID(expected: name) }
             }
             if let total, total > 0 { duration = total / 1000 }
             if let state { isPlaying = state == "Playing" }
@@ -232,51 +244,112 @@ final class Model: ObservableObject {
         if changed { addError = nil; fetchArtwork(title: title, artist: artist) }
     }
 
-    func readCurrentTrack() {
+    /// Reads the playing track's persistent ID (used for exact matching) if it's still `expected`.
+    func readCurrentID(expected: String) {
         guard musicRunning() else { return }
-        DispatchQueue.global().async {
-            let r = osa("tell application \"Music\"\nif player state is not stopped then return (name of current track) & tab & (artist of current track)\nend tell")
-            let parts = r.out.components(separatedBy: "\t")
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = osa("tell application \"Music\" to get (name of current track) & tab & (persistent ID of current track)")
+            let f = r.out.components(separatedBy: "\t")
             DispatchQueue.main.async {
-                if r.ok, parts.count >= 2, self.nowTitle == nil { self.setNow(parts[0], parts[1]) }
+                guard r.ok, f.count == 2, f[0] == expected, self.nowTitle == expected else { return }
+                self.nowID = f[1]
             }
         }
     }
 
-    func refresh(queueIfBusy: Bool = false) {
+    func readCurrentTrack() {
+        guard musicRunning() else { return }
+        DispatchQueue.global().async {
+            let r = osa("""
+            tell application "Music"
+                if player state is stopped then return ""
+                set pid to ""
+                try
+                    set pid to persistent ID of current track
+                end try
+                return (name of current track) & tab & (artist of current track) & tab & pid
+            end tell
+            """)
+            let parts = r.out.components(separatedBy: "\t")
+            DispatchQueue.main.async {
+                guard r.ok, parts.count >= 2, self.nowTitle == nil else { return }
+                self.setNow(parts[0], parts[1])
+                self.nowID = parts.count > 2 && !parts[2].isEmpty ? parts[2] : nil
+            }
+        }
+    }
+
+    /// Re-reads the playlists. Unless `force`d, a quick fingerprint check runs first and the full
+    /// scan is skipped when no playlist changed (still re-read at least every 30 minutes, which
+    /// also picks up edited song titles).
+    func refresh(queueIfBusy: Bool = false, force: Bool = false) {
         if loading { if queueIfBusy { refreshPending = true }; return }
         guard musicRunning() else { return }
         loading = true
+        let known = lastSignature
+        let fresh = lastFullScan.map { Date().timeIntervalSince($0) < 1800 } ?? false
+        var log = addedLog
         DispatchQueue.global(qos: .userInitiated).async {
+            let sig = osa(playlistsSignatureScript)
+            if !force, fresh, sig.ok, sig.out == known {
+                DispatchQueue.main.async { self.finishRefresh() }
+                return
+            }
             let r = osa(libraryScript)
             var list: [Song] = []
             var names: [String] = []
             if r.ok {
+                var nameOf: [String: String] = [:]   // playlist id → name (track lines carry the id)
                 for line in r.out.split(separator: "\n", omittingEmptySubsequences: true) {
-                    let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-                    if f.count == 1 { if !names.contains(f[0]) { names.append(f[0]) }; continue }
-                    guard f.count >= 3 else { continue }
-                    list.append(Song(title: f[1], artist: f[2], playlist: f[0],
-                                     tkey: titleKey(f[1]), akeys: artistKeys(f[2])))
+                    let f = line.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).map(String.init)
+                    if f.count == 3, f[0] == "P" {
+                        nameOf[f[1]] = f[2]
+                        if !names.contains(f[2]) { names.append(f[2]) }
+                    } else if f.count == 6, f[0] == "T" {
+                        list.append(Song(id: f[2], title: f[4], artist: f[5], playlist: nameOf[f[1]] ?? "",
+                                         playlistID: f[1], added: parseLocalISO(f[3]),
+                                         tkey: titleKey(f[4]), akeys: artistKeys(f[5])))
+                    }
+                }
+                // Swap each song's library date for the date it appeared in that playlist.
+                var scan: [String: Date?] = [:]
+                for s in list { scan[AddedLog.key(playlistID: s.playlistID, trackID: s.id)] = s.added }
+                let dates = log.update(scan)
+                log.save()
+                for i in list.indices {
+                    list[i].added = dates[AddedLog.key(playlistID: list[i].playlistID, trackID: list[i].id)]
                 }
             }
-            let unique = Set(list.map { s in s.tkey + "|" + s.artist }).count
+            let unique = Set(list.map(\.id)).count
             DispatchQueue.main.async {
-                self.loading = false
                 if r.ok {
-                    self.songs = list
+                    self.addedLog = log
+                    self.index(list)
                     self.allPlaylists = names
-                    self.byTitle = Dictionary(grouping: list, by: { $0.tkey })
                     self.uniqueCount = unique
-                    self.updated = Date()
+                    self.lastSignature = sig.ok ? sig.out : nil
+                    self.lastFullScan = Date()
                     self.lastError = nil
                 } else {
                     self.lastError = r.err.contains("-1743") ? "Not allowed to read Music"
                         : clip(r.err.trimmingCharacters(in: .whitespacesAndNewlines), 40)
                 }
-                if self.refreshPending { self.refreshPending = false; self.refresh() }
+                self.finishRefresh(ok: r.ok)
             }
         }
+    }
+
+    private func finishRefresh(ok: Bool = true) {
+        loading = false
+        if ok { updated = Date() }
+        if refreshPending { refreshPending = false; refresh(force: true) }
+    }
+
+    /// Replaces the in-memory index.
+    func index(_ list: [Song]) {
+        songs = list
+        byTitle = Dictionary(grouping: list, by: { $0.tkey })
+        byID = Dictionary(grouping: list, by: { $0.id })
     }
 
     // Album art: Apple's public iTunes Search API (best match by title+artist,
@@ -300,14 +373,28 @@ final class Model: ObservableObject {
         }
     }
 
-    var hits: [String] {
+    /// The playlist entries for the playing song: by persistent ID when the song is in the library
+    /// (exact, so a live version or remaster with the same title doesn't count), otherwise by
+    /// normalised title plus at least one shared artist.
+    var matches: [Song] {
         guard let t = nowTitle else { return [] }
+        if let id = nowID, let exact = byID[id], !exact.isEmpty { return exact }
         let ak = artistKeys(nowArtist)
-        let found = (byTitle[titleKey(t)] ?? []).filter {
+        return (byTitle[titleKey(t)] ?? []).filter {
             ak.isEmpty || $0.akeys.isEmpty || !$0.akeys.isDisjoint(with: ak)
         }
+    }
+
+    /// Names of the playlists that have the playing song, in library order.
+    var hits: [String] {
         var seen = Set<String>()
-        return found.map { $0.playlist }.filter { seen.insert($0).inserted }
+        return matches.map(\.playlist).filter { seen.insert($0).inserted }
+    }
+
+    /// When the playing song appeared in `playlist`, e.g. "3 days ago".
+    func addedText(in playlist: String) -> String? {
+        let dates = matches.filter { $0.playlist == playlist }.compactMap(\.added).filter { $0 > AddedLog.unknown }
+        return addedLabel(dates.min())
     }
 
     var footerText: String {
@@ -334,4 +421,20 @@ final class Model: ObservableObject {
     func openPrivacy() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")!)
     }
+}
+
+/// Music's persistent ID (a 64-bit number in notifications) as the hex string AppleScript uses.
+func persistentIDString(_ v: Any?) -> String? {
+    guard let n = v as? NSNumber else { return nil }
+    return String(format: "%016llX", UInt64(bitPattern: n.int64Value))
+}
+
+/// Parses AppleScript's `«class isot»` dates ("2024-01-12T18:41:03", local time).
+func parseLocalISO(_ s: String) -> Date? {
+    guard !s.isEmpty else { return nil }
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = .current
+    f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+    return f.date(from: s)
 }

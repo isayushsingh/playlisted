@@ -2,7 +2,7 @@
 //  RootView.swift
 //  Playlisted
 //
-//  Menu-bar panel: same look as the island (smoked glass + album glow, compact player,
+//  Menu-bar panel: same look as the island (dark, glow only around the art, player,
 //  playlist chips, inline add list), narrowed to W.
 //
 
@@ -13,11 +13,11 @@ struct RootView: View {
     @ObservedObject var m: Model
     @State var page: NotchVM.Page = .main
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         VStack(spacing: 0) {
             HeaderBar(m: m) { Spacer(minLength: 0) }
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
+                .padding(.horizontal, 16)   // same inset as the art below
+                .padding(.top, 14)
             if page == .main {
                 PanelPlayer(m: m, onAdd: { page = .add })
                     .padding(.top, 4)
@@ -28,7 +28,11 @@ struct RootView: View {
             }
         }
         .frame(width: W)
-        .background(LiquidFill(m: m, shape: shape))
+        .background(
+            // Dark and calm like the island: the only colour is the glow around the art.
+            shape.fill(Color(white: 0.075))
+                .overlay(shape.strokeBorder(.white.opacity(0.1), lineWidth: 1))
+        )
         .clipShape(shape)
         .environment(\.colorScheme, .dark)
         .animation(.spring(response: 0.35, dampingFraction: 0.85), value: page)

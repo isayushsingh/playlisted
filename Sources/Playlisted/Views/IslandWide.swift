@@ -18,14 +18,17 @@ struct IslandWide: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             PlayerSection(m: m)
-                .frame(width: 272)
+                .frame(width: 300)
             Rectangle()
-                .fill(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.14), .white.opacity(0)],
+                .fill(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.12), .white.opacity(0)],
                                      startPoint: .top, endPoint: .bottom))
                 .frame(width: 1)
                 .padding(.horizontal, 14)
             Group {
-                if vm.page == .add {
+                if let text = m.busyText {
+                    BusySection(text: text, tint: m.accent)
+                        .transition(.opacity)
+                } else if vm.page == .add {
                     AddSection(m: m) { vm.page = .main }
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 } else {
@@ -33,91 +36,135 @@ struct IslandWide: View {
                         .transition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            // A little room inside the clip so the chips' outlines (taller than the 22 pt header
+            // row) aren't cut off at the top and right.
+            .padding(.top, 2).padding(.trailing, 1)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .clipped()
         }
         .frame(height: islandBodyH)
         .padding(.horizontal, 18)
         .padding(.top, 6)
         .padding(.bottom, 18)
+        .animation(.easeInOut(duration: 0.2), value: m.busyText)
     }
 }
 
 // MARK: Left: player
 
+/// Big art on the left; title, artist (album colour), progress with times under its ends,
+/// then the transport centred underneath. A small lyrics toggle sits at the end of the title line.
 private struct PlayerSection: View {
     @ObservedObject var m: Model
     var body: some View {
         HStack(spacing: 14) {
-            Thumb(m: m, size: islandBodyH - 8, corner: 18)
-                .shadow(color: m.accent.opacity(0.5), radius: 16)
-                .overlay(alignment: .bottomTrailing) {
+            Thumb(m: m, size: islandBodyH, corner: 14)
+                // A small, soft glow just around the art; the rest of the island stays black.
+                .shadow(color: m.accent.opacity(0.35), radius: 14)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: 6) {
+                    Text(m.nowTitle ?? "Nothing playing")
+                        .font(.system(size: 15, weight: .bold))
+                        .tracking(-0.3)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
                     if m.nowTitle != nil {
-                        Equalizer(playing: m.isPlaying, tint: .white)
-                            .padding(5)
-                            .background(Circle().fill(.black.opacity(0.55)))
-                            .padding(6)
+                        LyricsToggle(m: m).padding(.trailing, -4).padding(.vertical, -3)
                     }
                 }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(m.nowTitle ?? "Nothing playing")
-                    .font(.system(size: 15, weight: .bold))
-                    .tracking(-0.3)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
                 Text(m.nowTitle == nil ? "Play something in Music" : m.nowArtist)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.55))
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(m.nowTitle == nil ? .white.opacity(0.55) : m.accent)
                     .lineLimit(1)
                     .padding(.top, 2)
-                Spacer(minLength: 6)
+                Spacer(minLength: 4)
                 if m.nowTitle != nil { MiniTransport(m: m) }
             }
-            .padding(.vertical, 4)
+            .padding(.top, 2)
         }
     }
 }
 
-/// Thin album-coloured progress bar, with "time  ⏮ ⏯ ⏭  -time" underneath.
-private struct MiniTransport: View {
+/// Progress bar with times under its ends, then ⏮ ⏯ ⏭ centred (island and menu-bar panel).
+struct MiniTransport: View {
     @ObservedObject var m: Model
     @State var hover = false
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
-            let pos = m.currentPosition(at: ctx.date)
-            let frac = m.duration > 0 ? pos / m.duration : 0
-            VStack(spacing: 3) {
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.14))
-                        Capsule().fill(m.accent)
-                            .frame(width: max(hover ? 5 : 3, g.size.width * frac))
-                            .shadow(color: m.accent.opacity(0.8), radius: 4)
+        VStack(spacing: 0) {
+            // Only the bar and times tick; the buttons below don't redraw every half second.
+            TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
+                let pos = m.currentPosition(at: ctx.date)
+                let frac = m.duration > 0 ? min(1, pos / m.duration) : 0
+                VStack(spacing: 3) {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(.white.opacity(0.14))
+                            Capsule().fill(m.accent)
+                                .frame(width: max(hover ? 5 : 3, g.size.width * frac))
+                        }
+                        .frame(height: hover ? 5 : 3)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                        .gesture(DragGesture(minimumDistance: 0).onEnded { v in
+                            m.seek(to: Double(v.location.x / max(g.size.width, 1)))
+                        })
                     }
-                    .frame(height: hover ? 5 : 3)
-                    .frame(maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance: 0).onEnded { v in
-                        m.seek(to: Double(v.location.x / max(g.size.width, 1)))
-                    })
+                    .frame(height: 9)
+                    .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
+                    HStack {
+                        Text(m.duration > 0 ? fmtTime(pos) : "--:--")
+                        Spacer(minLength: 0)
+                        Text(m.duration > 0 ? "-" + fmtTime(max(0, m.duration - pos)) : "--:--")
+                    }
+                    .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.45))
                 }
-                .frame(height: 10)
-                .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
-                HStack(spacing: 0) {
-                    Text(m.duration > 0 ? fmtTime(pos) : "--:--")
-                        .frame(width: 30, alignment: .leading)
-                    Spacer(minLength: 0)
-                    IconButton(symbol: "backward.fill", size: 11) { m.command(.previous) }
-                    IconButton(symbol: m.isPlaying ? "pause.fill" : "play.fill", size: 16) { m.command(.playPause) }
-                    IconButton(symbol: "forward.fill", size: 11) { m.command(.next) }
-                    Spacer(minLength: 0)
-                    Text(m.duration > 0 ? "-" + fmtTime(max(0, m.duration - pos)) : "--:--")
-                        .frame(width: 34, alignment: .trailing)
-                }
-                .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.45))
             }
+            HStack(spacing: 10) {
+                IconButton(symbol: "backward.fill", size: 13) { m.command(.previous) }
+                IconButton(symbol: m.isPlaying ? "pause.fill" : "play.fill", size: 20) { m.command(.playPause) }
+                IconButton(symbol: "forward.fill", size: 13) { m.command(.next) }
+            }
+            .padding(.top, 1)
         }
+    }
+}
+
+/// Small lyrics on/off button at the end of the title line (same switch as ⋯ › Show Lyrics).
+private struct LyricsToggle: View {
+    @ObservedObject var m: Model
+    @State var hover = false
+    var body: some View {
+        Button { m.showLyrics.toggle() } label: {
+            Image(systemName: "quote.bubble.fill")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(m.showLyrics ? m.accent : .white.opacity(hover ? 0.85 : 0.4))
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(.white.opacity(m.showLyrics ? 0.12 : (hover ? 0.1 : 0))))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(m.showLyrics ? "Hide lyrics under the notch" : "Show lyrics under the notch")
+        .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
+    }
+}
+
+/// Whole right side while Music adds or removes the song.
+private struct BusySection: View {
+    let text: String
+    let tint: Color
+    var body: some View {
+        VStack(spacing: 10) {
+            ProgressView().controlSize(.small).tint(tint)
+            Text(text)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .padding(.horizontal, 12)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -149,16 +196,7 @@ private struct SavedSection: View {
         VStack(alignment: .leading, spacing: 6) {
             SectionHeader(title: headerTitle(hits.count)) {
                 if m.nowTitle != nil && m.updated != nil && m.lastError == nil {
-                    if let adding = m.addingTo {
-                        HStack(spacing: 5) {
-                            ProgressView().controlSize(.mini).scaleEffect(0.7).frame(width: 10, height: 10)
-                            Text("Adding to \(adding)…").lineLimit(1)
-                        }
-                        .font(.system(size: 10.5, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
-                    } else {
-                        Chip(text: "Add", symbol: "plus", tint: .white, style: .ghost, action: onAdd)
-                    }
+                    Chip(text: "Add", symbol: "plus", tint: .white, style: .ghost, action: onAdd)
                 }
             }
             if let err = m.addError {
@@ -201,7 +239,8 @@ private struct SavedSection: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 4) {
                     ForEach(hits, id: \.self) { p in
-                        PlaylistRow(name: p, trailing: "arrow.up.right", tint: m.accent) { m.open(p) }
+                        SavedRow(name: p, detail: m.addedText(in: p), tint: m.accent,
+                                 open: { m.open(p) }, remove: { m.remove(from: p) })
                     }
                 }
             }
@@ -280,6 +319,95 @@ private struct PlaylistRow: View {
         }
         .buttonStyle(.plain)
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hover = h } }
+    }
+}
+
+/// A playlist that has the song. Shows when it was added; on hover that makes way for
+/// "remove from this playlist" and "open in Music". Removing asks once more before it acts.
+private struct SavedRow: View {
+    let name: String
+    let detail: String?
+    let tint: Color
+    let open: () -> Void
+    let remove: () -> Void
+    @State var hover = false
+    @State var confirming = false
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "music.note.list")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 20, height: 20)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(tint.opacity(0.16)))
+            Text(name)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            if confirming {
+                Button(action: remove) {
+                    Text("Remove")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8).frame(height: 20)
+                        .background(Capsule().fill(removeRed))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            } else if hover {
+                HStack(spacing: 2) {
+                    RowIcon(symbol: "minus.circle", help: "Remove from \(name)", color: removeRed) {
+                        withAnimation(.easeOut(duration: 0.15)) { confirming = true }
+                    }
+                    RowIcon(symbol: "arrow.up.right", help: "Open in Music", action: open)
+                }
+                .transition(.opacity)
+            } else if let detail {
+                Text(detail)
+                    .font(.system(size: 10, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.42))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.trailing, 4)
+                    .transition(.opacity)
+            }
+        }
+        .frame(height: 22)
+        .padding(.horizontal, 5).padding(.vertical, 2)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(hover ? 0.1 : 0)))
+        .contentShape(Rectangle())
+        .onTapGesture { if !confirming { open() } }
+        .onHover { h in
+            withAnimation(.easeOut(duration: 0.12)) {
+                hover = h
+                if !h { confirming = false }
+            }
+        }
+    }
+}
+
+private let removeRed = Color(red: 1, green: 0.33, blue: 0.36)
+
+/// Small round icon button used inside a playlist row.
+private struct RowIcon: View {
+    let symbol: String
+    let help: String
+    var color: Color = .white
+    let action: () -> Void
+    @State var hover = false
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(color.opacity(hover ? 1 : (color == .white ? 0.6 : 0.85)))
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(color.opacity(hover ? 0.18 : 0)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .onHover { h in hover = h }
     }
 }
 

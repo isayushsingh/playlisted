@@ -11,9 +11,9 @@ import SwiftUI
 
 
 /// Width of the menu-bar panel.
-let W: CGFloat = 236
+let W: CGFloat = 300
 /// Width of the expanded notch island.
-let NW: CGFloat = 600
+let NW: CGFloat = 640
 
 struct GlassButton: View {
     let symbol: String
@@ -118,7 +118,7 @@ struct HeaderBar<Middle: View>: View {
             if m.loading {
                 ProgressView().controlSize(.small).scaleEffect(0.5).frame(width: 24, height: 24)
             } else {
-                GlassButton(symbol: "arrow.clockwise") { m.refresh() }
+                GlassButton(symbol: "arrow.clockwise") { m.refresh(force: true) }
             }
             GlassButton(symbol: "ellipsis") { m.showMenu() }
         }

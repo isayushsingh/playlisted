@@ -2,8 +2,8 @@
 //  PanelPlayer.swift
 //  Playlisted
 //
-//  The menu-bar panel's player: art + title, an album-coloured progress line with controls
-//  under it, and the playlists that have the song as chips.
+//  The menu-bar panel's player: one row like the island (big art | title, artist in the album
+//  colour, progress, controls), and the playlists that have the song as chips.
 //
 
 import AppKit
@@ -13,82 +13,63 @@ struct PanelPlayer: View {
     @ObservedObject var m: Model
     let onAdd: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Thumb(m: m, size: 46, corner: 11)
-                    .shadow(color: m.accent.opacity(0.55), radius: 14)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(m.nowTitle ?? "Nothing playing")
-                        .font(.system(size: 14.5, weight: .bold))
-                        .tracking(-0.3)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    HStack(spacing: 6) {
-                        Text(m.nowTitle == nil ? "Play something in Music" : m.nowArtist)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.6))
+        VStack(alignment: .leading, spacing: 14) {
+            // One row, like the island: art | title, artist, progress, controls.
+            HStack(alignment: .top, spacing: 14) {
+                Thumb(m: m, size: artSize, corner: 13)
+                    // Small, soft glow just around the art; the panel itself stays dark.
+                    .shadow(color: m.accent.opacity(0.35), radius: 14)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .center, spacing: 6) {
+                        Text(m.nowTitle ?? "Nothing playing")
+                            .font(.system(size: 15, weight: .bold))
+                            .tracking(-0.3)
+                            .foregroundStyle(.white)
                             .lineLimit(1)
-                        if m.nowTitle != nil { Equalizer(playing: m.isPlaying, tint: m.accent) }
+                        Spacer(minLength: 0)
+                        if m.nowTitle != nil {
+                            Equalizer(playing: m.isPlaying, tint: .white.opacity(0.45))
+                        }
                     }
+                    Text(m.nowTitle == nil ? "Play something in Music" : m.nowArtist)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(m.nowTitle == nil ? .white.opacity(0.55) : m.accent)
+                        .lineLimit(1)
+                        .padding(.top, 2)
+                    Spacer(minLength: 4)
+                    if m.nowTitle != nil { MiniTransport(m: m) }
                 }
-                Spacer(minLength: 0)
+                .padding(.top, 2)
+                .frame(height: m.nowTitle != nil ? artSize : nil)
             }
             if m.nowTitle != nil {
-                VStack(spacing: 2) {
-                    ProgressLine(m: m)
-                    transport.frame(maxWidth: .infinity)
+                VStack(alignment: .leading, spacing: 10) {
+                    Rectangle()
+                        .fill(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.12), .white.opacity(0)],
+                                             startPoint: .leading, endPoint: .trailing))
+                        .frame(height: 1)
+                    Text(playlistsHeading.uppercased())
+                        .font(.system(size: 9, weight: .heavy))
+                        .tracking(1.3)
+                        .foregroundStyle(.white.opacity(0.45))
+                        .lineLimit(1)
+                    PlaylistChips(m: m, onAdd: onAdd)
                 }
-                PlaylistChips(m: m, onAdd: onAdd)
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, 10)
         .padding(.bottom, 16)
     }
 
-    var transport: some View {
-        HStack(spacing: 10) {
-            IconButton(symbol: "backward.fill", size: 13) { m.command(.previous) }
-            IconButton(symbol: m.isPlaying ? "pause.fill" : "play.fill", size: 19) { m.command(.playPause) }
-            IconButton(symbol: "forward.fill", size: 13) { m.command(.next) }
-        }
+    /// Same wording as the island's right-hand heading.
+    var playlistsHeading: String {
+        if m.lastError != nil || m.updated == nil { return "Playlists" }
+        let n = m.hits.count
+        return n == 0 ? "Not in your playlists" : "In \(n) playlist\(n == 1 ? "" : "s")"
     }
-}
 
-/// "2:17 ━━━━━━──── -1:06" in the album colour; click to seek.
-struct ProgressLine: View {
-    @ObservedObject var m: Model
-    @State var hover = false
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
-            let pos = m.currentPosition(at: ctx.date)
-            let frac = m.duration > 0 ? pos / m.duration : 0
-            HStack(spacing: 9) {
-                Text(m.duration > 0 ? fmtTime(pos) : "--:--")
-                    .frame(width: 30, alignment: .leading)
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.14))
-                        Capsule().fill(m.accent)
-                            .frame(width: max(hover ? 6 : 4, g.size.width * frac))
-                            .shadow(color: m.accent.opacity(0.8), radius: 5)
-                    }
-                    .frame(height: hover ? 6 : 4)
-                    .frame(maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance: 0).onEnded { v in
-                        m.seek(to: Double(v.location.x / max(g.size.width, 1)))
-                    })
-                }
-                .frame(height: 12)
-                .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
-                Text(m.duration > 0 ? "-" + fmtTime(max(0, m.duration - pos)) : "--:--")
-                    .frame(width: 34, alignment: .trailing)
-            }
-            .font(.system(size: 9.5, weight: .semibold).monospacedDigit())
-            .foregroundStyle(.white.opacity(0.5))
-        }
-    }
+    var artSize: CGFloat { m.nowTitle != nil ? 104 : 56 }
 }
 
 /// The playlists that have the song as tinted chips, then an "Add" chip.
@@ -104,9 +85,10 @@ struct PlaylistChips: View {
             } else {
                 ForEach(m.hits, id: \.self) { p in
                     Chip(text: p, symbol: "music.note.list", tint: m.accent, style: .solid) { m.open(p) }
+                        .help(m.addedText(in: p).map { "Added \($0)" } ?? "Open in Music")
                 }
-                if let adding = m.addingTo {
-                    Chip(text: "Adding to \(adding)…", symbol: nil, tint: m.accent, style: .ghost, busy: true) {}
+                if let busy = m.busyText {
+                    Chip(text: busy, symbol: nil, tint: m.accent, style: .ghost, busy: true) {}
                 } else if let err = m.addError {
                     Chip(text: err, symbol: "exclamationmark.triangle.fill", tint: .orange, style: .ghost, action: onAdd)
                 } else {

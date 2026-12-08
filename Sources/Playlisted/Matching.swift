@@ -2,17 +2,22 @@
 //  Matching.swift
 //  Playlisted
 //
-//  Fuzzy song matching: normalises titles and artists so "Song (feat. X) - Remastered" still matches "Song".
+//  Song matching. A song playing from the library is matched by its persistent ID; streamed
+//  songs fall back to title + artist, normalised so "Song (feat. X) - Remastered" still matches
+//  "Song" while "Song (Live)" doesn't.
 //
 
 import Foundation
 
 /// One track in one of the user's playlists.
 struct Song {
+    let id: String            // Music's persistent ID (shared by the library copy and every playlist)
     let title: String
     let artist: String
     let playlist: String
-    let tkey: String          // normalised title (no "(feat. …)", "- Remastered", punctuation)
+    let playlistID: String
+    var added: Date?          // when it appeared in this playlist (see AddedLog)
+    let tkey: String          // normalised title, see titleKey
     let akeys: Set<String>    // normalised individual artists
 }
 
@@ -24,13 +29,32 @@ func fold(_ s: String) -> String {
 func alnum(_ s: String) -> String {
     s.replacingOccurrences(of: "[^\\p{L}\\p{N}]+", with: "", options: .regularExpression)
 }
-/// Title without "(feat. …)", "[Live]", "- Remastered" or punctuation.
+/// Words in a "(…)" or " - …" part that mean a different recording, with the tag they become.
+private let versionWords: [(pattern: String, tag: String)] = [
+    ("live", "live"), ("acoustic", "acoustic"), ("unplugged", "unplugged"), ("remix", "remix"),
+    ("instrumental", "instrumental"), ("demo", "demo"), ("karaoke", "karaoke"),
+    ("a ?cappella|acapella", "acapella"), ("sped.?up", "spedup"), ("slowed", "slowed"), ("reverb", "reverb"),
+]
+private let bracketed = try! NSRegularExpression(pattern: "[\\(\\[]([^\\)\\]]*)[\\)\\]]")
+
+/// Title without "(feat. …)", "- Remastered", "(Radio Edit)" or punctuation. Version words such as
+/// Live, Acoustic or Remix are kept as a tag, so "Song (Live)" and "Song" get different keys.
 func titleKey(_ s: String) -> String {
     var t = fold(s)
-    t = t.replacingOccurrences(of: "[\\(\\[][^\\)\\]]*[\\)\\]]", with: " ", options: .regularExpression)
-    if let r = t.range(of: " - ") { t = String(t[..<r.lowerBound]) }
+    let ns = t as NSString
+    var extras = bracketed.matches(in: t, range: NSRange(location: 0, length: ns.length))
+        .map { ns.substring(with: $0.range(at: 1)) }
+    t = bracketed.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: ns.length), withTemplate: " ")
+    if let r = t.range(of: " - ") {
+        extras.append(String(t[r.upperBound...]))
+        t = String(t[..<r.lowerBound])
+    }
     let k = alnum(t)
-    return k.isEmpty ? alnum(fold(s)) : k
+    if k.isEmpty { return alnum(fold(s)) }
+    let tags = Set(versionWords.filter { w in
+        extras.contains { $0.range(of: "\\b(" + w.pattern + ")\\b", options: .regularExpression) != nil }
+    }.map(\.tag))
+    return tags.isEmpty ? k : k + "#" + tags.sorted().joined(separator: "+")
 }
 /// Individual artists, split on , & + / feat. ft. featuring with x and.
 func artistKeys(_ s: String) -> Set<String> {

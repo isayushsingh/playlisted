@@ -46,6 +46,19 @@ final class NotchWindow: NSPanel {
     override func constrainFrameRect(_ r: NSRect, to s: NSScreen?) -> NSRect { r }
 }
 
+/// Invisible, off-screen panel that takes keyboard focus for an instant so the island can
+/// give it up without hiding (hiding it to drop focus made the island blink).
+final class KeySinkPanel: NSPanel {
+    init() {
+        super.init(contentRect: NSRect(x: -10_000, y: -10_000, width: 1, height: 1),
+                   styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        alphaValue = 0
+        ignoresMouseEvents = true
+        isReleasedWhenClosed = false
+    }
+    override var canBecomeKey: Bool { true }
+}
+
 /// Buttons work on the first click even though the window never becomes key.
 final class FirstMouseHostingView<V: View>: NSHostingView<V> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -70,6 +83,7 @@ final class NotchController {
     var menuOpen = false
     var lastSong: String?
     var pageSub: AnyCancellable?
+    lazy var keySink = KeySinkPanel()
     var resignObserver: Any?
     var midX: CGFloat = 0
     var topY: CGFloat = 0
@@ -227,8 +241,11 @@ final class NotchController {
         guard let w = window else { return }
         w.allowKey = false
         if w.isKeyWindow {
-            w.orderOut(nil)
-            w.orderFrontRegardless()
+            // Pass focus to the invisible sink and close it: the island itself can't be key any
+            // more, so focus goes back to the app that had it, and the island never blinks.
+            keySink.orderFrontRegardless()
+            keySink.makeKey()
+            keySink.orderOut(nil)
         }
     }
 

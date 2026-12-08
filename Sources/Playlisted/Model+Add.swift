@@ -9,9 +9,10 @@ import AppKit
 
 extension Model {
     func add(to playlist: String) {
-        guard let title = nowTitle, addingTo == nil else { return }
+        guard let title = nowTitle, !busy else { return }
         guard musicRunning() else { addError = "Open Music first"; return }
         let artist = nowArtist
+        let id = nowID ?? ""
         addingTo = playlist
         addError = nil
         DispatchQueue.global(qos: .userInitiated).async {
@@ -20,17 +21,54 @@ extension Model {
                 self.addingTo = nil
                 if r.ok {
                     // Show it straight away; the re-index below confirms it.
-                    self.songs.append(Song(title: title, artist: artist, playlist: playlist,
-                                           tkey: titleKey(title), akeys: artistKeys(artist)))
-                    self.byTitle = Dictionary(grouping: self.songs, by: { $0.tkey })
-                    self.refresh(queueIfBusy: true)
+                    if r.out != "already" {
+                        self.index(self.songs + [Song(id: id, title: title, artist: artist, playlist: playlist,
+                                                      playlistID: "", added: Date(),
+                                                      tkey: titleKey(title), akeys: artistKeys(artist))])
+                    }
+                    self.refresh(queueIfBusy: true, force: true)
                 } else {
                     self.addError = Self.addErrorText(r.err)
                     // A playlist that vanished or was renamed: re-read so the list is current.
-                    if r.err.contains("9003") { self.refresh(queueIfBusy: true) }
+                    if r.err.contains("9003") { self.refresh(queueIfBusy: true, force: true) }
                 }
             }
         }
+    }
+
+    /// Takes the playing song out of `playlist` (only that playlist; it stays in the library).
+    func remove(from playlist: String) {
+        guard nowTitle != nil, !busy else { return }
+        guard musicRunning() else { addError = "Open Music first"; return }
+        let entries = matches.filter { $0.playlist == playlist }
+        guard !entries.isEmpty else { return }
+        let ids = Array(Set(entries.map(\.id)))
+        let pid = entries.first { !$0.playlistID.isEmpty }?.playlistID ?? ""
+        removingFrom = playlist
+        addError = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = osa(removeTracksScript(playlistID: pid, playlistName: playlist, trackIDs: ids))
+            DispatchQueue.main.async {
+                self.removingFrom = nil
+                if r.ok {
+                    let gone = Set(ids)
+                    self.index(self.songs.filter { !($0.playlist == playlist && gone.contains($0.id)) })
+                } else {
+                    self.addError = Self.addErrorText(r.err)
+                }
+                self.refresh(queueIfBusy: true, force: true)
+            }
+        }
+    }
+
+    /// Adding or removing in progress.
+    var busy: Bool { addingTo != nil || removingFrom != nil }
+
+    /// "Adding to …" / "Removing from …" while Music works on it.
+    var busyText: String? {
+        if let p = addingTo { return "Adding to \(p)…" }
+        if let p = removingFrom { return "Removing from \(p)…" }
+        return nil
     }
 
     static func addErrorText(_ err: String) -> String {

@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="Playlisted icon">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-dark.png">
+    <img src="docs/assets/icon.png" width="128" alt="Playlisted icon: a record tucked into a sleeve">
+  </picture>
 </p>
 
 <h1 align="center">Playlisted</h1>
@@ -37,7 +40,8 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island:
 
 - **Collapsed:** the album art sits left of the notch, a badge on the right: a green count when the song is in your playlists, an orange **＋** when it isn't.
 - **New song:** the island peeks open for a few seconds with the title and *Saved* / *Not saved*.
-- **Hover:** it expands into a player. Artwork, title, a seekable progress bar and ⏮ ⏯ ⏭ on the left; the playlists that already have the song on the right. Click a playlist to open it in Music.
+- **Hover:** it expands into a player. Big artwork, title, a seekable progress bar and ⏮ ⏯ ⏭ on the left; the playlists that already have the song on the right, with when it was added to each ("3 days ago"). Click a playlist to open it in Music.
+- **Changed your mind?** Hover a playlist and click the red ⊖, then **Remove**, to take the song out of it. It stays in your library and your other playlists.
 
 <p align="center">
   <img src="docs/assets/states.png" alt="Collapsed island: in 3 playlists, not saved yet, and the peek shown when a new song starts" width="640">
@@ -53,7 +57,7 @@ Click **＋ Add**, start typing, and press Return. The search ignores capitals a
 
 ### Sing along
 
-Turn on **⋯ › Show Lyrics** and a slim strip under the notch shows the current lyric line in time with the song, just wide enough for the song's lines. Lyrics are time-synced and come from [LRCLIB](https://lrclib.net). The option is off by default.
+Tap the lyrics button next to the song title (or **⋯ › Show Lyrics**) and a slim strip under the notch shows the current lyric line in time with the song, just wide enough for the song's lines. Lyrics are time-synced and come from [LRCLIB](https://lrclib.net). The option is off by default.
 
 <p align="center">
   <img src="docs/assets/lyrics.png" alt="Lyrics strip under the notch above a code editor">
@@ -61,7 +65,7 @@ Turn on **⋯ › Show Lyrics** and a slim strip under the notch shows the curre
 
 ### Or keep it in the menu bar
 
-No notch, or prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Show in**). The panel has the same look, controls, playlist chips and searchable add list. With the lid closed and no notch screen available, island mode falls back to the menu-bar icon automatically.
+No notch, or prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Show in**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list. With the lid closed and no notch screen available, island mode falls back to the menu-bar icon automatically.
 
 <p align="center">
   <img src="docs/assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips" width="460">
@@ -73,9 +77,10 @@ No notch, or prefer the menu bar? Pick **Menu Bar** on the welcome screen (or la
 
 ### Also
 
-- **Works for any source:** Top 100, radio, autoplay, friends' playlists. Songs are matched by title and artist against your own playlists.
-- **Smart matching:** ignores `(feat. …)`, `- Remastered`, punctuation and accents, and matches if any artist overlaps.
-- **Themed by the album:** a blurred copy of the artwork glows behind the dark glass, and the progress bar and accents take on its colour. Liquid Glass on macOS 26.
+- **Works for any source:** Top 100, radio, autoplay, friends' playlists. Songs from your library are matched exactly by Music's track ID; streamed songs by title and artist.
+- **Collaborative playlists count:** whether you created them or joined a friend's.
+- **Smart matching:** ignores `(feat. …)`, `- Remastered`, punctuation and accents, and matches if any artist overlaps. Live, acoustic, remix, instrumental and sped-up versions count as different songs.
+- **Themed by the album:** a dark, calm island with a soft glow around the artwork; the artist name and progress bar take on the album's colour.
 - **Up to date:** your playlists are re-read whenever you switch away from Music, so a song you just added shows up within seconds.
 - **Light on your Mac:** native Swift, no polling while closed (except a position check every few seconds while lyrics are on), and an **Open at Login** toggle.
 
@@ -138,9 +143,11 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 | Piece | How |
 |---|---|
 | Now playing | Listens to the `com.apple.Music.playerInfo` notification Music broadcasts on every track change, which works even for streamed songs. |
-| Your playlists | Reads every non-smart playlist's track titles and artists in one AppleScript call and keeps an in-memory index. Re-read when you leave Music, every 5 minutes, and on demand. |
-| Matching | Normalises titles and splits artists (`&`, `feat.`, `x`, `,` …) so different versions of the same song still match. |
+| Your playlists | Reads every non-smart playlist's tracks (ID, title, artist, date added) in one AppleScript call and keeps a song-to-playlists index in memory. When you leave Music and every 5 minutes, a quick check of the playlists' IDs, names and lengths decides whether anything changed; only then is the full list re-read. |
+| Matching | A song playing from your library is matched by its persistent ID, which is the same in every playlist. Streamed songs have their own ID, so they fall back to normalised titles and split artists (`&`, `feat.`, `x`, `,` …), keeping words like *Live* or *Remix*. |
+| Date added | Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist (songs that were already there use their library date). |
 | Adding | AppleScript `duplicate` to the playlist. Streamed songs can't be copied straight into a playlist, so they're added to your library first. It checks first so it never adds a duplicate. |
+| Removing | AppleScript `delete` on exactly the matched entries in that one playlist (found by their persistent IDs), which leaves the song in your library. |
 | Lyrics | Searches LRCLIB by title and artist, picks the synced version closest in length to the playing track, and shows the line for the current position. |
 | Artwork | Apple's public iTunes Search API, falling back to the artwork stored in Music. |
 | Island | A borderless, click-through window over the notch with a SwiftUI shape that grows out of it. It takes keyboard focus only while you search. |
@@ -152,11 +159,12 @@ Sources/Playlisted
 ├── AppDelegate.swift        menu-bar item, panel, welcome screen, island/menu-bar switching
 ├── Notch/NotchController.swift   the island window: hover, peek, keyboard focus
 ├── Model.swift              state, playlist index, playback sync, lyrics loading
-├── Model+Add.swift          add to playlist + error messages
+├── Model+Add.swift          add to / remove from a playlist + error messages
 ├── Model+Theme.swift        colours from artwork, settings menu
 ├── DisplayMode.swift        island / menu bar, notch detection
 ├── Lyrics.swift             LRCLIB lookup, LRC parsing
 ├── Matching.swift           title / artist normalisation
+├── AddedLog.swift           when songs appeared in each playlist
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
 ├── Network.swift            the app's only HTTP helper (artwork, lyrics)
@@ -170,20 +178,22 @@ Everything runs locally, and your library and playlists never leave your Mac. Th
 - **Artwork:** title and artist to Apple's iTunes Search API.
 - **Lyrics (only if you turn them on):** title and artist to [LRCLIB](https://lrclib.net).
 
-No accounts, no analytics.
+No accounts, no analytics. The only thing it saves is a small file of when songs appeared in your playlists, in `~/Library/Application Support/Playlisted`.
 
 ## Limitations
 
 - Apple Music on macOS only (Spotify's API no longer allows this for small apps).
-- Smart playlists and playlist folders are skipped.
-- Matching is by title and artist, so a live or remixed version with the same title can show as saved.
+- Smart playlists, playlist folders and playlists you follow from Apple Music (like Today's Hits) are skipped, so listening to one doesn't make every song look saved.
+- Streamed songs are matched by title and artist, so two different songs with the same title by the same artist look the same.
+- Dates added are exact for songs added while Playlisted is running; earlier ones show when the song joined your library.
 - If two playlists share a name, adding goes to the first one.
+- The light/dark app icon needs Xcode 26 to build (it uses macOS 26's icon format); with only the command line tools you get the light icon.
 - Lyrics are community-sourced; some songs are missing or slightly out of time.
 - The app is ad-hoc signed, not notarized, so a downloaded copy needs **Open Anyway** once (see [Install](#install)).
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`. The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The logo is `Resources/Logo.svg`; the app icon is `Resources/AppIcon.svg`, turned into the icon set with `python3 scripts/render-icons.py`.
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`. The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
 
 ## License
 

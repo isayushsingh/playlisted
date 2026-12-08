@@ -22,17 +22,15 @@
   .island::before, .island::after { content: ""; position: absolute; top: 0; width: var(--f); height: var(--f); }
   .island::before { left: calc(-1 * var(--f)); background: radial-gradient(circle at 0 100%, transparent calc(var(--f) - .5px), #000 var(--f)); }
   .island::after  { right: calc(-1 * var(--f)); background: radial-gradient(circle at 100% 100%, transparent calc(var(--f) - .5px), #000 var(--f)); }
-  .island.open { --f: 14px; border-radius: 0 0 28px 28px; overflow: visible;
-                 box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.12); }
+  .island.open { --f: 14px; border-radius: 0 0 28px 28px; overflow: visible; box-shadow: 0 14px 34px rgba(0,0,0,.4); }
   .island.slim { --f: 7px; border-radius: 0 0 16px 16px; }
   .island.tiny { --f: 7px; border-radius: 0 0 11px 11px; }
   .island .clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
-  .glowbg { position: absolute; border-radius: 50%; filter: blur(46px); opacity: .5; }
 
   .ears { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 9px; position: relative; }
   .badge { width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #000; }
 
-  .hdr { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 12px; position: relative; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 18px; position: relative; }
   .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 99px; background: rgba(255,255,255,.1);
          border: 1px solid rgba(255,255,255,.14); font-size: 8.5px; font-weight: 800; letter-spacing: 1.4px; }
   .dot { width: 5px; height: 5px; border-radius: 50%; }
@@ -41,8 +39,14 @@
             display: grid; place-items: center; }
 
   .body { display: flex; height: 112px; padding: 6px 18px 18px; box-sizing: content-box; position: relative; }
-  .left { width: 272px; display: flex; gap: 14px; flex: none; }
-  .meta { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 4px 0; }
+  .left { width: 300px; display: flex; gap: 14px; flex: none; }
+  .meta { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 2px 0 0; }
+  .trow { display: flex; align-items: center; gap: 6px; }
+  .trow .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lyb { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin: -3px -4px -3px 0; }
+  .times { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,.45); font-variant-numeric: tabular-nums; }
+  .ctl2 { display: flex; justify-content: center; align-items: center; gap: 26px; height: 36px; }
+  .ri { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; }
   .t { font-size: 15px; font-weight: 700; letter-spacing: -.3px; line-height: 1.2; }
   .a { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.55); margin-top: 2px; }
   .grow { flex: 1; }
@@ -57,10 +61,11 @@
   .sh > span { font-size: 9px; font-weight: 800; letter-spacing: 1.3px; color: rgba(255,255,255,.45); }
   .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
           color: rgba(255,255,255,.75); border: 1px dashed rgba(255,255,255,.25); background: rgba(255,255,255,.04); white-space: nowrap; }
-  .row { display: flex; align-items: center; gap: 8px; padding: 3px 5px; border-radius: 9px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.9); }
+  .row { display: flex; align-items: center; gap: 8px; padding: 2px 5px; min-height: 26px; border-radius: 9px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.9); }
   .row.hover { background: rgba(255,255,255,.1); }
   .row .ic { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex: none; }
   .row .end { margin-left: auto; font-size: 10px; font-weight: 800; }
+  .row .when { margin-left: auto; font-size: 10px; font-weight: 500; color: rgba(255,255,255,.42); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .row .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .search { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 99px; background: rgba(255,255,255,.11);
             border: 1px solid rgba(255,255,255,.3); font-size: 11.5px; font-weight: 500; flex: 1; }
@@ -74,16 +79,19 @@
   .peek { display: flex; align-items: center; gap: 8px; padding: 2px 14px 10px; }
 
   /* ---------- menu-bar panel ---------- */
-  .panel { width: 236px; border-radius: 20px; overflow: hidden; position: relative; background: #0d0b12;
-           border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .panel { width: 300px; border-radius: 22px; overflow: hidden; position: relative; background: #131313;
+           border: 1px solid rgba(255,255,255,.1); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .panel .one { display: flex; gap: 14px; padding: 10px 16px 0; }
+  .panel .sep { height: 1px; margin: 14px 16px 10px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); }
+  .panel .ph { padding: 0 16px; font-size: 9px; font-weight: 800; letter-spacing: 1.3px; color: rgba(255,255,255,.45); }
   .panel .in { position: relative; padding: 12px 0 16px; }
-  .panel .hdr { height: auto; padding: 0 12px; }
+  .panel .hdr { height: auto; padding: 2px 16px 0; }
   .panel .song { display: flex; gap: 12px; align-items: center; padding: 12px 16px 0; }
   .panel .pz { padding: 12px 16px 0; }
   .panel .ptimes { display: flex; align-items: center; gap: 9px; font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
   .panel .ptimes .bar { flex: 1; height: 4px; margin: 0; }
   .panel .ctl { display: flex; justify-content: center; gap: 26px; align-items: center; height: 34px; margin-top: 2px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; }
   .chip.solid { border-style: solid; color: rgba(255,255,255,.95); }
 
   /* ---------- scenes ---------- */
@@ -129,6 +137,8 @@ const I = {
   back: (s=13) => `<svg width="${s*1.4}" height="${s}" viewBox="0 0 30 20" style="transform:scaleX(-1)"><path fill="#fff" d="M1 2.2C1 1.1 2.2.5 3.1 1.1l11.4 7.8c.8.5.8 1.7 0 2.2L3.1 18.9C2.2 19.5 1 18.9 1 17.8zM15 2.2c0-1.1 1.2-1.7 2.1-1.1l11.4 7.8c.8.5.8 1.7 0 2.2l-11.4 7.8c-.9.6-2.1 0-2.1-1.1z"/></svg>`,
   refresh: `<svg width="10" height="10" viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.5v2.7H7.3" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   dots: `<svg width="11" height="3" viewBox="0 0 11 3"><circle cx="1.5" cy="1.5" r="1.4" fill="#fff"/><circle cx="5.5" cy="1.5" r="1.4" fill="#fff"/><circle cx="9.5" cy="1.5" r="1.4" fill="#fff"/></svg>`,
+  quote: (c) => `<svg width="11" height="11" viewBox="0 0 24 24"><path fill="${c}" d="M12 2C6.5 2 2 5.8 2 10.5c0 2.6 1.4 5 3.7 6.5L5 21.5l4.6-2.6c.8.2 1.6.3 2.4.3 5.5 0 10-3.8 10-8.7S17.5 2 12 2zM8.6 13.5c-1 0-1.6-.8-1.6-1.9 0-1.6 1.1-3 2.6-3.4l.4.8c-.8.4-1.3 1-1.3 1.6.8 0 1.4.6 1.4 1.4s-.7 1.5-1.5 1.5zm5.5 0c-1 0-1.6-.8-1.6-1.9 0-1.6 1.1-3 2.6-3.4l.4.8c-.8.4-1.3 1-1.3 1.6.8 0 1.4.6 1.4 1.4s-.7 1.5-1.5 1.5z"/></svg>`,
+  minus: (c) => `<svg width="11" height="11" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.8" stroke="${c}" stroke-width="1.5" fill="none"/><path d="M3.8 6h4.4" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/></svg>`,
   search: `<svg width="10" height="10" viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.6" stroke="rgba(255,255,255,.55)" stroke-width="1.8" fill="none"/><path d="M8 8l2.6 2.6" stroke="rgba(255,255,255,.55)" stroke-width="1.8" stroke-linecap="round"/></svg>`,
 };
 const hsl = (h,s,l,a=1) => `hsla(${h},${s}%,${l}%,${a})`;
@@ -148,36 +158,43 @@ const tag = saved => { const c = saved ? GREEN : ORANGE;
   return `<div class="tag"><span class="dot" style="background:${c};box-shadow:0 0 6px ${c}"></span>${saved ? 'SAVED' : 'NOT SAVED'}</div>`; };
 const badge = n => n > 0 ? `<div class="badge" style="background:${GREEN};box-shadow:0 0 6px ${GREEN}88">${n}</div>`
                          : `<div class="badge" style="background:${ORANGE};box-shadow:0 0 6px ${ORANGE}88;font-size:13px">+</div>`;
-const row = (name, tint, end, hover) => `<div class="row ${hover?'hover':''}"><div class="ic" style="background:${hsl(tint,80,70,.16)}">${I.list(hsl(tint,80,72))}</div>
-  <span class="nm">${name}</span><span class="end">${end}</span></div>`;
+const row = (name, tint, end, hover, when) => `<div class="row ${hover?'hover':''}"><div class="ic" style="background:${hsl(tint,80,70,.16)}">${I.list(hsl(tint,80,72))}</div>
+  <span class="nm">${name}</span><span style="margin-left:auto"></span>${end}${!end && when ? `<span class="when" style="margin-right:4px">${when}</span>` : ''}</div>`;
+const RED = '#ff5459';
+const hoverIcons = `<span style="display:flex;gap:2px"><span class="ri">${I.minus(RED)}</span><span class="ri">${I.arrow}</span></span>`;
+
+// The player half shared by the island and the panel: art | title (+ trailing), artist, progress, controls.
+function player(o, size, trailing) {
+  const tint = hsl(o.hue, 80, 72);
+  return `<div style="filter:drop-shadow(0 0 12px ${hsl(o.hue,80,60,.4)})">${art(o.hue, size, size > 100 ? 14 : 13)}</div>
+    <div class="meta" style="height:${size}px">
+      <div class="trow"><div class="t">${o.title}</div>${trailing}</div>
+      <div class="a" style="color:${tint};font-size:12.5px">${o.artist}</div><div class="grow"></div>
+      <div class="bar" style="margin:0 0 5px"><i style="width:${o.pos/o.dur*100}%;background:${tint}"></i></div>
+      <div class="times"><span>${fmt(o.pos)}</span><span>-${fmt(o.dur-o.pos)}</span></div>
+      <div class="ctl2">${I.back(13)}${I.pause(20)}${I.fwd(13)}</div>
+    </div>`;
+}
 
 // Expanded island (wide, two sections). right = 'saved' | 'add'
 function island(o) {
-  const tint = hsl(o.hue, 80, 72), saved = o.lists.length > 0;
+  const saved = o.lists.length > 0;
   let right;
   if (o.right === 'add') {
     const all = ['chill & study', 'chill vibes only', 'late night drives', 'pop that slaps', 'running 5k'];
     const res = all.filter(n => n.includes(o.q));
     right = `<div class="sh" style="gap:6px"><div class="search">${I.search}<span>${o.q}<span class="caret"></span></span></div><div class="chip">Done</div></div>
-      ${res.map((n,i) => row(n, o.hue, o.lists.includes(n) ? `<span style="color:${GREEN}">✓</span>` : `<span style="opacity:${i===1?.9:.35}">＋</span>`, i===1)).join('')}`;
+      ${res.map((n,i) => row(n, o.hue, o.lists.includes(n) ? `<span class="end" style="color:${GREEN}">✓</span>` : `<span class="end" style="opacity:${i===1?.9:.35}">＋</span>`, i===1)).join('')}`;
   } else {
     right = `<div class="sh"><span>${saved ? `IN ${o.lists.length} PLAYLIST${o.lists.length>1?'S':''}` : 'NOT IN YOUR PLAYLISTS'}</span><div class="chip">＋ Add</div></div>
-      ${saved ? o.lists.map((n,i) => row(n, o.hue, i===o.hoverRow ? I.arrow : '', i===o.hoverRow)).join('')
+      ${saved ? o.lists.map((n,i) => row(n, o.hue, i===o.hoverRow ? hoverIcons : '', i===o.hoverRow, (o.when||[])[i])).join('')
               : `<div class="hint">✦ <span>Fresh find — not saved anywhere yet.</span></div>`}`;
   }
-  return `<div class="island open" style="width:628px">
-    <div class="clip"><div class="glowbg" style="width:300px;height:220px;left:-40px;bottom:-110px;background:${hsl(o.hue,80,55)}"></div></div>
+  const lyb = `<span class="lyb" style="${o.lyricsOn ? `background:rgba(255,255,255,.12)` : ''}">${I.quote(o.lyricsOn ? hsl(o.hue,80,72) : 'rgba(255,255,255,.4)')}</span>`;
+  return `<div class="island open" style="width:668px">
     <div class="hdr"><div>${tag(saved)}</div><div class="gb"><div>${I.refresh}</div><div>${I.dots}</div></div></div>
     <div class="body">
-      <div class="left">
-        <div style="position:relative;filter:drop-shadow(0 0 14px ${hsl(o.hue,80,60,.55)})">${art(o.hue, 104, 18)}
-          <div style="position:absolute;right:6px;bottom:6px;padding:5px;border-radius:50%;background:rgba(0,0,0,.55)">${eq()}</div></div>
-        <div class="meta">
-          <div class="t">${o.title}</div><div class="a">${o.artist}</div><div class="grow"></div>
-          <div class="bar"><i style="width:${o.pos/o.dur*100}%;background:${tint};box-shadow:0 0 6px ${tint}"></i></div>
-          <div class="tr"><span>${fmt(o.pos)}</span><span class="ctl">${I.back(11)}${I.pause(16)}${I.fwd(11)}</span><span>-${fmt(o.dur-o.pos)}</span></div>
-        </div>
-      </div>
+      <div class="left">${player(o, 112, lyb)}</div>
       <div class="div"></div>
       <div class="right">${right}</div>
     </div>
@@ -195,18 +212,14 @@ function collapsed(o) {
   return `<div class="island ${extra ? 'slim' : 'tiny'}" style="width:${w}px">${ears}${extra}</div>`;
 }
 
-// Menu-bar panel (compact)
+// Menu-bar panel: one row like the island, then the playlists under a separator
 function panel(o) {
-  const tint = hsl(o.hue, 80, 72);
-  return `<div class="panel">
-    <div class="glowbg" style="width:240px;height:200px;left:-10px;bottom:-120px;background:${hsl(o.hue,80,55)}"></div>
-    <div class="in">
-      <div class="hdr">${tag(o.lists.length>0)}<div class="gb"><div>${I.refresh}</div><div>${I.dots}</div></div></div>
-      <div class="song"><div style="filter:drop-shadow(0 0 12px ${hsl(o.hue,80,60,.55)})">${art(o.hue, 46, 11)}</div>
-        <div style="min-width:0"><div class="t" style="font-size:14.5px">${o.title}</div>
-        <div style="display:flex;gap:6px;align-items:center"><span class="a">${o.artist}</span>${eq(tint)}</div></div></div>
-      <div class="pz"><div class="ptimes"><span>${fmt(o.pos)}</span><div class="bar"><i style="width:${o.pos/o.dur*100}%;background:${tint};box-shadow:0 0 5px ${tint}"></i></div><span>-${fmt(o.dur-o.pos)}</span></div>
-        <div class="ctl">${I.back(13)}${I.pause(19)}${I.fwd(13)}</div></div>
+  const tint = hsl(o.hue, 80, 72), n = o.lists.length;
+  return `<div class="panel"><div class="in">
+      <div class="hdr">${tag(n>0)}<div class="gb"><div>${I.refresh}</div><div>${I.dots}</div></div></div>
+      <div class="one">${player(o, 104, eq('rgba(255,255,255,.45)'))}</div>
+      <div class="sep"></div>
+      <div class="ph">${n ? `IN ${n} PLAYLIST${n>1?'S':''}` : 'NOT IN YOUR PLAYLISTS'}</div>
       <div class="chips">${o.lists.map(n => `<div class="chip solid" style="background:${hsl(o.hue,80,70,.2)};border-color:${hsl(o.hue,80,70,.45)}">${I.list(tint)} ${n}</div>`).join('')}<div class="chip">＋ Add</div></div>
     </div></div>`;
 }
@@ -231,7 +244,7 @@ function barIcon(b, color='#fff', bg='transparent') {
 }
 
 const SAVED = { hue: 330, title: 'Midnight Static', artist: 'Juniper Coast', pos: 83, dur: 214,
-                lists: ['late night drives', 'pop that slaps', 'running 5k'], hoverRow: 0, right: 'saved' };
+                lists: ['late night drives', 'pop that slaps', 'running 5k'], when: ['3 days ago', '12 Oct', 'Mar 2025'], hoverRow: 0, right: 'saved' };
 const NOT   = { hue: 200, title: 'Paper Lanterns', artist: 'The Velvet Hours', pos: 41, dur: 198, lists: [], right: 'saved' };
 const LYRICS = ['We were neon in a quiet town'];   // written for this mockup
 
@@ -268,11 +281,11 @@ if (shot === 'hero') {
     <div>${collapsed({...NOT, peek: true})}<div class="cap">New song: a quick peek</div></div>
   </div>`;
 } else if (shot === 'panel') {
-  root.innerHTML = `<div class="desk" id="shot" style="width:620px;height:420px">${menubar(true)}
+  root.innerHTML = `<div class="desk" id="shot" style="width:680px;height:440px">${menubar(true)}
     <div id="pp" style="position:absolute;top:40px">${panel(SAVED)}</div></div>`;
   requestAnimationFrame(() => {
     const me = document.getElementById('me').getBoundingClientRect();
-    document.getElementById('pp').style.left = (me.left + me.width/2 - 118) + 'px';
+    document.getElementById('pp').style.left = Math.min(680 - 312, me.left + me.width/2 - 150) + 'px';
   });
 } else if (shot === 'badges') {
   const items = [[null,'Nothing playing'],['+','Not saved'],['1','In 1 playlist'],['3','In 3 playlists']];

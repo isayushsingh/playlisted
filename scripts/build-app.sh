@@ -20,8 +20,17 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Playlisted"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-if command -v iconutil >/dev/null 2>&1 && [ -d Resources/AppIcon.iconset ]; then
+# Icon: with Xcode 26+, compile the macOS 26 icon (light + dark) into Assets.car plus an .icns for
+# older macOS. With only the command line tools, fall back to the classic light .icns.
+if xcrun --find actool >/dev/null 2>&1 && \
+   xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" --platform macosx \
+     --minimum-deployment-target 13.0 --app-icon AppIcon \
+     --output-partial-info-plist build/icon-partial.plist >/dev/null 2>&1 && \
+   [ -f "$APP/Contents/Resources/Assets.car" ]; then
+  echo "→ Icon: light + dark (Assets.car)"
+elif command -v iconutil >/dev/null 2>&1 && [ -d Resources/AppIcon.iconset ]; then
   iconutil -c icns Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
+  echo "→ Icon: classic .icns (install Xcode 26 for the dark-mode icon)"
 fi
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 
