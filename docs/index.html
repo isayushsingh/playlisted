@@ -9,71 +9,86 @@
 <meta property="og:description" content="Is this song already in one of my playlists? A free macOS app for Apple Music that lives in the notch.">
 <meta property="og:image" content="assets/hero.png">
 <link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 400 800; font-display: swap;
+               src: url(assets/fonts/bricolage-grotesque.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap;
+               src: url(assets/fonts/inter.woff2) format("woff2"); }
   :root {
-    --bg: #f4f3ef; --ink: #111; --dim: #67655f; --line: rgba(17,17,17,.12);
-    --pink: #ea4f6f; --green: #4cf28c; --orange: #ff9e40; --stage: #0d0b12;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --paper: #fff; --card: #f5f5f7; --card-2: #ececef;
+    --ink: #131316; --ink-2: #3a3a42; --muted: #5f5f6a; --faint: #9a9aa4;
+    --line: rgba(19,19,22,.08); --line-2: rgba(19,19,22,.14);
+    --pink: #ea4f6f; --pink-soft: #fdeaee; --pink-ink: #b3304f;
+    --green: #4cf28c; --orange: #ff9e40; --stage: #0d0b12;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    --display: "Bricolage Grotesque", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --radius: 22px;
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
-  body { margin: 0; font: 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  html { background: var(--paper); color: var(--ink); scroll-behavior: smooth; scroll-padding-top: 90px; }
+  body { margin: 0; font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   img { display: block; max-width: 100%; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-  /* Nav */
-  nav { position: sticky; top: 0; z-index: 20; background: rgba(244,243,239,.86); backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; align-items: center; gap: 10px; height: 58px; }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 19px; letter-spacing: -.04em; text-decoration: none; }
-  .brand img { width: 32px; height: 32px; margin: -5px -2px; }
-  nav .links { margin-left: auto; display: flex; align-items: center; gap: 24px; font-size: 14px; }
-  nav .links a:not(.btn) { text-decoration: none; color: var(--dim); }
-  nav .links a:not(.btn):hover { color: var(--ink); }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 650;
-         font-size: 15px; text-decoration: none; background: var(--ink); color: #fff; border: 1px solid var(--ink); }
-  .btn:hover { background: #000; }
-  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-  .btn.ghost:hover { border-color: var(--ink); }
-  .btn.small { padding: 7px 14px; font-size: 13px; }
-  .btn svg { width: 15px; height: 15px; }
+  /* Floating nav pill */
+  nav { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 4px;
+        background: rgba(19,19,22,.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: #fff;
+        width: max-content; border-radius: 999px; padding: 6px 6px 6px 12px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.45); white-space: nowrap; }
+  nav .brand { display: flex; align-items: center; gap: 8px; font: 700 16px var(--display); letter-spacing: -.02em; text-decoration: none; margin-right: 10px; }
+  nav .brand img { width: 26px; height: 26px; margin: -3px -2px; }
+  nav .lk { font-size: 14px; color: rgba(255,255,255,.72); text-decoration: none; padding: 6px 10px; border-radius: 999px; }
+  nav .lk:hover { color: #fff; }
+  nav .sep { width: 1px; height: 18px; background: rgba(255,255,255,.18); margin: 0 8px; }
+  nav .go { background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; padding: 7px 15px; border-radius: 999px; }
 
   /* Type */
-  .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--pink); margin: 0 0 14px; }
-  h1, h2 { font-weight: 800; letter-spacing: -.045em; line-height: .98; margin: 0; }
-  h1 { font-size: clamp(46px, 8.4vw, 96px); }
-  h2 { font-size: clamp(36px, 5.4vw, 60px); }
-  h3 { font-size: 19px; letter-spacing: -.02em; margin: 0 0 6px; }
-  .lede { font-size: clamp(17px, 2vw, 20px); color: var(--dim); max-width: 620px; }
-  section { padding: 110px 0 0; }
-  .head { max-width: 760px; margin-bottom: 44px; }
-  .head p { margin: 18px 0 0; }
+  h1, h2, h3, .display { font-family: var(--display); }
+  h1, h2 { font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 0; }
+  h1 { font-size: clamp(44px, 7.2vw, 84px); }
+  h2 { font-size: clamp(34px, 5vw, 54px); }
+  h1 .g, h2 .g { color: var(--faint); font-weight: 500; display: block; }
+  h3 { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.12; margin: 0; }
+  .eyebrow { font: 500 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 0 0 16px; }
+  section { padding: 130px 0 0; }
+  .head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+  .lede { font-size: 17px; color: var(--muted); margin: 18px auto 0; max-width: 560px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 12px; font: 600 15px var(--sans);
+         text-decoration: none; background: var(--ink); color: #fff; border: 1px solid var(--ink); transition: transform .2s var(--ease); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.light { background: #fff; color: var(--ink); border-color: var(--line-2); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .btn svg { width: 16px; height: 16px; }
 
   /* Hero */
-  header { padding: 76px 0 0; text-align: center; }
-  header .lede { margin: 22px auto 0; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; font: 500 13px var(--mono); color: var(--dim);
-          border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; margin-bottom: 26px; text-decoration: none; }
-  .pill svg { width: 14px; height: 14px; }
-  h1 em { font-style: normal; color: var(--pink); }
+  header { padding: 150px 0 0; text-align: center; }
+  .title { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  .title img { width: clamp(64px, 8vw, 96px); flex: none; filter: drop-shadow(0 10px 18px rgba(0,0,0,.15)); }
+  .sub { font-size: 18px; color: var(--muted); margin: 26px auto 0; max-width: 640px; line-height: 1.65; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .chip i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
   .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
-  .fine { font: 13px var(--mono); color: var(--dim); margin-top: 14px; }
-  .featured { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 22px; }
+  .fine { font-size: 13px; color: var(--faint); margin-top: 14px; }
+  .featured { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 26px; }
   .featured img { display: block; }
 
-  /* The demo: a scaled 1100×500 "screen" */
-  .demo { margin-top: 56px; }
-  .stage { position: relative; width: 100%; aspect-ratio: 1100 / 500; border-radius: 18px; overflow: hidden;
-           background: var(--stage); box-shadow: 0 30px 80px -30px rgba(40,10,40,.45), 0 0 0 1px rgba(0,0,0,.6); }
+  /* Demo inside a MacBook */
+  .demo { margin: 70px auto 0; max-width: 1020px; }
+  .lid { background: #0b0b0c; border-radius: 22px 22px 0 0; padding: 14px 14px 18px; box-shadow: 0 0 0 1.5px #2a2a2e inset, 0 40px 90px -40px rgba(20,10,30,.55); }
+  .base { height: 16px; margin: 0 -48px; background: linear-gradient(#d9d9de, #a9a9b0); border-radius: 0 0 18px 18px; position: relative; }
+  .base::before { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 6px; margin-left: -60px; background: #8e8e95; border-radius: 0 0 8px 8px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 1100 / 500; border-radius: 6px; overflow: hidden; background: var(--stage); }
   .screen { position: absolute; left: 0; top: 0; width: 1100px; height: 500px; transform-origin: 0 0; overflow: hidden;
             background:
               radial-gradient(520px 420px at 22% 34%, #6d2b80 0%, transparent 70%),
               radial-gradient(560px 380px at 74% 42%, #a8324d 0%, transparent 70%),
               radial-gradient(620px 420px at 88% 96%, #1f3f92 0%, transparent 70%),
               #160f20;
-            font-family: var(--sans); color: #fff; }
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--sans); color: #fff; }
   .menubar { position: absolute; inset: 0 0 auto; height: 34px; display: flex; align-items: center; gap: 22px; padding: 0 18px;
              font-size: 14px; background: rgba(20,12,30,.35); backdrop-filter: blur(10px); }
   .menubar .sq { width: 15px; height: 15px; border-radius: 4px; background: rgba(255,255,255,.88); }
@@ -101,149 +116,209 @@
   .art { width: 21px; height: 21px; border-radius: 6px; background: linear-gradient(135deg, #f0506e, #c43ad8); }
   .art.blue { background: linear-gradient(135deg, #2b8fd0, #22bfa3); }
   .badge { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; color: #000;
-           font: 800 11.5px/1 var(--sans); background: var(--green); box-shadow: 0 0 8px rgba(76,242,140,.6); }
+           font: 800 11.5px/1 -apple-system, var(--sans); background: var(--green); box-shadow: 0 0 8px rgba(76,242,140,.6); }
   .badge.plus { background: var(--orange); box-shadow: 0 0 8px rgba(255,158,64,.6); font-size: 15px; }
   .peek { width: 390px; padding-bottom: 12px; }
-  .peek .row { display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 0; }
+  .peek .row { display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 0; text-align: left; }
   .peek b { display: block; font-size: 14px; }
   .peek span { font-size: 12px; color: rgba(255,255,255,.55); }
-  .tag { font: 800 10.5px/1 var(--sans); letter-spacing: .12em; padding: 6px 10px; border-radius: 999px;
+  .tag { font: 800 10.5px/1 -apple-system, var(--sans); letter-spacing: .12em; padding: 6px 10px; border-radius: 999px;
          border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); display: flex; align-items: center; gap: 6px; }
   .tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
   .lyr { width: 360px; padding-bottom: 8px; }
-  .lyr .line { height: 26px; overflow: hidden; text-align: center; font: 600 16px/26px ui-rounded, var(--sans);
-               text-shadow: 0 0 10px rgba(234,79,111,.7); }
+  .lyr .line { height: 26px; overflow: hidden; text-align: center; font: 600 16px/26px ui-rounded, -apple-system, var(--sans);
+               text-shadow: 0 0 10px rgba(234,79,111,.7); color: #fff; }
   .lyr .line span { display: block; transition: transform .45s cubic-bezier(.2,.9,.25,1), opacity .3s; }
   .isl img { width: 748px; max-width: none; }
 
-  /* Story steps */
-  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
-  .step { appearance: none; border: 0; background: none; text-align: left; padding: 10px 2px 0; cursor: pointer; font: inherit; color: var(--dim); }
-  .step .bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin-bottom: 10px; }
+  /* Story steps under the laptop */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 34px auto 0; max-width: 1020px; }
+  .step { appearance: none; border: 0; background: none; text-align: left; padding: 10px 2px 0; cursor: pointer; font: inherit; color: var(--faint); }
+  .step .bar { height: 3px; border-radius: 3px; background: var(--card-2); overflow: hidden; margin-bottom: 10px; }
   .step .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
   .step.on { color: var(--ink); }
   .step.on .bar i { animation: fill var(--dur, 4s) linear forwards; }
   .step.done .bar i { width: 100%; }
   .paused .step.on .bar i { animation-play-state: paused; }
-  .step b { display: block; font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .step b { display: block; font-size: 14px; font-weight: 600; }
+  .step span { font-size: 13px; }
   @keyframes fill { to { width: 100%; } }
-  .caption { text-align: center; font-size: clamp(24px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1;
-             margin: 34px auto 0; max-width: 820px; min-height: 2.3em; }
+  .caption { text-align: center; font: 600 clamp(22px, 3vw, 32px)/1.2 var(--display); letter-spacing: -.025em;
+             margin: 30px auto 0; max-width: 760px; min-height: 2.4em; }
 
-  /* Feature cards */
-  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-  .card { grid-column: span 2; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
-  .card.wide { grid-column: span 4; }
-  .card.half { grid-column: span 3; }
-  .card .vis { background: var(--stage); min-height: 210px; display: grid; place-items: center; padding: 22px; position: relative; overflow: hidden; }
-  .card .vis.glow { background: radial-gradient(400px 220px at 30% 110%, #6d2b80, transparent 70%),
-                                radial-gradient(400px 220px at 80% 120%, #a8324d, transparent 70%), var(--stage); }
-  .card .txt { padding: 22px 24px 26px; }
-  .card p { margin: 0; color: var(--dim); font-size: 15.5px; }
-  .mini { width: 100%; max-width: 380px; font-size: 14px; color: #fff; }
-  .mini .r { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,.06); margin: 6px 0; }
-  .mini .r small { margin-left: auto; font: 12px var(--mono); color: rgba(255,255,255,.5); white-space: nowrap; }
-  .mini .ok { color: var(--green); } .mini .no { color: var(--orange); }
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 90px; }
+  .stats > div { display: flex; gap: 14px; align-items: flex-start; padding: 6px 24px; text-align: left; }
+  .stats > div + div { border-left: 1px solid var(--line-2); }
+  .stats strong { font: 600 44px/1 var(--display); letter-spacing: -.04em; white-space: nowrap; }
+  .stats b { display: block; font-size: 14px; font-weight: 600; margin-top: 2px; }
+  .stats small { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+
+  /* Feature rows */
+  .feat { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; margin-top: 110px; }
+  .feat.flip { grid-template-columns: 7fr 5fr; }
+  .feat.flip .txt { order: 2; }
+  .pilltag { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--pink-ink);
+             background: var(--pink-soft); border: 1px solid rgba(234,79,111,.2); border-radius: 999px; padding: 4px 10px; margin-bottom: 16px; }
+  .pilltag svg { width: 13px; height: 13px; }
+  .checks { list-style: none; padding: 0; margin: 22px 0 0; }
+  .checks li { position: relative; padding-left: 28px; margin-bottom: 11px; color: var(--ink-2); font-size: 15.5px; }
+  .checks li::before { content: ""; position: absolute; left: 0; top: 3px; width: 17px; height: 17px; border-radius: 50%;
+                       border: 1.5px solid var(--pink); background:
+                       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3 7 10.6 11.5 5.6' fill='none' stroke='%23ea4f6f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat; }
+  .crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 22px; font-size: 13px; color: var(--muted); }
+  .crumb .sep { color: var(--faint); }
+  .kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px;
+         border: 1px solid var(--line-2); background: #fff; font: 600 11.5px var(--sans); color: var(--ink); box-shadow: 0 1px 0 var(--line-2); }
+  .pc { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1px solid var(--line-2);
+        background: #fff; font-weight: 600; color: var(--ink); }
+  .pc i { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+  .pc i svg { width: 10px; height: 10px; }
+  .vis { border-radius: 28px; padding: 46px 30px; display: grid; place-items: center; overflow: hidden; position: relative;
+         background: radial-gradient(120% 90% at 50% 0%, #fdf0f3 0%, #f6f3fb 55%, #eef1fb 100%); }
+  .vis.blue { background: radial-gradient(120% 90% at 50% 0%, #eaf2ff 0%, #f1f0fb 60%, #f7f7fa 100%); }
+  .vis.warm { background: radial-gradient(120% 90% at 50% 0%, #fff4e6 0%, #fbf1f1 60%, #f7f7fa 100%); }
+  .vis img { filter: drop-shadow(0 24px 40px rgba(20,10,30,.28)); }
+
+  /* Card grid */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 110px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 34px 30px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .card .pic { min-height: 170px; display: grid; place-items: center; width: 100%; margin-bottom: 20px; }
+  .card h4 { font: 700 19px var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 380px; }
+  .card .crumb { justify-content: center; margin-top: 16px; }
+  .rows { width: 100%; max-width: 360px; text-align: left; font-size: 14px; }
+  .rows .r { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border-radius: 12px; margin: 7px 0;
+             box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 0 0 1px var(--line); }
+  .rows .r small { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .rows .ok { color: #1f9a55; } .rows .no { color: #c66a12; }
+  .rows .ic { width: 22px; height: 22px; border-radius: 7px; background: var(--pink-soft); display: grid; place-items: center; flex: none; }
+  .rows .ic svg { width: 12px; height: 12px; }
+  .rm { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #fff; background: #ff5459; border-radius: 999px; padding: 3px 10px; }
   .who { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--sans); color: #000; flex: none; }
 
-  /* Numbers */
-  .nums { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .nums div { padding: 26px 22px 28px 0; }
-  .nums div + div { padding-left: 22px; border-left: 1px solid var(--line); }
-  .nums small { display: block; font: 13px var(--mono); color: var(--dim); }
-  .nums strong { display: block; font-size: clamp(36px, 5vw, 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1.1; margin-top: 10px; }
-  .foot { font: 13px/1.6 var(--mono); color: var(--dim); margin-top: 16px; max-width: 720px; }
+  /* Everything else */
+  .else { margin-top: 90px; }
+  .else p.t { text-align: center; font-size: 14px; color: var(--muted); margin: 0 0 18px; }
+  .elist { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .elist div { display: flex; align-items: center; gap: 10px; padding: 13px 18px; font-size: 14.5px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+  .elist div:nth-child(4n+1) { padding-left: 4px; }
+  .elist div:not(:nth-child(4n+1)) { border-left: 1px solid var(--line); }
+  .elist svg { width: 16px; height: 16px; color: var(--faint); flex: none; }
+
+  /* Privacy row */
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin-top: 40px; }
+  .trio > div { display: flex; gap: 12px; padding: 26px 24px; }
+  .trio > div + div { border-left: 1px solid var(--line-2); }
+  .trio svg { width: 20px; height: 20px; color: var(--faint); flex: none; margin-top: 2px; }
+  .trio b { display: block; font-size: 15.5px; }
+  .trio span { display: block; color: var(--muted); font-size: 14px; margin-top: 3px; }
 
   /* Install */
-  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
-  ol.how { list-style: none; padding: 0; margin: 0; counter-reset: s; }
-  ol.how li { counter-increment: s; position: relative; padding-left: 52px; margin-bottom: 30px; }
-  ol.how li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%;
-                      border: 1px solid var(--line); display: grid; place-items: center; font: 600 14px var(--mono); color: var(--pink); }
-  ol.how b { display: block; font-size: 18px; margin-bottom: 4px; }
-  ol.how p { margin: 0; color: var(--dim); }
-  ol.how strong { color: var(--ink); }
-  pre { background: var(--ink); color: #fff; border-radius: 12px; padding: 14px 16px; font: 13.5px/1.6 var(--mono);
-        white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 0; }
-  .alt { color: var(--dim); font-size: 14px; margin: 0 0 0 52px; }
-  .settings { background: #1e1e20; color: #ececec; border-radius: 16px; padding: 18px; font-size: 14px;
+  .install { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .icard { background: var(--card); border-radius: var(--radius); padding: 28px 28px 30px; }
+  .icard ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  .icard li { counter-increment: s; position: relative; padding-left: 46px; margin-bottom: 24px; }
+  .icard li:last-child { margin-bottom: 0; }
+  .icard li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%;
+                      background: #fff; box-shadow: 0 0 0 1px var(--line-2); display: grid; place-items: center; font: 600 14px var(--display); }
+  .icard li b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .icard li p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .icard li strong { color: var(--ink); }
+  pre { background: var(--ink); color: #fff; border-radius: 12px; padding: 14px 16px; font: 13px/1.6 var(--mono);
+        white-space: pre; overflow-x: auto; margin: 12px 0 0; }
+  .icard .note { font-size: 14px; color: var(--muted); margin: 0; }
+  .settings { background: #1e1e20; color: #ececec; border-radius: 16px; padding: 18px; font: 14px -apple-system, var(--sans);
               box-shadow: 0 24px 60px -24px rgba(0,0,0,.4); }
-  .settings h4 { margin: 2px 4px 12px; font-size: 15px; }
+  .settings h5 { margin: 2px 4px 12px; font-size: 15px; }
   .settings .grp { background: #2a2a2d; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .settings .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .settings .sub { font-size: 12px; color: #9b9b9f; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 8px; }
   .settings .b { background: #4a4a4f; border-radius: 6px; padding: 4px 10px; font-size: 13px; white-space: nowrap; outline: 2px solid var(--pink); outline-offset: 2px; }
   .settings .muted { color: #9b9b9f; }
-  .figcap { font: 13px var(--mono); color: var(--dim); margin-top: 12px; }
+  .figcap { font-size: 13px; color: var(--muted); margin: 12px 0 0; text-align: center; }
 
   /* FAQ */
-  .faq { max-width: 820px; }
-  details { border-top: 1px solid var(--line); }
-  details:last-child { border-bottom: 1px solid var(--line); }
+  .faq { max-width: 800px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--line-2); }
+  details:first-of-type { border-top: 1px solid var(--line-2); }
   summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px;
-            padding: 22px 0; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+            padding: 20px 2px; font: 600 17px var(--sans); }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font: 300 26px/1 var(--sans); color: var(--dim); transition: transform .2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { margin: -6px 0 22px; color: var(--dim); max-width: 700px; }
+  summary::after { content: ""; width: 10px; height: 10px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted);
+                   transform: rotate(45deg) translateY(-3px); transition: transform .25s var(--ease); flex: none; }
+  details[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
+  details p { margin: -4px 2px 22px; color: var(--muted); max-width: 680px; }
 
-  /* Closing */
-  .end { text-align: center; padding: 130px 0 110px; }
-  .end img { width: 112px; margin: 0 auto 30px; }
-  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font: 13px/1.7 var(--mono); color: var(--dim); }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-  footer .r { margin-left: auto; display: flex; gap: 20px; }
+  /* Closing + footer */
+  .end { text-align: center; padding: 150px 0 120px; }
+  .end img { width: 104px; margin: 0 auto 26px; filter: drop-shadow(0 12px 22px rgba(0,0,0,.18)); }
+  footer { border-top: 1px solid var(--line); padding: 46px 0 40px; font-size: 14px; color: var(--muted); }
+  .fcols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px; }
+  .fcols .brand { display: flex; align-items: center; gap: 10px; font: 700 18px var(--display); color: var(--ink); text-decoration: none; }
+  .fcols .brand img { width: 32px; }
+  .fcols h6 { font: 600 13px var(--sans); color: var(--ink); margin: 4px 0 12px; }
+  .fcols a { display: block; text-decoration: none; margin-bottom: 8px; }
+  .fcols a:hover { color: var(--ink); }
+  .fcols p { margin: 12px 0 0; max-width: 320px; }
+  .legal { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; }
 
   @media (max-width: 900px) {
-    .card, .card.wide, .card.half { grid-column: span 6; }
-    .install { grid-template-columns: 1fr; }
-    .nums { grid-template-columns: 1fr 1fr; }
-    .nums div:nth-child(3) { border-left: 0; padding-left: 0; }
-    .nums div:nth-child(n+3) { border-top: 1px solid var(--line); }
-    nav .links a:not(.btn) { display: none; }
+    .feat, .feat.flip { grid-template-columns: 1fr; gap: 28px; margin-top: 80px; }
+    .feat.flip .txt { order: 0; }
+    .cards, .install { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+    .stats > div:nth-child(3) { border-left: 0; }
+    .elist { grid-template-columns: 1fr 1fr; }
+    .elist div { padding-left: 4px !important; border-left: 0 !important; }
+    .trio { grid-template-columns: 1fr; }
+    .trio > div + div { border-left: 0; border-top: 1px solid var(--line-2); }
+    .base { margin: 0 -18px; }
   }
   @media (max-width: 640px) {
+    nav .lk, nav .sep { display: none; }
+    nav .brand { margin-right: 14px; }
+    header { padding-top: 110px; }
+    .stats { grid-template-columns: 1fr; row-gap: 0; }
+    .stats > div { padding: 16px 4px; border-left: 0 !important; }
+    .stats > div + div { border-top: 1px solid var(--line); }
+    .stats strong { min-width: 92px; }
     .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-    .step b { font-size: 10px; letter-spacing: 0; }
-    .step span { display: none; }
-    footer .r { margin-left: 0; }
+    .step b { font-size: 12px; } .step span { display: none; }
+    .stats strong { font-size: 36px; }
+    .fcols { grid-template-columns: 1fr 1fr; }
+    .fcols > div:first-child { grid-column: 1 / -1; }
   }
 </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <mask id="groove-cut" maskContentUnits="objectBoundingBox">
-      <rect width="1" height="1" fill="#fff"/>
-      <g fill="#000"><rect y=".273" width="1" height=".05"/><rect y=".421" width="1" height=".05"/><rect y=".569" width="1" height=".05"/><rect y=".717" width="1" height=".05"/><circle cx=".5" cy=".5" r=".069"/></g>
-    </mask>
-    <symbol id="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" mask="url(#groove-cut)"/></symbol>
-  </defs>
-</svg>
-
-<nav>
-  <div class="wrap">
-    <a class="brand" href="#"><img src="assets/icon.png" alt="">playlisted</a>
-    <div class="links">
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#faq">FAQ</a>
-      <a class="btn small" href="https://github.com/isayushsingh/playlisted/releases/latest">Download</a>
-    </div>
-  </div>
+<nav aria-label="Main">
+  <a class="brand" href="#"><img src="assets/icon.png" alt="">Playlisted</a>
+  <a class="lk" href="#features">Features</a>
+  <a class="lk" href="#install">Install</a>
+  <a class="lk" href="#faq">FAQ</a>
+  <span class="sep"></span>
+  <a class="go" href="https://github.com/isayushsingh/playlisted/releases/latest">Download</a>
 </nav>
 
 <header>
   <div class="wrap">
-    <a class="pill" href="https://github.com/isayushsingh/playlisted/releases/latest"><svg><use href="#mark"/></svg>Playlisted 1.3 for macOS</a>
-    <h1>Already saved it?<br><em>Now you'll know.</em></h1>
-    <p class="lede">Playlisted lives in your MacBook's notch. Whatever Apple Music is playing, it shows which of your playlists already have the song, and adds it to one when they don't.</p>
+    <div class="title">
+      <img src="assets/icon.png" alt="Playlisted app icon">
+      <h1>Already saved it? <span class="g">Now you’ll know.</span></h1>
+    </div>
+    <p class="sub">Playlisted lives in your MacBook’s notch. For songs from
+      <span class="chip"><i style="background:#ea4f6f"></i>Top 100</span>,
+      <span class="chip"><i style="background:#8b5cf6"></i>radio</span>,
+      <span class="chip"><i style="background:#3b82f6"></i>autoplay</span> and
+      <span class="chip"><i style="background:#22c55e"></i>friends’ playlists</span>,
+      it shows which of your playlists already have it.</p>
     <div class="cta">
       <a class="btn" href="https://github.com/isayushsingh/playlisted/releases/latest"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>Download for Mac</a>
-      <a class="btn ghost" href="https://github.com/isayushsingh/playlisted">View the source</a>
+      <a class="btn light" href="https://github.com/isayushsingh/playlisted"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z"/></svg>View on GitHub</a>
     </div>
-    <p class="fine">Free · open source · macOS 13 or later · no account</p>
+    <p class="fine">macOS 13 or later · Free and open source · No account</p>
     <div class="featured">
       <a href="https://macbase.app/apps/playlisted?ref=badge" target="_blank" rel="noopener">
         <img src="https://macbase.app/badge/featured-on-macbase.svg"
@@ -271,42 +346,52 @@
     </div>
 
     <div class="demo" id="demo">
-      <div class="stage">
-        <div class="screen">
-          <div class="menubar"><span class="sq"></span><b>Code</b><span>File</span><span>Edit</span><span>View</span><span class="r"><span id="clock-day">Mon</span><span id="clock">12:20</span></span></div>
-          <div class="window">
-            <div class="dots"><i></i><i></i><i></i></div>
-            <span class="k">func</span> <span class="f">render</span>(_ items: [Item]) -&gt; View {<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">let</span> sorted = items.sorted { $0.date &gt; $1.date }<br>
-            &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">return</span> <span class="f">List</span>(sorted) { <span class="f">Row</span>(item: $0) }<br>
-            }<br><span class="c">// TODO: empty state</span>
+      <div class="lid">
+        <div class="stage">
+          <div class="screen">
+            <div class="menubar"><span class="sq"></span><b>Code</b><span>File</span><span>Edit</span><span>View</span><span class="r"><span id="clock-day">Mon</span><span id="clock">12:20</span></span></div>
+            <div class="window">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <span class="k">func</span> <span class="f">render</span>(_ items: [Item]) -&gt; View {<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">let</span> sorted = items.sorted { $0.date &gt; $1.date }<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;<span class="k">return</span> <span class="f">List</span>(sorted) { <span class="f">Row</span>(item: $0) }<br>
+              }<br><span class="c">// TODO: empty state</span>
+            </div>
+            <div class="notch"></div>
+
+            <div class="isl" data-step="0"><div class="shape ears"><span class="art"></span><span class="badge">3</span></div></div>
+            <div class="isl" data-step="1"><div class="shape peek">
+              <div class="ears" style="width:auto"><span class="art blue"></span><span class="badge plus">+</span></div>
+              <div class="row"><div><b>Paper Lanterns</b><span>The Velvet Hours</span></div><span class="tag"><i></i>NOT SAVED</span></div>
+            </div></div>
+            <div class="isl" data-step="2"><img src="assets/add.png" alt="Searching your playlists for 'chill' in the open island"></div>
+            <div class="isl" data-step="3"><img src="assets/island.png" alt="The open island: big artwork and player on the left; the three playlists that have the song on the right, with when it was added and remove and open buttons on the hovered one"></div>
+            <div class="isl" data-step="4"><div class="shape lyr">
+              <div class="ears" style="width:290px"><span class="art"></span><span class="badge">3</span></div>
+              <div class="line"><span id="lyric">We were neon in a quiet town</span></div>
+            </div></div>
+
+            <div class="hint" id="hint">Hover the notch</div>
+            <div class="hotspot" id="hotspot"></div>
           </div>
-          <div class="notch"></div>
-
-          <div class="isl" data-step="0"><div class="shape ears"><span class="art"></span><span class="badge">3</span></div></div>
-          <div class="isl" data-step="1"><div class="shape peek">
-            <div class="ears" style="width:auto"><span class="art blue"></span><span class="badge plus">+</span></div>
-            <div class="row"><div><b>Paper Lanterns</b><span>The Velvet Hours</span></div><span class="tag"><i></i>NOT SAVED</span></div>
-          </div></div>
-          <div class="isl" data-step="2"><img src="assets/add.png" alt="Searching your playlists for 'chill' in the open island"></div>
-          <div class="isl" data-step="3"><img src="assets/island.png" alt="The open island: big artwork and player on the left; the three playlists that have the song on the right, with when it was added and remove and open buttons on the hovered one"></div>
-          <div class="isl" data-step="4"><div class="shape lyr">
-            <div class="ears" style="width:290px"><span class="art"></span><span class="badge">3</span></div>
-            <div class="line"><span id="lyric">We were neon in a quiet town</span></div>
-          </div></div>
-
-          <div class="hint" id="hint">Hover the notch</div>
-          <div class="hotspot" id="hotspot"></div>
         </div>
       </div>
-      <div class="steps" id="steps">
-        <button class="step" data-go="0"><div class="bar"><i></i></div><b>Glance</b><span>Saved or not</span></button>
-        <button class="step" data-go="1"><div class="bar"><i></i></div><b>Peek</b><span>New song</span></button>
-        <button class="step" data-go="2"><div class="bar"><i></i></div><b>Add</b><span>Type, Return</span></button>
-        <button class="step" data-go="3"><div class="bar"><i></i></div><b>Hover</b><span>Where and when</span></button>
-        <button class="step" data-go="4"><div class="bar"><i></i></div><b>Sing</b><span>Live lyrics</span></button>
-      </div>
-      <p class="caption" id="caption" aria-live="polite"></p>
+      <div class="base"></div>
+    </div>
+    <div class="steps" id="steps">
+      <button class="step" data-go="0"><div class="bar"><i></i></div><b>Glance</b><span>Saved or not</span></button>
+      <button class="step" data-go="1"><div class="bar"><i></i></div><b>Peek</b><span>New song</span></button>
+      <button class="step" data-go="2"><div class="bar"><i></i></div><b>Add</b><span>Type, Return</span></button>
+      <button class="step" data-go="3"><div class="bar"><i></i></div><b>Hover</b><span>Where and when</span></button>
+      <button class="step" data-go="4"><div class="bar"><i></i></div><b>Sing</b><span>Live lyrics</span></button>
+    </div>
+    <p class="caption" id="caption" aria-live="polite"></p>
+
+    <div class="stats">
+      <div><strong>0</strong><div><b>Uploads</b><small>Your library never leaves your Mac.</small></div></div>
+      <div><strong>1</strong><div><b>Click to add</b><small>Or a few letters and Return.</small></div></div>
+      <div><strong>&lt;1%</strong><div><b>CPU</b><small>While a song plays, island closed.</small></div></div>
+      <div><strong>0.17s</strong><div><b>To check</b><small>If any playlist changed.</small></div></div>
     </div>
   </div>
 </header>
@@ -314,87 +399,139 @@
 <section id="features">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">What it does</p>
-      <h2>One question,<br>answered from the notch.</h2>
-      <p class="lede">Apple Music won't tell you if a song is already in your playlists unless you try to add it. Playlisted answers before you ask, then gets out of the way.</p>
+      <p class="eyebrow">Features</p>
+      <h2>Every playlist it’s in. <span class="g">Before you even ask.</span></h2>
     </div>
-    <div class="grid">
-      <div class="card wide">
-        <div class="vis glow"><img src="assets/island.png" alt="Playlists that have the song, with dates" style="max-width:600px;width:100%"></div>
-        <div class="txt"><h3>Where it's saved, and since when</h3><p>Hover the notch to see every playlist that has the song and when it went in. "3 days ago" is usually the moment you stop re-adding it. Changed your mind? Hover a playlist to take the song out of it.</p></div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="pilltag"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h8M2 8h8M2 12h5M13 3v7"/><circle cx="11.5" cy="11" r="1.8"/></svg>Where and when</span>
+        <h3>See where it’s saved.<br>And since when.</h3>
+        <ul class="checks">
+          <li>Every playlist that has the song, the moment you hover</li>
+          <li>“3 days ago” is when you stop re-adding it</li>
+          <li>Click a playlist to open it in Music</li>
+        </ul>
+        <div class="crumb">Hover <span class="kbd">notch</span><span class="sep">›</span><span class="pc"><i><svg viewBox="0 0 10 10"><path d="M2 5.2 4.1 7.2 8 2.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></i>In 3 playlists</span></div>
       </div>
+      <div class="vis"><img src="assets/island.png" alt="The open island with the playlists that have the song and when it was added" style="width:100%;max-width:640px"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <span class="pilltag"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Add</span>
+        <h3>Not saved yet?<br>A few keys later, it is.</h3>
+        <ul class="checks">
+          <li>Type a few letters of a playlist and press Return</li>
+          <li>Works for streamed songs too</li>
+          <li>Never adds a duplicate</li>
+        </ul>
+        <div class="crumb">Hover <span class="sep">›</span> <span class="kbd">＋ Add</span><span class="sep">›</span><span class="pc"><i><svg viewBox="0 0 10 10"><path d="M5 2v6M2 5h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></i>chill vibes only</span></div>
+      </div>
+      <div class="vis blue"><img src="assets/add.png" alt="Searching playlists for 'chill' in the island" style="width:100%;max-width:640px"></div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <span class="pilltag"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3h10v7H7l-3 3v-3H3z"/></svg>Lyrics</span>
+        <h3>Sing along.<br>Keep working.</h3>
+        <ul class="checks">
+          <li>One line under the notch, in time with the song</li>
+          <li>Turn it on with the button next to the title</li>
+          <li>Synced lyrics from LRCLIB, off by default</li>
+        </ul>
+        <div class="crumb">Hover <span class="sep">›</span> <span class="kbd">❝</span><span class="sep">›</span><span class="pc"><i><svg viewBox="0 0 10 10"><path d="M2 2.5h6v4H4.5L3 8V6.5H2z" fill="#fff"/></svg></i>Lyrics on</span></div>
+      </div>
+      <div class="vis warm" style="padding:34px 22px"><img src="assets/lyrics.png" alt="A lyric line under the notch above a code editor" style="width:100%;border-radius:14px"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="txt">
+        <span class="pilltag"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12"/></svg>Menu bar</span>
+        <h3>No notch?<br>It lives in the menu bar.</h3>
+        <ul class="checks">
+          <li>Big artwork and controls in one row</li>
+          <li>The playlists that have the song, right under it</li>
+          <li>Pick on first launch, switch any time</li>
+        </ul>
+        <div class="crumb">Click <span class="kbd">③</span><span class="sep">›</span><span class="pc"><i><svg viewBox="0 0 10 10"><rect x="2" y="2" width="6" height="6" rx="1.5" fill="#fff"/></svg></i>Panel</span></div>
+      </div>
+      <div class="vis"><img src="assets/panel.png" alt="The menu-bar panel with artwork, controls and playlist chips" style="width:100%;max-width:560px;border-radius:14px"></div>
+    </div>
+
+    <div class="cards">
       <div class="card">
-        <div class="vis glow">
+        <div class="pic">
           <div style="display:grid;gap:14px;justify-items:center">
             <div class="shape ears" style="width:250px;border-radius:0 0 14px 14px"><span class="art"></span><span class="badge">3</span></div>
             <div class="shape ears" style="width:250px;border-radius:0 0 14px 14px"><span class="art blue"></span><span class="badge plus">+</span></div>
           </div>
         </div>
-        <div class="txt"><h3>A badge you can read at a glance</h3><p>Green with a count when it's saved, orange + when it isn't. New songs peek open for a moment.</p></div>
+        <h4>A badge you can read at a glance</h4>
+        <p>Green with a count when it’s saved, orange + when it isn’t. New songs peek open for a moment.</p>
+        <div class="crumb">Just <span class="kbd">look up</span></div>
       </div>
-      <div class="card half">
-        <div class="vis glow"><img src="assets/add.png" alt="Searching playlists in the island" style="max-width:520px;width:100%"></div>
-        <div class="txt"><h3>Add it without leaving your work</h3><p>Type a few letters of a playlist and press Return. Works for streamed songs too, and never adds a duplicate.</p></div>
-      </div>
-      <div class="card half">
-        <div class="vis glow">
-          <div class="shape lyr" style="border-radius:16px;padding-top:8px;width:100%;max-width:360px;color:#fff">
-            <div class="line"><span id="lyric2">Paper hearts on a highway sign</span></div>
+      <div class="card">
+        <div class="pic">
+          <div class="rows">
+            <div class="r"><span class="ic"><svg viewBox="0 0 12 12"><path d="M1.5 3h6M1.5 6h6M1.5 9h4" stroke="#ea4f6f" stroke-width="1.4" stroke-linecap="round"/></svg></span>late night drives <span class="rm">Remove</span></div>
+            <div class="r"><span class="ic"><svg viewBox="0 0 12 12"><path d="M1.5 3h6M1.5 6h6M1.5 9h4" stroke="#ea4f6f" stroke-width="1.4" stroke-linecap="round"/></svg></span>pop that slaps <small>12 Oct</small></div>
           </div>
         </div>
-        <div class="txt"><h3>Sing along while you work</h3><p>Tap the lyrics button next to the song title and one line sits under the notch, in time with the song. Synced lyrics come from LRCLIB.</p></div>
+        <h4>Changed your mind? Take it out</h4>
+        <p>Remove the song from one playlist. It stays in your library and your other playlists. Two clicks, so a stray one can’t.</p>
+        <div class="crumb">Hover a playlist <span class="sep">›</span> <span class="kbd" style="color:#ff5459">⊖</span><span class="sep">›</span><span class="pc"><i style="background:#ff5459"></i>Remove</span></div>
       </div>
-      <div class="card half">
-        <div class="vis">
-          <div class="mini">
+      <div class="card">
+        <div class="pic">
+          <div class="rows">
             <div class="r">Let Her Go <small class="ok">✓ saved</small></div>
             <div class="r">Let Her Go (Acoustic) <small class="no">different song</small></div>
             <div class="r">Let Her Go (feat. Ed Sheeran) <small class="ok">same song</small></div>
           </div>
         </div>
-        <div class="txt"><h3>Knows a remix from the original</h3><p>Songs from your library match exactly by Music's own ID. Streamed songs match by title and artist, ignoring "feat." and "Remastered" but not "Live", "Acoustic" or "Remix".</p></div>
+        <h4>Knows a remix from the original</h4>
+        <p>Library songs match exactly by Music’s own ID. Streamed songs match by title and artist, ignoring “feat.” but not “Live” or “Remix”.</p>
       </div>
-      <div class="card half">
-        <div class="vis">
-          <div class="mini">
+      <div class="card">
+        <div class="pic">
+          <div class="rows">
             <div class="r"><span class="who" style="background:#ff9e40">S</span>road trip mix <small>joined</small></div>
             <div class="r"><span class="who" style="background:#4cf28c">A</span>late night drives <small>yours, shared</small></div>
           </div>
         </div>
-        <div class="txt"><h3>Collaborative playlists count</h3><p>Ones you made and ones you joined. Apple Music playlists you only follow are skipped, so listening to Top 100 doesn't make everything look saved.</p></div>
+        <h4>Collaborative playlists count</h4>
+        <p>Ones you made and ones you joined. Playlists you only follow are skipped, so Top 100 doesn’t make everything look saved.</p>
       </div>
-      <div class="card wide">
-        <div class="vis glow"><img src="assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips" style="max-width:420px"></div>
-        <div class="txt"><h3>No notch? It lives in the menu bar</h3><p>Same big artwork, player, playlists and search, in a panel under a menu-bar icon that shows the count. Pick on first launch, switch any time.</p></div>
-      </div>
-      <div class="card">
-        <div class="vis">
-          <div class="mini">
-            <div class="r">Your library <small class="ok">stays on your Mac</small></div>
-            <div class="r">Song + artist <small>→ iTunes, for art</small></div>
-            <div class="r">Song + artist <small>→ LRCLIB, if lyrics on</small></div>
-          </div>
-        </div>
-        <div class="txt"><h3>Private by default</h3><p>Your library never leaves your Mac. Only the song's title and artist go out, for artwork and (if on) lyrics.</p></div>
+    </div>
+
+    <div class="else">
+      <p class="t">And everything else</p>
+      <div class="elist">
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2 7.3 10l3.2-3.6" stroke-linecap="round"/></svg>Exact match by track ID</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5h10M3 8h7M3 11h4"/></svg>Ignores “feat.” and “Remastered”</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>Updates when you leave Music</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v6M4.5 4.5a5 5 0 1 0 7 0"/></svg>Open at Login</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8h12"/><circle cx="9" cy="8" r="2" fill="currentColor"/></svg>Click the bar to seek</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10c2-4 4-4 6 0s4 4 6 0"/></svg>Streamed songs too</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search ignores accents</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>Light and dark icon</div>
       </div>
     </div>
   </div>
 </section>
 
-<section>
+<section id="private">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">Light</p>
-      <h2>Made to sit there all day.</h2>
-      <p class="lede">Native Swift and SwiftUI, no web view, no analytics. It doesn't poll Music while closed: it listens for track changes and re-reads your playlists only when they've changed.</p>
+    <div class="head" style="margin-bottom:0">
+      <p class="eyebrow">Private</p>
+      <h2>On your Mac. <span class="g">Your library stays yours.</span></h2>
     </div>
-    <div class="nums">
-      <div><small>CPU, closed, music playing</small><strong>&lt;1%</strong></div>
-      <div><small>Memory</small><strong>~50 MB</strong></div>
-      <div><small>Read 1,600 playlist songs</small><strong>1.2 s</strong></div>
-      <div><small>Check for changes</small><strong>0.17 s</strong></div>
+    <div class="trio">
+      <div><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M7 17h6" stroke-linecap="round"/></svg><div><b>Done on your Mac</b><span>Your playlists are read and matched locally</span></div></div>
+      <div><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 14.5a4 4 0 0 1-.6-7.9A5 5 0 0 1 15 7.5a3.5 3.5 0 0 1 .5 7"/><path d="M3 3l14 14"/></svg><div><b>Nothing uploaded</b><span>No account, no analytics, no tracking</span></div></div>
+      <div><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 3v14M3 10h14"/><circle cx="10" cy="10" r="7"/></svg><div><b>Only song and artist go out</b><span>For artwork, and lyrics if you turn them on</span></div></div>
     </div>
-    <p class="foot">Measured on a 14-inch MacBook Pro (M2 Pro), macOS 26, lyrics on. CPU sampled every 5 s while a song played with the island closed; it's higher for the few seconds the island is open.</p>
   </div>
 </section>
 
@@ -402,66 +539,89 @@
   <div class="wrap">
     <div class="head">
       <p class="eyebrow">Install</p>
-      <h2>Three steps, once.</h2>
+      <h2>Free. Open source. <span class="g">Three steps, once.</span></h2>
     </div>
     <div class="install">
-      <div>
-        <ol class="how">
+      <div class="icard">
+        <ol>
           <li><b>Download and unzip</b><p>Get <a href="https://github.com/isayushsingh/playlisted/releases/latest">Playlisted.zip</a> and drag Playlisted into Applications.</p></li>
-          <li><b>Let macOS open it</b><p>It isn't notarized (that needs a paid Apple account), so the first time macOS says it can't verify it. Click <strong>Done</strong>, then go to <strong>System Settings › Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</p></li>
-          <li><b>Pick a spot and allow Music</b><p>Choose the notch or the menu bar, then click <strong>Allow</strong> when macOS asks if Playlisted can control Music. That's how it reads your playlists.</p></li>
+          <li><b>Let macOS open it</b><p>It isn’t notarized (that needs a paid Apple account), so the first time macOS says it can’t verify it. Click <strong>Done</strong>, then <strong>System Settings › Privacy &amp; Security › Open Anyway</strong>.</p></li>
+          <li><b>Pick a spot and allow Music</b><p>Choose the notch or the menu bar, then click <strong>Allow</strong> when macOS asks if Playlisted can control Music.</p></li>
         </ol>
-        <p class="alt">Rather build it yourself? It takes about a minute:</p>
-        <pre style="margin-left:52px">xcode-select --install
-curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash</pre>
       </div>
-      <div>
+      <div class="icard">
         <div class="settings" role="img" aria-label="System Settings, Privacy and Security: Playlisted was blocked, with the Open Anyway button highlighted">
-          <h4>Security</h4>
+          <h5>Security</h5>
           <div class="grp"><div class="row"><span>Allow applications from</span><span class="muted">App Store &amp; Known Developers</span></div></div>
           <div class="grp">
             <div class="row"><span>“Playlisted” was blocked to protect your Mac.</span><span class="b">Open Anyway</span></div>
             <div class="sub">Shown after you first try to open it. You only do this once.</div>
           </div>
         </div>
-        <p class="figcap">Step 2, in System Settings › Privacy &amp; Security.</p>
+        <p class="figcap">Step 2, in System Settings › Privacy &amp; Security</p>
+        <p class="note" style="margin-top:22px">Rather build it yourself? About a minute:</p>
+        <pre>xcode-select --install
+curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash</pre>
       </div>
     </div>
   </div>
 </section>
 
 <section id="faq">
-  <div class="wrap faq">
+  <div class="wrap">
     <div class="head">
       <p class="eyebrow">FAQ</p>
-      <h2>Good questions.</h2>
+      <h2>Questions, <span class="g">answered.</span></h2>
     </div>
-    <details><summary>Is it free?</summary><p>Yes. It's open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
-    <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. The island needs a MacBook with a notch; on other Macs, or with the lid closed on an external display, it lives in the menu bar instead. It's tested on macOS 26; reports from older versions are welcome.</p></details>
-    <details><summary>Why does macOS say it can't verify Playlisted?</summary><p>Apple checks apps from paid developer accounts ("notarization"). Playlisted doesn't have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you'd rather not, build it from source with the command above.</p></details>
-    <details><summary>Does it work with Spotify?</summary><p>No, Apple Music only. Spotify's API no longer lets small apps read your playlists like this.</p></details>
-    <details><summary>Does it include shared playlists?</summary><p>Collaborative playlists count, whether you made them or joined a friend's. Apple Music playlists you only follow (like Top 100) are skipped on purpose.</p></details>
-    <details><summary>How does it know when I added a song?</summary><p>Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist. Songs that were already there when you installed it show their library date.</p></details>
-    <details><summary>What does it send, and to whom?</summary><p>Only the playing song's title and artist: to Apple's public iTunes search for the cover art, and to LRCLIB for lyrics if you turn them on. Your library, playlists and listening history stay on your Mac.</p></details>
-    <details><summary>Why does it ask to control Music?</summary><p>That permission is how it reads your playlists, adds or removes songs when you ask, and runs play, pause and skip. It doesn't change anything you didn't click.</p></details>
-    <details><summary>Does removing a song delete it from my library?</summary><p>No. It only takes the song out of that one playlist; it stays in your library and in your other playlists. You click Remove twice, so a stray click can't do it.</p></details>
+    <div class="faq">
+      <details><summary>Is it free?</summary><p>Yes. It’s open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
+      <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. The island needs a MacBook with a notch; on other Macs, or with the lid closed on an external display, it lives in the menu bar instead. It’s tested on macOS 26; reports from older versions are welcome.</p></details>
+      <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source with the command above.</p></details>
+      <details><summary>Does it work with Spotify?</summary><p>No, Apple Music only. Spotify’s API no longer lets small apps read your playlists like this.</p></details>
+      <details><summary>Does it include shared playlists?</summary><p>Collaborative playlists count, whether you made them or joined a friend’s. Apple Music playlists you only follow (like Top 100) are skipped on purpose.</p></details>
+      <details><summary>How does it know when I added a song?</summary><p>Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist. Songs that were already there when you installed it show their library date.</p></details>
+      <details><summary>What does it send, and to whom?</summary><p>Only the playing song’s title and artist: to Apple’s public iTunes search for the cover art, and to LRCLIB for lyrics if you turn them on. Your library, playlists and listening history stay on your Mac.</p></details>
+      <details><summary>Why does it ask to control Music?</summary><p>That permission is how it reads your playlists, adds or removes songs when you ask, and runs play, pause and skip. It doesn’t change anything you didn’t click.</p></details>
+      <details><summary>Does removing a song delete it from my library?</summary><p>No. It only takes the song out of that one playlist; it stays in your library and in your other playlists. You click Remove twice, so a stray click can’t do it.</p></details>
+    </div>
   </div>
 </section>
 
 <div class="end">
   <div class="wrap">
     <img src="assets/icon.png" alt="Playlisted app icon">
-    <h2>Stop re-adding songs.</h2>
-    <div class="cta"><a class="btn" href="https://github.com/isayushsingh/playlisted/releases/latest"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>Download Playlisted 1.3</a></div>
-    <p class="fine">Free · macOS 13 or later · <a href="https://github.com/isayushsingh/playlisted/releases">Release notes</a></p>
+    <h2>Hear a song. <span class="g">Glance up.</span></h2>
+    <div class="cta">
+      <a class="btn" href="https://github.com/isayushsingh/playlisted/releases/latest"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg>Download for Mac</a>
+      <a class="btn light" href="https://github.com/isayushsingh/playlisted/releases">Release notes</a>
+    </div>
+    <p class="fine">Version 1.3 · macOS 13 or later · Free</p>
   </div>
 </div>
 
 <footer>
   <div class="wrap">
-    <span>Made by Ayush Singh. MIT license.</span>
-    <span class="r"><a href="https://github.com/isayushsingh/playlisted">GitHub</a><a href="https://github.com/isayushsingh/playlisted/issues">Feedback and bugs</a></span>
-    <span style="flex-basis:100%">Not affiliated with Apple. Screenshots are mockups with made-up songs and lyrics.</span>
+    <div class="fcols">
+      <div>
+        <a class="brand" href="#"><img src="assets/icon.png" alt="">Playlisted</a>
+        <p>Which of your playlists already have the song that’s playing. Made by Ayush Singh.</p>
+      </div>
+      <div>
+        <h6>Product</h6>
+        <a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+        <a href="https://github.com/isayushsingh/playlisted/releases/latest">Download</a>
+      </div>
+      <div>
+        <h6>Project</h6>
+        <a href="https://github.com/isayushsingh/playlisted">Source code</a>
+        <a href="https://github.com/isayushsingh/playlisted/issues">Feedback and bugs</a>
+        <a href="https://github.com/isayushsingh/playlisted/releases">Release notes</a>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Ayush Singh · MIT license</span>
+      <span>Not affiliated with Apple. Screenshots are mockups with made-up songs and lyrics.</span>
+    </div>
   </div>
 </footer>
 
@@ -490,6 +650,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   const steps = [...document.querySelectorAll('.step')];
   const caption = document.getElementById('caption');
   const demo = document.getElementById('demo');
+  const stepsBox = document.getElementById('steps');
   const hint = document.getElementById('hint');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = -1, timer = null, paused = false, left = 0, startedAt = 0;
@@ -512,31 +673,29 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     left = ms; startedAt = Date.now();
     timer = setTimeout(() => show((cur + 1) % captions.length), ms);
   }
-  function pause() { if (paused) return; paused = true; clearTimeout(timer); left -= Date.now() - startedAt; demo.classList.add('paused'); }
-  function resume() { if (!paused) return; paused = false; demo.classList.remove('paused'); schedule(Math.max(left, 600)); }
+  function pause() { if (paused) return; paused = true; clearTimeout(timer); left -= Date.now() - startedAt; stepsBox.classList.add('paused'); }
+  function resume() { if (!paused) return; paused = false; stepsBox.classList.remove('paused'); schedule(Math.max(left, 600)); }
 
-  steps.forEach(s => s.addEventListener('click', () => { paused = false; demo.classList.remove('paused'); show(+s.dataset.go); }));
+  steps.forEach(s => s.addEventListener('click', () => { paused = false; stepsBox.classList.remove('paused'); show(+s.dataset.go); }));
   // Hovering the notch opens the island, like the real thing; leaving picks the story back up.
   const hot = document.getElementById('hotspot');
   let before = 0;
   hot.addEventListener('mouseenter', () => { before = cur; paused = false; show(3); pause(); });
-  hot.addEventListener('mouseleave', () => { if (cur === 3 && before !== 3) { paused = false; demo.classList.remove('paused'); show((before + 1) % captions.length); } else resume(); });
+  hot.addEventListener('mouseleave', () => { if (cur === 3 && before !== 3) { paused = false; stepsBox.classList.remove('paused'); show((before + 1) % captions.length); } else resume(); });
   // Pause while the demo is off screen.
   new IntersectionObserver(([e]) => e.isIntersecting ? resume() : pause()).observe(demo);
 
   // Made-up lyrics for the strip.
   const lines = ['We were neon in a quiet town', 'Paper hearts on a highway sign', 'Turn it up, the night is ours', 'Count the stars we never found'];
-  const els = [document.getElementById('lyric'), document.getElementById('lyric2')];
+  const el = document.getElementById('lyric');
   let n = 0;
   if (!still) setInterval(() => {
     n = (n + 1) % lines.length;
-    els.forEach((el, k) => {
-      el.style.transform = 'translateY(-100%)'; el.style.opacity = 0;
-      setTimeout(() => {
-        el.style.transition = 'none'; el.style.transform = 'translateY(100%)'; el.textContent = lines[(n + k) % lines.length];
-        void el.offsetWidth; el.style.transition = ''; el.style.transform = ''; el.style.opacity = 1;
-      }, 320);
-    });
+    el.style.transform = 'translateY(-100%)'; el.style.opacity = 0;
+    setTimeout(() => {
+      el.style.transition = 'none'; el.style.transform = 'translateY(100%)'; el.textContent = lines[n];
+      void el.offsetWidth; el.style.transition = ''; el.style.transform = ''; el.style.opacity = 1;
+    }, 320);
   }, 2600);
 
   show(still ? 3 : 0);
