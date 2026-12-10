@@ -180,6 +180,20 @@
   .vis.warm { background: radial-gradient(120% 90% at 50% 0%, #fff4e6 0%, #fbf1f1 60%, #f7f7fa 100%); }
   .vis img { filter: drop-shadow(0 24px 40px rgba(20,10,30,.28)); }
 
+  .feat.wide { grid-template-columns: 1fr; gap: 34px; }
+  .feat.wide .txt { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: end; }
+  .feat.wide .checks { margin: 0; }
+  .feat.wide .shot { position: relative; border-radius: 22px; overflow: hidden; background: #0a0a0a;
+                     box-shadow: 0 30px 60px -20px rgba(20,10,30,.35), 0 0 0 1px var(--line); }
+  .feat.wide .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+  .theme-sw { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+              background: rgba(127,127,127,.22); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .theme-sw button { font: 600 12px var(--sans); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer;
+                     background: transparent; color: #fff; }
+  .theme-sw button[aria-pressed="true"] { background: #fff; color: #111; }
+  .shot.light .theme-sw button { color: #111; }
+  .shot.light .theme-sw button[aria-pressed="true"] { background: #111; color: #fff; }
+
   /* Card grid */
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 110px; }
   .card { background: var(--card); border-radius: var(--radius); padding: 34px 30px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -266,6 +280,10 @@
   @media (max-width: 900px) {
     .feat, .feat.flip { grid-template-columns: 1fr; gap: 28px; margin-top: 80px; }
     .feat.flip .txt { order: 0; }
+    .feat.wide .txt { grid-template-columns: 1fr; gap: 6px; }
+    .feat.wide .shot { border-radius: 14px; }
+    .theme-sw { right: 8px; bottom: 8px; }
+    .theme-sw button { font-size: 10.5px; padding: 3px 9px; }
     .cards, .install { grid-template-columns: 1fr; }
     .stats { grid-template-columns: 1fr 1fr; row-gap: 26px; }
     .stats > div:nth-child(3) { border-left: 0; }
@@ -459,6 +477,28 @@
       <div class="vis"><img src="assets/panel.png" alt="The menu-bar panel with artwork, controls and playlist chips" style="width:100%;max-width:560px;border-radius:14px"></div>
     </div>
 
+    <div class="feat wide" id="fullscreen">
+      <div class="txt">
+        <div>
+          <span class="pilltag"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.6"/></svg>Full-screen player</span>
+          <h3>Your songs, pressed on CDs.<br>Lined up as you listen.</h3>
+        </div>
+        <ul class="checks">
+          <li>Click the artwork and the song fills the screen</li>
+          <li>Each new song slides in, the last ones trail off to the left</li>
+          <li>Playlists, date added, up next and lyrics on the side</li>
+          <li><span class="kbd">Space</span> play / pause, <span class="kbd">←</span> <span class="kbd">→</span> change song, <span class="kbd">Esc</span> close</li>
+        </ul>
+      </div>
+      <div class="shot" id="playerShot">
+        <img src="assets/player.jpg" alt="Full-screen player: a row of CDs printed with album art on the left, the song's details, playlists and controls on the right" width="1800" height="1125" loading="lazy">
+        <div class="theme-sw" role="group" aria-label="Player theme">
+          <button type="button" aria-pressed="true" data-src="assets/player.jpg">Dark</button>
+          <button type="button" aria-pressed="false" data-src="assets/player-light.jpg">Light</button>
+        </div>
+      </div>
+    </div>
+
     <div class="cards">
       <div class="card">
         <div class="pic">
@@ -513,7 +553,7 @@
         <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>Updates when you leave Music</div>
         <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v6M4.5 4.5a5 5 0 1 0 7 0"/></svg>Open at Login</div>
         <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8h12"/><circle cx="9" cy="8" r="2" fill="currentColor"/></svg>Click the bar to seek</div>
-        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10c2-4 4-4 6 0s4 4 6 0"/></svg>Streamed songs too</div>
+        <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.6"/></svg>Last 12 songs remembered</div>
         <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Search ignores accents</div>
         <div><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>Light and dark icon</div>
       </div>
@@ -631,6 +671,19 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   const stage = document.querySelector('.stage'), screen = document.querySelector('.screen');
   const fit = () => { screen.style.transform = `scale(${stage.clientWidth / 1100})`; };
   new ResizeObserver(fit).observe(stage); fit();
+
+  // Dark / light switch on the full-screen player shot.
+  (() => {
+    const shot = document.getElementById('playerShot');
+    if (!shot) return;
+    const img = shot.querySelector('img');
+    new Image().src = 'assets/player-light.jpg';
+    shot.querySelectorAll('.theme-sw button').forEach(b => b.addEventListener('click', () => {
+      shot.querySelectorAll('.theme-sw button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+      img.src = b.dataset.src;
+      shot.classList.toggle('light', b.dataset.src.includes('light'));
+    }));
+  })();
 
   // Real local time in the fake menu bar.
   const now = new Date();

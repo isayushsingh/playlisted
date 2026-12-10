@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Already saved that song? Know instantly.</b><br>
-  A Dynamic Island for Apple Music on your MacBook's notch (or a tiny menu-bar player) that shows which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add it to a playlist in one click, and sing along with live lyrics.
+  A Dynamic Island for Apple Music on your MacBook's notch (or a tiny menu-bar player) that shows which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add it to a playlist in one click, sing along with live lyrics, or open a full-screen player where your songs line up as CDs.
 </p>
 
 <p align="center">
@@ -75,6 +75,19 @@ No notch, or prefer the menu bar? Pick **Menu Bar** on the welcome screen (or la
   <img src="docs/assets/badges.png" alt="Menu-bar icon states: nothing playing, not saved, in 1 playlist, in 3 playlists" width="420">
 </p>
 
+### Full-screen player
+
+Click the artwork (or **⋯ › Full Screen Player**) and the song fills the screen. Each song you play is printed on a CD, and the discs line up in a rising row: the one playing spins slowly in front, the songs before it trail off to the left, and a hand-drawn loop circles the current disc. When the song changes, the new disc slides in and the row moves along; go back and it slides the other way.
+
+The right-hand column shows the title, artist, album, which of your playlists already have the song and when you added it, what's up next (when Music knows: shuffle off), the current lyric line if lyrics are on, and the controls. Switch between dark and light with ☀. The pointer and buttons fade after a few seconds. **Space** plays or pauses, **← →** change song, **Esc** closes. Your last 12 songs are kept between launches, so the row is there next time you open it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/player-light.jpg">
+    <img src="docs/assets/player.jpg" alt="Full-screen player: a row of CDs printed with album art on the left, song details, playlists and controls on the right">
+  </picture>
+</p>
+
 ### Also
 
 - **Works for any source:** Top 100, radio, autoplay, friends' playlists. Songs from your library are matched exactly by Music's track ID; streamed songs by title and artist.
@@ -137,6 +150,8 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 | `make install` | Build and install to `~/Applications` |
 | `make uninstall` | Quit and remove from `~/Applications` |
 | `make clean` | Remove build products |
+| `make test` | Run the unit and integration tests (Music not needed) |
+| `make test-live` | Also run read-only checks against the real Music app |
 
 ## How it works
 
@@ -152,6 +167,7 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 | Artwork | Apple's public iTunes Search API, falling back to the artwork stored in Music. |
 | Island | A borderless, click-through window over the notch with a SwiftUI shape that grows out of it. It takes keyboard focus only while you search. |
 | Controls | AppleScript `playpause`, `next track`, `back track`, `set player position`. |
+| Full-screen player | A SceneKit scene of bevelled CDs with the artwork printed on them (also used as a height map for the emboss), lit by a studio environment map. It only renders while something moves and is torn down when closed. "Up next" is the next track of Music's current playlist, read only when shuffle is off. |
 
 ```
 Sources/Playlisted
@@ -168,7 +184,8 @@ Sources/Playlisted
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
 ├── Network.swift            the app's only HTTP helper (artwork, lyrics)
-└── Views/                   NotchView, IslandWide, PanelPlayer, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
+├── Discs/                   full-screen player: DiscScene (the CDs, the row, song history), DiscController (the window)
+└── Views/                   NotchView, IslandWide, PanelPlayer, DiscScreen, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
 ```
 
 ## Privacy
@@ -178,7 +195,7 @@ Everything runs locally, and your library and playlists never leave your Mac. Th
 - **Artwork:** title and artist to Apple's iTunes Search API.
 - **Lyrics (only if you turn them on):** title and artist to [LRCLIB](https://lrclib.net).
 
-No accounts, no analytics. The only thing it saves is a small file of when songs appeared in your playlists, in `~/Library/Application Support/Playlisted`.
+No accounts, no analytics. It saves only two things on your Mac: a small file of when songs appeared in your playlists, in `~/Library/Application Support/Playlisted`, and the titles and artists of your last 12 songs for the full-screen player (in the app's preferences).
 
 ## Limitations
 
@@ -193,7 +210,7 @@ No accounts, no analytics. The only thing it saves is a small file of when songs
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`. The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
 
 ## License
 
