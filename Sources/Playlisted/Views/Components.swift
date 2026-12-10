@@ -87,6 +87,32 @@ struct Thumb: View {
     }
 }
 
+/// The artwork; clicking it opens the full-screen player (an expand icon shows on hover).
+struct ArtButton: View {
+    @ObservedObject var m: Model
+    let size: CGFloat
+    let corner: CGFloat
+    @State var hover = false
+    var body: some View {
+        Thumb(m: m, size: size, corner: corner)
+            .overlay {
+                if hover && m.onFullScreen != nil {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: corner, style: .continuous).fill(.black.opacity(0.35))
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: size * 0.2, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+            .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
+            .onTapGesture { m.onFullScreen?() }
+            .help("Full Screen Player")
+    }
+}
+
 /// Borderless transport button that brightens and grows a little on hover.
 struct IconButton: View {
     let symbol: String

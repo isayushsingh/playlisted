@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let panel = FloatingPanel()
     let model = Model()
     lazy var notch = NotchController(model: model)
+    lazy var discs = DiscController(model: model)
     var host: NSHostingController<RootView>!
     var bag: AnyCancellable?
     var clickMonitor: Any?
@@ -48,12 +49,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 guard let self else { return }
                 self.updateBar()
                 self.notch.modelChanged()
+                self.discs.modelChanged()
                 if self.model.displayMode != self.appliedMode { self.applyMode() }
             }
         }
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.applyMode() } }
+        model.onFullScreen = { [weak self] in
+            guard let self else { return }
+            if self.panel.isVisible { self.hide() }
+            self.notch.collapse()
+            self.discs.open()
+        }
         model.applyArt(nil)
         updateBar()
         if model.displayMode == nil {

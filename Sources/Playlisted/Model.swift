@@ -13,6 +13,7 @@ import ServiceManagement
 final class Model: ObservableObject {
     @Published var nowTitle: String?
     @Published var nowArtist: String = ""
+    @Published var nowAlbum: String = ""
     /// Persistent ID of the playing track, when Music reports one (library songs).
     @Published var nowID: String?
     @Published var artwork: NSImage?
@@ -66,6 +67,8 @@ final class Model: ObservableObject {
     /// A re-index was requested while one was already running; run again when it ends
     /// so changes made mid-scan (e.g. a song just added to a playlist) aren't missed.
     var refreshPending = false
+    /// Opens the full-screen player (set by the app delegate).
+    var onFullScreen: (() -> Void)?
 
     func start() {
         observer = DistributedNotificationCenter.default().addObserver(
@@ -74,9 +77,10 @@ final class Model: ObservableObject {
             let state = n.userInfo?["Player State"] as? String
             let name = n.userInfo?["Name"] as? String
             let artist = n.userInfo?["Artist"] as? String
+            let album = n.userInfo?["Album"] as? String
             let total = (n.userInfo?["Total Time"] as? NSNumber)?.doubleValue
             let id = persistentIDString(n.userInfo?["PersistentID"])
-            MainActor.assumeIsolated { self?.handlePlayer(state: state, name: name, artist: artist, total: total, id: id) }
+            MainActor.assumeIsolated { self?.handlePlayer(state: state, name: name, artist: artist, album: album, total: total, id: id) }
         }
         // Music doesn't announce playlist edits, so re-index whenever the user leaves Music:
         // that's right after they'd have added a song to a playlist.
@@ -93,7 +97,7 @@ final class Model: ObservableObject {
         ) { [weak self] n in
             let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
             guard app?.bundleIdentifier == "com.apple.Music" else { return }
-            MainActor.assumeIsolated { self?.handlePlayer(state: "Stopped", name: nil, artist: nil, total: nil, id: nil) }
+            MainActor.assumeIsolated { self?.handlePlayer(state: "Stopped", name: nil, artist: nil, album: nil, total: nil, id: nil) }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
@@ -110,15 +114,16 @@ final class Model: ObservableObject {
         if !loading, updated == nil || Date().timeIntervalSince(updated!) > 60 { refresh() }
     }
 
-    func handlePlayer(state: String?, name: String?, artist: String?, total: Double?, id: String?) {
+    func handlePlayer(state: String?, name: String?, artist: String?, album: String? = nil, total: Double?, id: String?) {
         if state == "Stopped" {
-            nowTitle = nil; nowArtist = ""; nowID = nil; applyArt(nil)
+            nowTitle = nil; nowArtist = ""; nowAlbum = ""; nowID = nil; applyArt(nil)
             isPlaying = false; basePosition = 0; duration = 0
         } else {
             if let name {
                 let changed = name != nowTitle || (artist ?? "") != nowArtist
                 if changed { basePosition = 0; stamp = Date() }
                 setNow(name, artist ?? "")
+                if let album { nowAlbum = album } else if changed { nowAlbum = "" }
                 // Music's notification has no track ID on recent macOS: ask once per song.
                 if let id { nowID = id } else if changed { nowID = nil; readCurrentID(expected: name) }
             }
@@ -267,7 +272,11 @@ final class Model: ObservableObject {
                 try
                     set pid to persistent ID of current track
                 end try
-                return (name of current track) & tab & (artist of current track) & tab & pid
+                set alb to ""
+                try
+                    set alb to album of current track
+                end try
+                return (name of current track) & tab & (artist of current track) & tab & pid & tab & alb
             end tell
             """)
             let parts = r.out.components(separatedBy: "\t")
@@ -275,6 +284,7 @@ final class Model: ObservableObject {
                 guard r.ok, parts.count >= 2, self.nowTitle == nil else { return }
                 self.setNow(parts[0], parts[1])
                 self.nowID = parts.count > 2 && !parts[2].isEmpty ? parts[2] : nil
+                self.nowAlbum = parts.count > 3 ? parts[3] : ""
             }
         }
     }

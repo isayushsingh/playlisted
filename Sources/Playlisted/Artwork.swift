@@ -24,7 +24,7 @@ func itunesArt(title: String, artist: String, country: String) -> Data? {
     let pick = results.first { titleKey($0["trackName"] as? String ?? "") == tk && artistOK($0) }
         ?? results.first { artistOK($0) }
     guard let s = pick?["artworkUrl100"] as? String,
-          let big = URL(string: s.replacingOccurrences(of: "100x100bb", with: "600x600bb")) else { return nil }
+          let big = URL(string: s.replacingOccurrences(of: "100x100bb", with: "1000x1000bb")) else { return nil }
     return httpGet(big)
 }
 

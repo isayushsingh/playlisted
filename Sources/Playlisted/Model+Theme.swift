@@ -46,6 +46,9 @@ extension Model {
         lyr.toolTip = "Time-synced lyrics under the Dynamic Island, from lrclib.net (sends the song title, artist and length)."
         if displayMode != .island || !hasNotch() { lyr.isEnabled = false; lyr.toolTip = "Lyrics show under the Dynamic Island" }
         menu.addItem(lyr)
+        let full = ClosureItem("Full Screen Player") { [weak self] in self?.onFullScreen?() }
+        full.isEnabled = onFullScreen != nil
+        menu.addItem(full)
         menu.addItem(.separator())
         let header = NSMenuItem(title: "Show in", action: nil, keyEquivalent: "")
         header.isEnabled = false

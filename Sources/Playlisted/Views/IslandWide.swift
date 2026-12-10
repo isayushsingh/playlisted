@@ -58,7 +58,7 @@ private struct PlayerSection: View {
     @ObservedObject var m: Model
     var body: some View {
         HStack(spacing: 14) {
-            Thumb(m: m, size: islandBodyH, corner: 14)
+            ArtButton(m: m, size: islandBodyH, corner: 14)
                 // A small, soft glow just around the art; the rest of the island stays black.
                 .shadow(color: m.accent.opacity(0.35), radius: 14)
             VStack(alignment: .leading, spacing: 0) {

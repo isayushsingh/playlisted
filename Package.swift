@@ -8,6 +8,11 @@ let package = Package(
         .executableTarget(
             name: "Playlisted",
             path: "Sources/Playlisted"
-        )
+        ),
+        .testTarget(
+            name: "PlaylistedTests",
+            dependencies: ["Playlisted"],
+            path: "Tests/PlaylistedTests"
+        ),
     ]
 )

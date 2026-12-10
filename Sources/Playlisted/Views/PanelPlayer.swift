@@ -16,7 +16,7 @@ struct PanelPlayer: View {
         VStack(alignment: .leading, spacing: 14) {
             // One row, like the island: art | title, artist, progress, controls.
             HStack(alignment: .top, spacing: 14) {
-                Thumb(m: m, size: artSize, corner: 13)
+                ArtButton(m: m, size: artSize, corner: 13)
                     // Small, soft glow just around the art; the panel itself stays dark.
                     .shadow(color: m.accent.opacity(0.35), radius: 14)
                 VStack(alignment: .leading, spacing: 0) {
