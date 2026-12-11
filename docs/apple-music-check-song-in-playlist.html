@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check if a song is already in your Apple Music playlist (Mac) · Playlisted</title>
+<meta name="description" content="Apple Music only tells you which playlists have a song if it's in your library and you're in Songs view. Here's how to check on a Mac, including songs from radio, autoplay, Top 100 or a friend's playlist.">
+<link rel="canonical" href="https://isayushsingh.github.io/playlisted/apple-music-check-song-in-playlist.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Is this song already in one of my Apple Music playlists?">
+<meta property="og:description" content="How to check on a Mac, including songs from radio, autoplay, Top 100 or a friend's playlist.">
+<meta property="og:image" content="https://isayushsingh.github.io/playlisted/assets/island.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="guides.css">
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="">Playlisted</a>
+  <a class="lk" href="./#features">Features</a>
+  <a class="lk" href="./#faq">FAQ</a>
+  <span class="sep"></span>
+  <a class="go" href="https://github.com/isayushsingh/playlisted/releases/latest">Download</a>
+</nav>
+
+<article>
+  <div class="wrap">
+    <p class="crumbs"><a href="./">Playlisted</a> › Guides</p>
+    <h1>How to check if a song is already in your Apple Music playlist</h1>
+    <p class="lede">You hear a song you like on the radio, in autoplay or in Top 100, and you want to save it. But is it already in one of your playlists? Apple Music on the Mac doesn't make that easy.</p>
+    <p class="meta">For the Music app on macOS · Updated December 2026</p>
+
+    <div class="answer">
+      <p><b>Short answer:</b> if the song is in your library, right-click it in <strong>Songs</strong> view and choose <strong>Show in Playlist</strong>. That lists every playlist it's in.</p>
+      <p>If it isn't in your library (radio, autoplay, a public or a friend's playlist), Music has no way to tell you. You have to try adding it, or check your playlists one by one.</p>
+    </div>
+
+    <h2>The built-in way: Show in Playlist</h2>
+    <p>The Music app has a menu for this, but it's easy to miss:</p>
+    <ol>
+      <li>In the sidebar, under <strong>Library</strong>, click <strong>Songs</strong>.</li>
+      <li>Find the song. Searching your library helps.</li>
+      <li>Control-click (right-click) the song and hover over <strong>Show in Playlist</strong>.</li>
+      <li>The submenu lists every playlist that has the song. Pick one to open it.</li>
+    </ol>
+    <p>It works well for songs you already own or added to your library. It has two catches:</p>
+    <ul>
+      <li><strong>It only appears in Songs view.</strong> The same song right-clicked inside a playlist, an album or the Now Playing bar doesn't offer it.</li>
+      <li><strong>It only works for library songs.</strong> A song playing from somewhere else isn't in your library, so there's nothing to right-click in Songs.</li>
+    </ul>
+
+    <h2>The cases where it doesn't work</h2>
+    <p>Many of the songs you'd want to check aren't in your library, because you're hearing them somewhere else:</p>
+    <table>
+      <thead><tr><th>Where the song is playing from</th><th>Show in Playlist?</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Your library or one of your playlists</td><td class="yes">Yes</td><td>The song is in your library.</td></tr>
+        <tr><td>Radio station</td><td class="no">No</td><td>Streamed, not in your library.</td></tr>
+        <tr><td>Autoplay (∞) after your queue ends</td><td class="no">No</td><td>Streamed, not in your library.</td></tr>
+        <tr><td>Top 100, Today's Hits and other Apple playlists</td><td class="no">No</td><td>Even if you added the playlist, its songs stay Apple's.</td></tr>
+        <tr><td>A friend's shared playlist</td><td class="no">Usually no</td><td>Only songs you've added to your own library show up.</td></tr>
+        <tr><td>An album you're browsing</td><td class="no">No</td><td>Only once you add it to your library.</td></tr>
+      </tbody>
+    </table>
+    <p>The awkward part: a song that's in your playlists plays as a <em>different copy</em> when it comes from the radio. Music doesn't link the streamed copy to the one in your library, so it can't tell you you've already saved it.</p>
+
+    <h2>Workarounds without another app</h2>
+    <h3>1. Try adding it and see if Music warns you</h3>
+    <p>Choose <strong>Add to Playlist</strong> and pick a playlist. If the song is already there, Music asks whether you want to add it again. It's a check for one playlist at a time, and you need to remember which one to try.</p>
+    <h3>2. Search your library first</h3>
+    <p>Type the song's name in the search field and pick <strong>Library</strong> instead of Apple Music. If it shows up, open <strong>Songs</strong>, find it and use <strong>Show in Playlist</strong>. If it doesn't show up, it's not in any of your playlists either. Be careful with live, acoustic or remixed versions: they're separate songs with similar names.</p>
+    <h3>3. Look through your playlists</h3>
+    <p>Fine with three playlists, slow with thirty.</p>
+
+    <h2>The quick way: Playlisted</h2>
+    <p>I wanted to see this without leaving what I was doing, so I made <a href="./">Playlisted</a>, a free, open-source Mac app. It sits in the MacBook's notch (or the menu bar) and shows which of your playlists already have the song that's playing, wherever it's playing from.</p>
+    <figure class="dark">
+      <img src="assets/island.png" alt="Playlisted open in the notch: the song's artwork and controls on the left, the playlists that already have it on the right, with when each one was added" width="1496" height="436" loading="lazy">
+      <figcaption>A mockup with a made-up song</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Any source:</strong> radio, autoplay, Top 100, a friend's playlist. A badge on the notch says how many of your playlists have the song, or shows <strong>+</strong> if none do.</li>
+      <li><strong>Exact for library songs</strong> (matched by Music's own track ID). <strong>Smart for streamed ones</strong> (matched by title and artist, ignoring "feat." and "Remastered" but not "Live" or "Remix").</li>
+      <li><strong>When you added it:</strong> each playlist shows "3 days ago", so you know you've saved it recently.</li>
+      <li><strong>Not saved yet?</strong> Add it to a playlist without leaving the notch. It never adds a song twice.</li>
+      <li><strong>Collaborative playlists count</strong>, whether you made them or joined a friend's.</li>
+    </ul>
+    <p>It reads your playlists through the Music app on your Mac. Your library never leaves your computer, and there's no account.</p>
+
+    <div class="cta">
+      <img src="assets/icon.png" alt="">
+      <h2>Never wonder again</h2>
+      <p>Free and open source, for macOS 13 or later. Works with Apple Music on any Mac; the notch island needs a MacBook with a notch.</p>
+      <a class="btn" href="https://github.com/isayushsingh/playlisted/releases/latest">Download for Mac</a><a class="btn light" href="./">See how it works</a>
+    </div>
+
+    <div class="more">
+      Also read
+      <a href="apple-music-duplicate-songs.html">How to stop adding the same song to an Apple Music playlist twice →</a>
+    </div>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Ayush Singh · <a href="https://github.com/isayushsingh/playlisted">Source code</a></span>
+    <span>Not affiliated with Apple.</span>
+  </div>
+</footer>
+</body>
+</html>

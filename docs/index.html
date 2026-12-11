@@ -7,7 +7,8 @@
 <meta name="description" content="A free macOS app for Apple Music. It sits in your MacBook's notch and tells you which of your playlists already have the song that's playing, and when you added it.">
 <meta property="og:title" content="Playlisted">
 <meta property="og:description" content="Is this song already in one of my playlists? A free macOS app for Apple Music that lives in the notch.">
-<meta property="og:image" content="assets/hero.png">
+<meta property="og:image" content="https://isayushsingh.github.io/playlisted/assets/hero.png">
+<link rel="canonical" href="https://isayushsingh.github.io/playlisted/">
 <link rel="icon" href="assets/icon.png">
 <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -268,7 +269,7 @@
   .end { text-align: center; padding: 150px 0 120px; }
   .end img { width: 104px; margin: 0 auto 26px; filter: drop-shadow(0 12px 22px rgba(0,0,0,.18)); }
   footer { border-top: 1px solid var(--line); padding: 46px 0 40px; font-size: 14px; color: var(--muted); }
-  .fcols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px; }
+  .fcols { display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr; gap: 30px; }
   .fcols .brand { display: flex; align-items: center; gap: 10px; font: 700 18px var(--display); color: var(--ink); text-decoration: none; }
   .fcols .brand img { width: 32px; }
   .fcols h6 { font: 600 13px var(--sans); color: var(--ink); margin: 4px 0 12px; }
@@ -617,6 +618,8 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
       <details><summary>Is it free?</summary><p>Yes. It’s open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
       <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. The island needs a MacBook with a notch; on other Macs, or with the lid closed on an external display, it lives in the menu bar instead. It’s tested on macOS 26; reports from older versions are welcome.</p></details>
       <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source with the command above.</p></details>
+      <details><summary>Can’t Apple Music already show which playlists have a song?</summary><p>Only for songs in your library, and only from <strong>Songs</strong> view (right-click › Show in Playlist). Songs from radio, autoplay, Top 100 or a friend’s playlist aren’t covered. <a href="apple-music-check-song-in-playlist.html">How to check a song in Apple Music</a> walks through every case.</p></details>
+      <details><summary>Will it stop me adding a song twice?</summary><p>Yes. It shows which playlists already have the song before you add it, and it never adds a second copy to a playlist. To clean up duplicates you already have, see <a href="apple-music-duplicate-songs.html">how to find and remove duplicate songs</a>.</p></details>
       <details><summary>Does it work with Spotify?</summary><p>No, Apple Music only. Spotify’s API no longer lets small apps read your playlists like this.</p></details>
       <details><summary>Does it include shared playlists?</summary><p>Collaborative playlists count, whether you made them or joined a friend’s. Apple Music playlists you only follow (like Top 100) are skipped on purpose.</p></details>
       <details><summary>How does it know when I added a song?</summary><p>Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist. Songs that were already there when you installed it show their library date.</p></details>
@@ -656,6 +659,11 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
         <a href="https://github.com/isayushsingh/playlisted">Source code</a>
         <a href="https://github.com/isayushsingh/playlisted/issues">Feedback and bugs</a>
         <a href="https://github.com/isayushsingh/playlisted/releases">Release notes</a>
+      </div>
+      <div>
+        <h6>Guides</h6>
+        <a href="apple-music-check-song-in-playlist.html">Is a song already in my playlist?</a>
+        <a href="apple-music-duplicate-songs.html">Duplicate songs in playlists</a>
       </div>
     </div>
     <div class="legal">

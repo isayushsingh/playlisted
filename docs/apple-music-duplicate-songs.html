@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to stop adding duplicate songs to Apple Music playlists (Mac) · Playlisted</title>
+<meta name="description" content="Why the same song ends up in an Apple Music playlist twice, how to find and remove duplicates on a Mac, and how to check before you add a song.">
+<link rel="canonical" href="https://isayushsingh.github.io/playlisted/apple-music-duplicate-songs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to stop adding duplicate songs to Apple Music playlists">
+<meta property="og:description" content="Why duplicates happen, how to find and remove them on a Mac, and how to check before you add.">
+<meta property="og:image" content="https://isayushsingh.github.io/playlisted/assets/add.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="guides.css">
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="">Playlisted</a>
+  <a class="lk" href="./#features">Features</a>
+  <a class="lk" href="./#faq">FAQ</a>
+  <span class="sep"></span>
+  <a class="go" href="https://github.com/isayushsingh/playlisted/releases/latest">Download</a>
+</nav>
+
+<article>
+  <div class="wrap">
+    <p class="crumbs"><a href="./">Playlisted</a> › Guides</p>
+    <h1>How to stop adding the same song to an Apple Music playlist twice</h1>
+    <p class="lede">You add a song you just heard, and weeks later it shows up twice in the playlist. Here's why that happens, how to clean it up on a Mac, and how to check before you add.</p>
+    <p class="meta">For the Music app on macOS · Updated December 2026</p>
+
+    <div class="answer">
+      <p><b>Short answer:</b> to find duplicates already in your library, choose <strong>File › Library › Show Duplicate Items</strong>. To remove one from a playlist only, select it in the playlist and choose <strong>Delete from Playlist</strong>; it stays in your library.</p>
+      <p>To avoid duplicates in the first place, check whether the song is already in your playlists <em>before</em> you add it. Music only does that one playlist at a time.</p>
+    </div>
+
+    <h2>Why the same song ends up in a playlist twice</h2>
+    <ul>
+      <li><strong>You forgot you'd saved it.</strong> With dozens of playlists, it's hard to remember which ones already have a song. This is the most common case.</li>
+      <li><strong>Single and album versions.</strong> A song is often released as a single first and then on the album. To Music they're two separate tracks, so its duplicate warning doesn't catch them.</li>
+      <li><strong>Deluxe editions, remasters and compilations.</strong> The same recording appears on several releases, each with its own track.</li>
+      <li><strong>Added from different places.</strong> Once from the radio, once from an album page, once from a friend's playlist: each can bring a different copy.</li>
+    </ul>
+    <p>Some "duplicates" aren't: a <strong>live</strong>, <strong>acoustic</strong>, <strong>remix</strong> or <strong>sped-up</strong> version is a different recording, and you might want both.</p>
+
+    <h2>Find duplicates you already have</h2>
+    <h3>In your whole library</h3>
+    <ol>
+      <li>In the sidebar, click <strong>Songs</strong> under Library.</li>
+      <li>Choose <strong>File › Library › Show Duplicate Items</strong>. Music lists songs with the same name and artist.</li>
+      <li>Hold <kbd>Option</kbd> and the menu item becomes <strong>Show Exact Duplicate Items</strong>, which only lists songs that also share the album and length.</li>
+      <li>Click <strong>Done</strong> at the top of the list to go back to all songs.</li>
+    </ol>
+    <h3>In one playlist</h3>
+    <p>Open the playlist, switch to the songs list (<strong>View › as Songs</strong>) and click the <strong>Title</strong> column header to sort by name. Duplicates end up next to each other.</p>
+
+    <h2>Remove a duplicate without losing the song</h2>
+    <p>Select the extra copy in the playlist and press <kbd>Delete</kbd>, or Control-click it and choose <strong>Delete from Playlist</strong>. It only leaves that playlist; it stays in your library and your other playlists.</p>
+    <p>Choosing <strong>Delete from Library</strong> instead removes the song everywhere, including every playlist that has it.</p>
+
+    <h2>Check before you add</h2>
+    <p>Cleaning up afterwards works, but it's easier not to add the song twice in the first place. The problem: Music only warns you <em>after</em> you pick a playlist, and only about that one playlist. And if the song is playing from the radio, autoplay or Top 100, Music can't tell you which of your playlists already have it (<a href="apple-music-check-song-in-playlist.html">more on that here</a>).</p>
+    <p>That's what <a href="./">Playlisted</a> is for. It's a free, open-source Mac app that sits in the notch (or the menu bar) and always shows which of your playlists have the song that's playing:</p>
+    <figure class="dark">
+      <img src="assets/add.png" alt="Playlisted's add list in the notch, filtered by typing 'chill'" width="1496" height="436" loading="lazy">
+      <figcaption>A mockup with a made-up song</figcaption>
+    </figure>
+    <ul>
+      <li><strong>A badge on the notch</strong>: the number of playlists that have the song, or <strong>+</strong> if none do. You see it before you think about adding.</li>
+      <li><strong>Add from the notch</strong>: type a few letters of a playlist and press Return. It checks the playlist first and never adds a second copy.</li>
+      <li><strong>Single, album and remaster count as the same song</strong> for streamed tracks, since it matches by title and artist and ignores "feat." and "Remastered". Live, acoustic and remix versions still count as different songs.</li>
+      <li><strong>Remove from a playlist</strong> in two clicks; the song stays in your library.</li>
+    </ul>
+
+    <div class="cta">
+      <img src="assets/icon.png" alt="">
+      <h2>Add each song once</h2>
+      <p>Free and open source, for macOS 13 or later. Works with Apple Music on any Mac; the notch island needs a MacBook with a notch.</p>
+      <a class="btn" href="https://github.com/isayushsingh/playlisted/releases/latest">Download for Mac</a><a class="btn light" href="./">See how it works</a>
+    </div>
+
+    <div class="more">
+      Also read
+      <a href="apple-music-check-song-in-playlist.html">How to check if a song is already in your Apple Music playlist →</a>
+    </div>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Ayush Singh · <a href="https://github.com/isayushsingh/playlisted">Source code</a></span>
+    <span>Not affiliated with Apple.</span>
+  </div>
+</footer>
+</body>
+</html>
