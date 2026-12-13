@@ -129,13 +129,23 @@
   .fs.on { opacity: 1; transform: none; }
 
   /* Steps under the MacBook */
-  .steps { display: flex; justify-content: center; gap: 8px; margin: 42px auto 0; flex-wrap: wrap; }
-  .steps button { border: 0; background: none; cursor: pointer; padding: 10px 14px 6px; color: var(--muted); font-size: 15px; font-weight: 600; min-width: 108px; }
-  .steps button .bar { height: 3px; border-radius: 2px; background: var(--raise-2); margin-top: 10px; overflow: hidden; }
-  .steps button .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
-  .steps button.on { color: var(--ink); }
+  /* A segmented control: each step is a real button; the playing one is white with its progress inside. */
+  .steps { display: flex; width: max-content; max-width: calc(100% - 32px); margin: 44px auto 0; padding: 5px; gap: 4px; border-radius: 999px;
+           background: var(--raise); box-shadow: 0 0 0 1px rgba(255,255,255,.07); overflow-x: auto; scrollbar-width: none; }
+  .steps::-webkit-scrollbar { display: none; }
+  .steps button { position: relative; overflow: hidden; border: 0; border-radius: 999px; background: transparent; cursor: pointer; white-space: nowrap;
+                  padding: 11px 22px; color: var(--ink-2); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+                  transition: background .2s, color .2s; }
+  .steps button:hover { background: var(--raise-2); color: var(--ink); }
+  .steps button:focus-visible { outline: 2px solid var(--pink-hi); outline-offset: 2px; }
+  .steps button .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700;
+                     background: rgba(255,255,255,.1); color: var(--ink-2); }
+  .steps button .bar { position: absolute; left: 14px; right: 14px; bottom: 5px; height: 3px; border-radius: 2px; background: rgba(0,0,0,.1); opacity: 0; overflow: hidden; }
+  .steps button .bar i { display: block; height: 100%; width: 0; background: var(--pink); }
+  .steps button.on { background: #fff; color: #111; }
+  .steps button.on .n { background: var(--pink); color: #fff; }
+  .steps button.on .bar { opacity: 1; }
   .steps button.on .bar i { animation: fill var(--dur, 4s) linear forwards; }
-  .steps button.done .bar i { width: 100%; background: var(--faint); }
   .steps.paused button.on .bar i { animation-play-state: paused; }
   @keyframes fill { to { width: 100%; } }
   .caption { text-align: center; color: var(--muted); font-size: 17px; margin: 16px auto 0; min-height: 26px; max-width: 640px; padding: 0 20px; }
@@ -337,7 +347,7 @@
   @media (max-width: 560px) {
     .care { grid-template-columns: 1fr; }
     .card { width: 300px; margin-left: -150px; height: 380px; }
-    .steps button { min-width: 0; padding: 8px 8px 4px; font-size: 13px; }
+    .steps button { padding: 9px 13px; font-size: 14px; gap: 6px; } .steps button .n { display: none; }
     .else .top { flex-direction: column; align-items: flex-start; }
     .panel .vis { min-height: 220px; }
     .monitor span:not(.r) { display: none; } .monitor .r { font-size: 12px; }
@@ -426,12 +436,12 @@
     </div></div></div>
     <div class="base"></div>
   </div>
-  <div class="steps" id="steps">
-    <button data-go="0"><span>Glance</span><div class="bar"><i></i></div></button>
-    <button data-go="1"><span>Peek</span><div class="bar"><i></i></div></button>
-    <button data-go="2"><span>Add</span><div class="bar"><i></i></div></button>
-    <button data-go="3"><span>Sing</span><div class="bar"><i></i></div></button>
-    <button data-go="4"><span>Full screen</span><div class="bar"><i></i></div></button>
+  <div class="steps" id="steps" role="group" aria-label="Demo steps: choose one to watch it">
+    <button type="button" data-go="0"><span class="n">1</span>Glance<span class="bar"><i></i></span></button>
+    <button type="button" data-go="1"><span class="n">2</span>Peek<span class="bar"><i></i></span></button>
+    <button type="button" data-go="2"><span class="n">3</span>Add<span class="bar"><i></i></span></button>
+    <button type="button" data-go="3"><span class="n">4</span>Sing<span class="bar"><i></i></span></button>
+    <button type="button" data-go="4"><span class="n">5</span>Full screen<span class="bar"><i></i></span></button>
   </div>
   <p class="caption" id="caption" aria-live="polite"></p>
 </header>
@@ -765,8 +775,8 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
         fs.classList.remove('on'); moveTo(1150, 560); await R.wait(900, t); } },
   ];
   function showStep(i) {
-    steps.forEach((s, j) => { s.classList.toggle('done', j < i); s.classList.remove('on'); void s.offsetWidth;
-      if (j === i) { s.style.setProperty('--dur', scenes[i].dur + 'ms'); s.classList.add('on'); } });
+    steps.forEach((s, j) => { s.classList.remove('on'); s.removeAttribute('aria-current'); void s.offsetWidth;
+      if (j === i) { s.style.setProperty('--dur', scenes[i].dur + 'ms'); s.classList.add('on'); s.setAttribute('aria-current', 'step'); } });
     caption.textContent = scenes[i].label;
   }
   function from(i) {
