@@ -93,6 +93,9 @@ final class NotchController {
     var screenFrame: CGRect = .zero
     var hiddenWithMenuBar = false
     var revealed = false
+    /// Watches the pointer while a full-screen app hides the pretend notch: macOS doesn't reliably
+    /// send mouse-moved events to other apps at the top edge of a full-screen Space.
+    var revealTimer: Timer?
     var spaceObservers: [Any] = []
     /// Room for the largest expanded shape plus its shadow.
     let winSize = NSSize(width: NW + 140, height: 680)
@@ -131,6 +134,8 @@ final class NotchController {
             monitors.forEach(NSEvent.removeMonitor); monitors = []
             observers.forEach(NotificationCenter.default.removeObserver); observers = []
             spaceObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver); spaceObservers = []
+            revealTimer?.invalidate(); revealTimer = nil
+            hiddenWithMenuBar = false; revealed = false
             window?.orderOut(nil)
         }
     }
@@ -189,17 +194,38 @@ final class NotchController {
         hiddenWithMenuBar = isVirtual && menuBarHidden(on: screenFrame)
         if !hiddenWithMenuBar { revealed = false }
         setShown(!hiddenWithMenuBar || revealed)
-    }
-
-    func setShown(_ on: Bool) {
-        guard let w = window else { return }
-        if on {
-            if !w.isVisible { w.orderFrontRegardless() }
-        } else if w.isVisible {
-            if vm.mode != .collapsed { collapse() }
-            w.orderOut(nil)
+        if hiddenWithMenuBar, revealTimer == nil {
+            revealTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.pollPointer() }
+            }
+        } else if !hiddenWithMenuBar {
+            revealTimer?.invalidate(); revealTimer = nil
         }
     }
+
+    /// Does what a mouse-moved event would (reveal, hide, hover), from the pointer's position.
+    func pollPointer() {
+        guard enabled, hiddenWithMenuBar else { return }
+        mouseMoved(NSEvent.mouseLocation)
+    }
+
+    /// Hides by making the window transparent, never by ordering it out: a window ordered back in
+    /// while a full-screen app is active lands on the desktop Space, not over the app. Staying on
+    /// screen keeps it on every Space (canJoinAllSpaces + fullScreenAuxiliary).
+    func setShown(_ on: Bool) {
+        guard let w = window else { return }
+        if !w.isVisible { w.orderFrontRegardless() }
+        if !on && vm.mode != .collapsed { collapse() }
+        let a: CGFloat = on ? 1 : 0
+        guard w.alphaValue != a else { return }
+        NSAnimationContext.runAnimationGroup { c in
+            c.duration = 0.15
+            w.animator().alphaValue = a
+        }
+    }
+
+    /// The island is visible (not tucked away with the menu bar of a full-screen app).
+    var shown: Bool { window?.isVisible == true && (!hiddenWithMenuBar || revealed) }
 
     /// While hidden with the menu bar: show when the pointer reaches the top edge (as the menu bar
     /// does), hide again once it moves well below the island.
@@ -208,7 +234,7 @@ final class NotchController {
         guard hiddenWithMenuBar else { return false }
         let onScreen = p.x >= screenFrame.minX && p.x <= screenFrame.maxX
         if !revealed {
-            guard onScreen, p.y >= topY - 2 else { return true }
+            guard onScreen, p.y >= topY - 3 else { return true }
             revealed = true
             setShown(true)
             return false
@@ -324,7 +350,7 @@ final class NotchController {
         // Closing over a full-screen app: tuck the pretend notch away again with the menu bar.
         if hiddenWithMenuBar, revealed, NSEvent.mouseLocation.y < topY - vm.notchH - 4 {
             revealed = false
-            window?.orderOut(nil)
+            setShown(false)
         }
     }
 
@@ -336,7 +362,7 @@ final class NotchController {
         lastSong = key
         // Never leave the add list open for a song other than the one it was opened for.
         if vm.page == .add { vm.page = .main }
-        guard enabled, key != nil, vm.mode == .collapsed, window?.isVisible == true else { return }
+        guard enabled, key != nil, vm.mode == .collapsed, shown else { return }
         vm.mode = .peek
         peekEnd?.cancel()
         let w = DispatchWorkItem { [weak self] in
