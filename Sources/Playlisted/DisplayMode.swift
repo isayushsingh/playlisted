@@ -29,6 +29,8 @@ struct IslandPlacement: Equatable {
     var topY: CGFloat
     /// True for the pretend notch: drawn by us, so it hides with the menu bar in full-screen apps.
     var virtual: Bool
+    /// The screen it's on (AppKit coordinates).
+    var screen: CGRect = .zero
 }
 
 /// Width of the pretend notch: about a real one's (≈185–200 pt).
@@ -42,7 +44,7 @@ let virtualNotchMinH: CGFloat = 32
 /// `menuBarH` is 0 when the menu bar hides automatically.
 func virtualPlacement(frame: CGRect, menuBarH: CGFloat) -> IslandPlacement {
     IslandPlacement(notchW: virtualNotchW, notchH: max(menuBarH, virtualNotchMinH).rounded(),
-                    midX: frame.midX, topY: frame.maxY, virtual: true)
+                    midX: frame.midX, topY: frame.maxY, virtual: true, screen: frame)
 }
 
 /// The real notch if there is one, else a pretend notch on the screen with the menu bar.
@@ -52,9 +54,43 @@ func virtualPlacement(frame: CGRect, menuBarH: CGFloat) -> IslandPlacement {
         let right = s.auxiliaryTopRightArea ?? .zero
         let w = s.frame.width - left.width - right.width
         return IslandPlacement(notchW: w, notchH: s.safeAreaInsets.top,
-                               midX: s.frame.minX + left.width + w / 2, topY: s.frame.maxY, virtual: false)
+                               midX: s.frame.minX + left.width + w / 2, topY: s.frame.maxY, virtual: false, screen: s.frame)
     }
     // The first screen is the one that holds the menu bar.
     guard let s = NSScreen.screens.first else { return nil }
     return virtualPlacement(frame: s.frame, menuBarH: s.frame.maxY - s.visibleFrame.maxY)
+}
+
+// MARK: Is the menu bar hidden?
+
+/// AppKit screen rect (origin bottom-left of the main screen) → CoreGraphics window-list rect
+/// (origin top-left of the main screen).
+func cgRect(_ r: CGRect, mainHeight: CGFloat) -> CGRect {
+    CGRect(x: r.minX, y: mainHeight - r.maxY, width: r.width, height: r.height)
+}
+
+/// True if any ordinary window (layer 0, not ours) exactly covers the screen: that's an app in
+/// full screen, where the menu bar slides away. Uses only window bounds, which need no permission.
+func fullScreenWindow(covering screen: CGRect, in windows: [[String: Any]], mainHeight: CGFloat, excluding pid: pid_t) -> Bool {
+    let target = cgRect(screen, mainHeight: mainHeight)
+    for w in windows {
+        guard (w[kCGWindowLayer as String] as? Int) == 0,
+              (w[kCGWindowOwnerPID as String] as? pid_t) != pid,
+              let b = w[kCGWindowBounds as String] as? NSDictionary,
+              let r = CGRect(dictionaryRepresentation: b) else { continue }
+        if abs(r.minX - target.minX) < 1, abs(r.minY - target.minY) < 1,
+           abs(r.width - target.width) < 1, abs(r.height - target.height) < 1 { return true }
+    }
+    return false
+}
+
+/// Whether the menu bar is hidden on this screen right now: an app is in full screen there, or
+/// the menu bar is set to hide automatically.
+@MainActor func menuBarHidden(on screen: CGRect) -> Bool {
+    if let s = NSScreen.screens.first(where: { $0.frame == screen }), s.frame.maxY - s.visibleFrame.maxY < 1 { return true }
+    guard let main = NSScreen.screens.first,
+          let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+    else { return false }
+    return fullScreenWindow(covering: screen, in: list, mainHeight: main.frame.height,
+                            excluding: ProcessInfo.processInfo.processIdentifier)
 }

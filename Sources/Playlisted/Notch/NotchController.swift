@@ -87,6 +87,13 @@ final class NotchController {
     var resignObserver: Any?
     var midX: CGFloat = 0
     var topY: CGFloat = 0
+    /// The pretend notch (no camera notch) follows the menu bar: hidden while the menu bar is
+    /// (full-screen apps, auto-hide), back while the pointer is at the top edge.
+    var isVirtual = false
+    var screenFrame: CGRect = .zero
+    var hiddenWithMenuBar = false
+    var revealed = false
+    var spaceObservers: [Any] = []
     /// Room for the largest expanded shape plus its shadow.
     let winSize = NSSize(width: NW + 140, height: 680)
 
@@ -112,10 +119,18 @@ final class NotchController {
             observers.append(nc.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.menuOpen = false; self?.lastInside = Date() }
             })
+            // Entering or leaving a full-screen app switches Space; switching apps can too.
+            let ws = NSWorkspace.shared.notificationCenter
+            for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+                spaceObservers.append(ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.scheduleMenuBarCheck() }
+                })
+            }
         } else {
             collapse()
             monitors.forEach(NSEvent.removeMonitor); monitors = []
             observers.forEach(NotificationCenter.default.removeObserver); observers = []
+            spaceObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver); spaceObservers = []
             window?.orderOut(nil)
         }
     }
@@ -129,6 +144,8 @@ final class NotchController {
         vm.notchH = p.notchH
         midX = p.midX
         topY = p.topY
+        isVirtual = p.virtual
+        screenFrame = p.screen
         if window == nil {
             let w = NotchWindow()
             let host = FirstMouseHostingView(rootView: NotchView(m: m, vm: vm))
@@ -150,15 +167,58 @@ final class NotchController {
                 }
             }
         }
-        // A real notch is there in full-screen apps too, so the island stays. The pretend one
-        // hides with the menu bar: without .fullScreenAuxiliary the window stays out of other
-        // apps' full-screen spaces.
-        var behavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        if !p.virtual { behavior.insert(.fullScreenAuxiliary) }
-        window?.collectionBehavior = behavior
         window?.setFrame(NSRect(x: midX - winSize.width / 2, y: topY - winSize.height,
                                 width: winSize.width, height: winSize.height), display: true)
-        window?.orderFrontRegardless()
+        updateMenuBarHidden()
+    }
+
+    // MARK: Pretend notch follows the menu bar
+
+    /// The window list can lag a Space switch, so look now and twice more shortly after.
+    func scheduleMenuBarCheck() {
+        updateMenuBarHidden()
+        for d in [0.35, 1.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + d) { [weak self] in self?.updateMenuBarHidden() }
+        }
+    }
+
+    /// A real notch is always there, so its island always shows. The pretend one hides while the
+    /// menu bar is hidden, unless the pointer has revealed it at the top edge.
+    func updateMenuBarHidden() {
+        guard enabled, window != nil else { return }
+        hiddenWithMenuBar = isVirtual && menuBarHidden(on: screenFrame)
+        if !hiddenWithMenuBar { revealed = false }
+        setShown(!hiddenWithMenuBar || revealed)
+    }
+
+    func setShown(_ on: Bool) {
+        guard let w = window else { return }
+        if on {
+            if !w.isVisible { w.orderFrontRegardless() }
+        } else if w.isVisible {
+            if vm.mode != .collapsed { collapse() }
+            w.orderOut(nil)
+        }
+    }
+
+    /// While hidden with the menu bar: show when the pointer reaches the top edge (as the menu bar
+    /// does), hide again once it moves well below the island.
+    /// Returns true if the pointer should be ignored for hovering.
+    func revealAtTopEdge(_ p: NSPoint) -> Bool {
+        guard hiddenWithMenuBar else { return false }
+        let onScreen = p.x >= screenFrame.minX && p.x <= screenFrame.maxX
+        if !revealed {
+            guard onScreen, p.y >= topY - 2 else { return true }
+            revealed = true
+            setShown(true)
+            return false
+        }
+        if vm.mode == .collapsed && (!onScreen || p.y < topY - vm.notchH - 60) {
+            revealed = false
+            setShown(false)
+            return true
+        }
+        return false
     }
 
     // MARK: Hover
@@ -183,6 +243,7 @@ final class NotchController {
     /// Only opens the island; closing is handled by `track()` while expanded.
     func mouseMoved(_ p: NSPoint) {
         guard enabled, vm.mode != .expanded else { return }
+        if revealAtTopEdge(p) { return }
         let inside = collapsedRect.contains(p) || (vm.mode == .peek && shapeRect.contains(p))
         if inside {
             guard pendingExpand == nil else { return }
@@ -260,6 +321,11 @@ final class NotchController {
         window?.ignoresMouseEvents = true
         vm.mode = .collapsed
         vm.page = .main
+        // Closing over a full-screen app: tuck the pretend notch away again with the menu bar.
+        if hiddenWithMenuBar, revealed, NSEvent.mouseLocation.y < topY - vm.notchH - 4 {
+            revealed = false
+            window?.orderOut(nil)
+        }
     }
 
     // MARK: Peek on song change
