@@ -42,17 +42,28 @@ func asLiteral(_ s: String) -> String {
     "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
 }
 
-// One line per playlist, "P<TAB>playlist id<TAB>name" (so empty playlists are known too), then
-// one per track in it: "T<TAB>playlist id<TAB>track id<TAB>date added to library<TAB>title<TAB>artist".
+// One line per playlist, "P<TAB>playlist id<TAB>name" ("S" instead of "P" for a smart playlist;
+// so empty playlists are known too), then one per track in it:
+// "T<TAB>playlist id<TAB>track id<TAB>date added to library<TAB>title<TAB>artist".
 // A song's persistent ID is the same in every playlist and in the library.
-let libraryScript = """
+// Smart playlists are read only when `includeSmart` (an opt-in setting), and only ones without a
+// special kind, so not the built-in "Music" playlist that holds the whole library.
+func libraryScript(includeSmart: Bool = false) -> String {
+    """
 tell application "Music"
     set acc to {}
     repeat with p in (get every user playlist)
         try
-            if (smart of p) is false and (special kind of p) is not folder then
+            set sm to smart of p
+            set ok to (sm is false)
+            -- Smart playlists only on request, and only the user's own: built-in ones such as
+            -- "Music" (the whole library) have a special kind.
+            if sm and \(includeSmart) then set ok to ((special kind of p) as text is "none")
+            if ok and (special kind of p) is not folder then
                 set pp to persistent ID of p
-                set end of acc to "P" & tab & pp & tab & (name of p)
+                set tag to "P"
+                if sm then set tag to "S"
+                set end of acc to tag & tab & pp & tab & (name of p)
                 set ns to name of every track of p
                 set ars to artist of every track of p
                 set ids to persistent ID of every track of p
@@ -71,6 +82,7 @@ end tell
 set AppleScript's text item delimiters to linefeed
 return acc as text
 """
+}
 
 /// A cheap fingerprint of the playlists (ids, names, total lengths): if it hasn't changed since
 /// the last full scan, nothing was added, removed or renamed, and the scan can be skipped.
@@ -144,16 +156,7 @@ func removeTracksScript(playlistID: String, playlistName: String, trackIDs: [Str
     return """
     tell application "Music"
         with timeout of 20 seconds
-            set p to missing value
-            if \(asLiteral(playlistID)) is not "" then
-                try
-                    set p to (first user playlist whose persistent ID is \(asLiteral(playlistID)))
-                end try
-            end if
-            if p is missing value then
-                if not (exists user playlist \(asLiteral(playlistName))) then error "Playlist not found" number 9003
-                set p to user playlist \(asLiteral(playlistName))
-            end if
+    \(findPlaylist(id: playlistID, name: playlistName))
             set n to 0
             repeat with tid in \(ids)
                 set found to (every track of p whose persistent ID is (contents of tid))
@@ -192,6 +195,59 @@ func inLibraryScript(title: String, artist: String, id: String?) -> String {
     \(byID)
             if c > 0 then return "1"
             return "0"
+        end timeout
+    end tell
+    """
+}
+
+/// AppleScript lines that set `p` to the user playlist with this persistent ID, else this name
+/// (error 9003 if neither exists).
+func findPlaylist(id: String, name: String) -> String {
+    """
+            set p to missing value
+            if \(asLiteral(id)) is not "" then
+                try
+                    set p to (first user playlist whose persistent ID is \(asLiteral(id)))
+                end try
+            end if
+            if p is missing value then
+                if not (exists user playlist \(asLiteral(name))) then error "Playlist not found" number 9003
+                set p to user playlist \(asLiteral(name))
+            end if
+    """
+}
+
+/// Removes repeated copies of a song from one user playlist, keeping the first. A copy is any entry
+/// whose persistent ID is in `trackIDs`. Deletes by position, last first, so positions stay valid
+/// (copies of one library track share a persistent ID, so deleting by ID would take them all).
+/// Returns how many entries were removed.
+func removeExtraCopiesScript(playlistID: String, playlistName: String, trackIDs: [String]) -> String {
+    let ids = "{" + trackIDs.map(asLiteral).joined(separator: ", ") + "}"
+    return """
+    tell application "Music"
+        with timeout of 20 seconds
+    \(findPlaylist(id: playlistID, name: playlistName))
+            set wanted to \(ids)
+            set pids to persistent ID of every track of p
+            set extra to {}
+            set kept to false
+            repeat with i from 1 to count of pids
+                if wanted contains (item i of pids) then
+                    if kept then
+                        set end of extra to i
+                    else
+                        set kept to true
+                    end if
+                end if
+            end repeat
+            repeat with k from (count of extra) to 1 by -1
+                try
+                    delete track (item k of extra) of p
+                on error
+                    error "Can't edit this playlist" number 9004
+                end try
+            end repeat
+            return (count of extra) as text
         end timeout
     end tell
     """

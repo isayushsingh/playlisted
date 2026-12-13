@@ -107,6 +107,24 @@ final class ModelMatchTests: XCTestCase {
         return m
     }
 
+    func testCopiesCountsDuplicatesPerPlaylist() {
+        let m = model([
+            song("AAA", "Paper Lanterns", "The Velvet Hours", in: "gym"),
+            song("AAA", "Paper Lanterns", "The Velvet Hours", in: "gym"),      // added twice
+            song("AAA", "Paper Lanterns", "The Velvet Hours", in: "chill"),
+            song("BBB", "Paper Lanterns (Live)", "The Velvet Hours", in: "chill"),
+        ])
+        m.nowTitle = "Paper Lanterns"
+        m.nowArtist = "The Velvet Hours"
+        m.nowID = "AAA"
+        XCTAssertEqual(m.hits, ["gym", "chill"])          // each playlist listed once
+        XCTAssertEqual(m.copies(in: "gym"), 2)
+        XCTAssertEqual(m.copies(in: "chill"), 1)           // the live version isn't a copy
+        m.nowID = nil                                       // streamed: matched by title + artist
+        XCTAssertEqual(m.copies(in: "gym"), 2)
+        XCTAssertEqual(m.copies(in: "chill"), 1)
+    }
+
     func testStreamedSongMatchesByTitleAndArtist() {
         let m = model([
             song("1", "Let Her Go", "Passenger", in: "chill"),

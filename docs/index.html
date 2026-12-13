@@ -206,6 +206,9 @@
   .isl .pane { position: absolute; inset: 0; transition: opacity .25s, transform .3s var(--ease); }
   .isl[data-page="main"] .pane:not(.main), .isl[data-page="add"] .pane:not(.addp), .isl[data-page="busy"] .pane:not(.busy) { opacity: 0; transform: translateY(6px); pointer-events: none; }
   .isl .hd { display: flex; justify-content: space-between; align-items: center; font: 800 10px var(--sans); letter-spacing: .1em; color: rgba(255,255,255,.5); margin-bottom: 8px; }
+  .isl .hd .n { flex: 1; }
+  .isl .hd .lib { font: 600 11px var(--sans); letter-spacing: 0; color: rgba(255,255,255,.72); margin-right: 10px; white-space: nowrap; }
+  .isl .hd .lib.no { color: rgba(255,255,255,.5); }
   .isl .addbtn { font-size: 11.5px; letter-spacing: 0; font-weight: 700; color: #fff; background: rgba(255,255,255,.12); padding: 4px 10px; border-radius: 999px; }
   .isl .rows div { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 7px 8px; border-radius: 9px; transition: background .2s; }
   .isl .rows div.hov { background: rgba(255,255,255,.08); }
@@ -281,6 +284,8 @@
   .card .r small { margin-left: auto; color: rgba(255,255,255,.5); font-size: 12px; white-space: nowrap; }
   .card .r .ok { color: var(--green); } .card .r .no { color: var(--orange); }
   .card .who { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--sans); color: #000; flex: none; }
+  .card .dup { font-size: 11px; font-weight: 800; color: #ffa84d; background: rgba(255,168,77,.16); border-radius: 999px; padding: 2px 7px; margin-left: 6px; }
+  .card .fix { margin-left: auto; font-size: 11.5px; font-weight: 700; background: #ffa84d; color: #1d1d1f; border-radius: 999px; padding: 3px 10px; }
   .card .rm { margin-left: auto; font-size: 11.5px; font-weight: 700; background: #ff453a; color: #fff; border-radius: 999px; padding: 3px 10px; }
   .card .tog { width: 42px; height: 25px; border-radius: 999px; background: var(--green); position: relative; margin-left: auto; flex: none; }
   .card .tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 21px; height: 21px; border-radius: 50%; background: #fff; }
@@ -521,6 +526,12 @@
       <div class="viz"><div class="r">late night drives <small>3 days ago</small></div><div class="r">pop that slaps <small>12 Oct</small></div><div class="r">running 5k <small>Mar 2025</small></div></div></div>
     <div class="card"><h4>Collaborative playlists count</h4><p>Ones you made and ones you joined.</p>
       <div class="viz"><div class="r"><span class="who" style="background:#ff9e40">S</span>road trip mix <small>joined</small></div><div class="r"><span class="who" style="background:#4cf28c">A</span>late night drives <small>yours, shared</small></div></div></div>
+    <div class="card"><h4>In your library?</h4><p>See if the song is in your library, even when it’s streaming.</p>
+      <div class="viz"><div class="r">Paper Lanterns <small class="ok">✓ In library</small></div><div class="r">Ocean Drive <small>⊕ Not in library</small></div></div></div>
+    <div class="card"><h4>Spots duplicates</h4><p>In a playlist twice? You’ll see 2×. One click keeps one.</p>
+      <div class="viz"><div class="r">gym <span class="dup">2×</span> <span class="fix">Remove 1 copy</span></div><div class="r">late night drives <small>3 days ago</small></div></div></div>
+    <div class="card"><h4>Smart playlists too</h4><p>Turn them on in settings. Off by default, so they don’t match everything.</p>
+      <div class="viz"><div class="r">⚙ Favourite Songs <small class="ok">✓ has it</small></div><div class="r">Include Smart Playlists <span class="tog"></span></div></div></div>
     <div class="card"><h4>Take it out</h4><p>Remove a song from one playlist. It stays in your library.</p>
       <div class="viz"><div class="r">late night drives <span class="rm">Remove</span></div><div class="r">pop that slaps <small>12 Oct</small></div></div></div>
     <div class="card"><h4>Exact for your library</h4><p>Library songs match by Music’s own ID. Streamed ones by title and artist.</p>
@@ -550,7 +561,7 @@
   <div class="wrap">
     <div class="sec-head" style="margin-bottom:0"><h2>Free and open source</h2><p>No account, no subscription, no ads.</p></div>
     <div class="get">
-      <div class="who"><img src="assets/icon.png" alt=""><div><b>Playlisted for Mac</b><span>macOS 13 Ventura or later · Version 1.5</span></div></div>
+      <div class="who"><img src="assets/icon.png" alt=""><div><b>Playlisted for Mac</b><span>macOS 13 Ventura or later · Version 1.6</span></div></div>
       <a class="pill" href="https://github.com/isayushsingh/playlisted/releases/latest">Download for Mac</a>
       <a class="pill grey" href="https://github.com/isayushsingh/playlisted">View on GitHub</a>
     </div>
@@ -571,7 +582,9 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
       <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. On a MacBook it grows out of the notch. On a Mac without one, or with the lid closed on an external display, it draws a small notch of its own at the top of the screen (or you can keep it in the menu bar). It’s tested on macOS 26; reports from older versions are welcome.</p></details>
       <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source (see above).</p></details>
       <details><summary>Can’t Apple Music already show which playlists have a song?</summary><p>Only for songs in your library, and only from <strong>Songs</strong> view (right-click › Show in Playlist). Songs from radio, autoplay, Top 100 or a friend’s playlist aren’t covered. <a href="apple-music-check-song-in-playlist.html">How to check a song in Apple Music</a> walks through every case.</p></details>
-      <details><summary>Will it stop me adding a song twice?</summary><p>Yes. It shows which playlists already have the song before you add it, and it never adds a second copy to a playlist. To clean up duplicates you already have, see <a href="apple-music-duplicate-songs.html">how to find and remove duplicate songs</a>.</p></details>
+      <details><summary>Will it stop me adding a song twice?</summary><p>Yes. It shows which playlists already have the song before you add it, and it never adds a second copy to a playlist. If the playing song is already in a playlist twice, it shows <strong>2×</strong> next to that playlist, and one click removes the extra copies. For a full clean-up, see <a href="apple-music-duplicate-songs.html">how to find and remove duplicate songs</a>.</p></details>
+      <details><summary>Does it show if a song is in my library?</summary><p>Yes. Next to the playlists it says <strong>In library</strong> or <strong>Not in library</strong> for the song that’s playing, even when it’s streaming from a playlist you don’t own.</p></details>
+      <details><summary>Does it include smart playlists?</summary><p>If you want. Turn on ⋯ › Include Smart Playlists. They’re off by default, because ones like “Recently Played” would match almost every song. You can see them but not add to them, since Music fills them by their rules.</p></details>
       <details><summary>Does it work with Spotify?</summary><p>No, Apple Music only. Spotify’s API no longer lets small apps read your playlists like this.</p></details>
       <details><summary>Does it include shared playlists?</summary><p>Collaborative playlists count, whether you made them or joined a friend’s. Apple Music playlists you only follow (like Top 100) are skipped on purpose.</p></details>
       <details><summary>How does it know when I added a song?</summary><p>Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist. Songs that were already there when you installed it show their library date.</p></details>
@@ -646,7 +659,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
                 <div class="times"><span>1:23</span><span>-2:11</span></div>
                 <div class="ctl">${svg.prev}${svg.pause}${svg.next}</div></div></div>
             <div class="right">
-              <div class="pane main"><div class="hd"><span class="n"></span><span class="addbtn">＋ Add</span></div><div class="rows"></div></div>
+              <div class="pane main"><div class="hd"><span class="n"></span><span class="lib"></span><span class="addbtn">＋ Add</span></div><div class="rows"></div></div>
               <div class="pane addp"><div class="search">${svg.find}<span class="q"></span><i class="caret"></i><span class="ph">Search playlists</span></div><div class="list"></div></div>
               <div class="pane busy"><span class="spin"></span><span class="bt"></span></div>
             </div>
@@ -668,7 +681,9 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
       const n = this.s.saved.length, b = this.el.querySelector('.badge');
       b.textContent = n ? n : '+'; b.classList.toggle('plus', !n);
       this.q('.tag').forEach(t => { t.textContent = n ? 'SAVED' : 'NOT SAVED'; t.classList.toggle('no', !n); });
-      this.el.querySelector('.n').textContent = n ? `IN ${n} PLAYLIST${n > 1 ? 'S' : ''}` : 'NOT IN YOUR PLAYLISTS';
+      this.el.querySelector('.n').textContent = n ? `IN ${n} PLAYLIST${n > 1 ? 'S' : ''}` : 'NO PLAYLISTS';
+      const lib = this.s.lib ?? n > 0, l = this.el.querySelector('.lib');
+      l.textContent = lib ? '✓ In library' : '⊕ Not in library'; l.classList.toggle('no', !lib);
       this.el.querySelector('.rows').innerHTML = n
         ? this.s.saved.map(([p, d]) => `<div><i></i>${p}<small>${d}</small><span class="acts"><b class="rm">⊖</b><b>↗</b></span></div>`).join('')
         : '<span class="none">Not in any of your playlists yet.</span>';

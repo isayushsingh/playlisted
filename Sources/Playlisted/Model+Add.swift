@@ -61,6 +61,36 @@ extension Model {
         }
     }
 
+    /// Removes repeated copies of the playing song from `playlist`, keeping one.
+    func removeExtraCopies(from playlist: String) {
+        guard nowTitle != nil, !busy else { return }
+        guard musicRunning() else { addError = "Open Music first"; return }
+        let entries = matches.filter { $0.playlist == playlist }
+        guard entries.count > 1 else { return }
+        let ids = Array(Set(entries.map(\.id)))
+        let pid = entries.first { !$0.playlistID.isEmpty }?.playlistID ?? ""
+        removingFrom = playlist
+        addError = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = osa(removeExtraCopiesScript(playlistID: pid, playlistName: playlist, trackIDs: ids))
+            DispatchQueue.main.async {
+                self.removingFrom = nil
+                if r.ok {
+                    // Keep the first entry, drop the rest, until the re-index confirms it.
+                    var kept = false
+                    self.index(self.songs.filter { s in
+                        guard s.playlist == playlist, ids.contains(s.id) else { return true }
+                        defer { kept = true }
+                        return !kept
+                    })
+                } else {
+                    self.addError = Self.addErrorText(r.err)
+                }
+                self.refresh(queueIfBusy: true, force: true)
+            }
+        }
+    }
+
     /// Adding or removing in progress.
     var busy: Bool { addingTo != nil || removingFrom != nil }
 

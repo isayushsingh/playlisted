@@ -46,6 +46,10 @@ extension Model {
         lyr.toolTip = "Time-synced lyrics under the Dynamic Island, from lrclib.net (sends the song title, artist and length)."
         if displayMode != .island { lyr.isEnabled = false; lyr.toolTip = "Lyrics show under the Dynamic Island" }
         menu.addItem(lyr)
+        let smart = ClosureItem("Include Smart Playlists") { [weak self] in self?.includeSmart.toggle() }
+        smart.state = includeSmart ? .on : .off
+        smart.toolTip = "Also show smart playlists that have the song. You can't add songs to them."
+        menu.addItem(smart)
         let full = ClosureItem("Full Screen Player") { [weak self] in self?.onFullScreen?() }
         full.isEnabled = onFullScreen != nil
         menu.addItem(full)

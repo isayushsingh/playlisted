@@ -42,6 +42,8 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 - **New song:** the island peeks open for a few seconds with the title and *Saved* / *Not saved*.
 - **Hover:** it expands into a player. Big artwork, title, a seekable progress bar and ⏮ ⏯ ⏭ on the left; the playlists that already have the song on the right, with when it was added to each ("3 days ago"). Click a playlist to open it in Music.
 - **Changed your mind?** Hover a playlist and click the red ⊖, then **Remove**, to take the song out of it. It stays in your library and your other playlists.
+- **In your library?** Next to the playlists it says *In library* or *Not in library*, even for a song streaming from a playlist you don't own.
+- **Duplicates:** a song that's in a playlist twice gets an orange **2×**. Click it, then **Remove 1 copy**; the first copy stays.
 
 <p align="center">
   <img src="docs/assets/states.png" alt="Collapsed island: in 3 playlists, not saved yet, and the peek shown when a new song starts" width="640">
@@ -96,6 +98,7 @@ The right-hand column shows the title, artist, album, which of your playlists al
 
 - **Works for any source:** Top 100, radio, autoplay, friends' playlists. Songs from your library are matched exactly by Music's track ID; streamed songs by title and artist.
 - **Collaborative playlists count:** whether you created them or joined a friend's.
+- **Smart playlists, if you want them:** ⋯ › Include Smart Playlists (off by default). Music's built-in ones, like the whole-library "Music" playlist, are always skipped.
 - **Smart matching:** ignores `(feat. …)`, `- Remastered`, punctuation and accents, and matches if any artist overlaps. Live, acoustic, remix, instrumental and sped-up versions count as different songs.
 - **Themed by the album:** a dark, calm island with a soft glow around the artwork; the artist name and progress bar take on the album's colour.
 - **Up to date:** your playlists are re-read whenever you switch away from Music, so a song you just added shows up within seconds.
@@ -167,6 +170,8 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 | In library | One read-only lookup per song (about 0.2 s): is there a track in your library with the same title and artist, or the same ID? Checked again whenever you leave Music, so adding or deleting it there shows up. |
 | Date added | Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist (songs that were already there use their library date). |
 | Adding | AppleScript `duplicate` to the playlist. Streamed songs can't be copied straight into a playlist, so they're added to your library first. It checks first so it never adds a duplicate. |
+| Duplicates | Counts the entries of the playing song in each playlist. Removing the extra copies deletes the later ones by their position in the playlist (copies of one library song share an ID, so deleting by ID would remove them all). |
+| Smart playlists | Off by default. When on, your own smart playlists are read too (Music's built-in ones, like the whole-library "Music" playlist, are skipped). They're shown but not offered for adding, since Music fills them by its rules. |
 | Removing | AppleScript `delete` on exactly the matched entries in that one playlist (found by their persistent IDs), which leaves the song in your library. |
 | Lyrics | Searches LRCLIB by title and artist, picks the synced version closest in length to the playing track, and shows the line for the current position. |
 | Artwork | Apple's public iTunes Search API, falling back to the artwork stored in Music. |
@@ -206,7 +211,7 @@ No accounts, no analytics. It saves only two things on your Mac: a small file of
 ## Limitations
 
 - Apple Music on macOS only (Spotify's API no longer allows this for small apps).
-- Smart playlists, playlist folders and playlists you follow from Apple Music (like Today's Hits) are skipped, so listening to one doesn't make every song look saved.
+- Playlist folders and playlists you follow from Apple Music (like Today's Hits) are skipped, so listening to one doesn't make every song look saved. Smart playlists are skipped too unless you turn on ⋯ › Include Smart Playlists.
 - Streamed songs are matched by title and artist, so two different songs with the same title by the same artist look the same.
 - Dates added are exact for songs added while Playlisted is running; earlier ones show when the song joined your library.
 - If two playlists share a name, adding goes to the first one.

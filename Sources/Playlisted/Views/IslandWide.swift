@@ -247,7 +247,9 @@ private struct SavedSection: View {
                 VStack(spacing: 4) {
                     ForEach(hits, id: \.self) { p in
                         SavedRow(name: p, detail: m.addedText(in: p), tint: m.accent,
-                                 open: { m.open(p) }, remove: { m.remove(from: p) })
+                                 copies: m.copies(in: p), smart: m.smartPlaylists.contains(p),
+                                 open: { m.open(p) }, remove: { m.remove(from: p) },
+                                 removeExtras: { m.removeExtraCopies(from: p) })
                     }
                 }
             }
@@ -331,17 +333,23 @@ private struct PlaylistRow: View {
 
 /// A playlist that has the song. Shows when it was added; on hover that makes way for
 /// "remove from this playlist" and "open in Music". Removing asks once more before it acts.
+/// A song that's in the playlist more than once gets a "2×" pill that offers to remove the extras.
+/// Smart playlists (gear icon) can't be edited, so they only open.
 private struct SavedRow: View {
     let name: String
     let detail: String?
     let tint: Color
+    var copies = 1
+    var smart = false
     let open: () -> Void
     let remove: () -> Void
+    var removeExtras: () -> Void = {}
     @State var hover = false
     @State var confirming = false
+    @State var fixing = false
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "music.note.list")
+            Image(systemName: smart ? "gearshape" : "music.note.list")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: 20, height: 20)
@@ -350,8 +358,33 @@ private struct SavedRow: View {
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
+            if copies > 1 && !fixing && !confirming {
+                Button { withAnimation(.easeOut(duration: 0.15)) { fixing = true } } label: {
+                    Text("\(copies)×")
+                        .font(.system(size: 9.5, weight: .heavy).monospacedDigit())
+                        .foregroundStyle(dupeOrange)
+                        .padding(.horizontal, 6).frame(height: 16)
+                        .background(Capsule().fill(dupeOrange.opacity(0.16)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .help("This song is in \(name) \(copies) times. Click to keep one.")
+                .fixedSize()
+            }
             Spacer(minLength: 0)
-            if confirming {
+            if fixing {
+                Button(action: removeExtras) {
+                    Text(copies == 2 ? "Remove 1 copy" : "Remove \(copies - 1) copies")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.black.opacity(0.85))
+                        .padding(.horizontal, 8).frame(height: 20)
+                        .background(Capsule().fill(dupeOrange))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            } else if confirming {
                 Button(action: remove) {
                     Text("Remove")
                         .font(.system(size: 10, weight: .bold))
@@ -364,8 +397,10 @@ private struct SavedRow: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
             } else if hover {
                 HStack(spacing: 2) {
-                    RowIcon(symbol: "minus.circle", help: "Remove from \(name)", color: removeRed) {
-                        withAnimation(.easeOut(duration: 0.15)) { confirming = true }
+                    if !smart {
+                        RowIcon(symbol: "minus.circle", help: "Remove from \(name)", color: removeRed) {
+                            withAnimation(.easeOut(duration: 0.15)) { confirming = true }
+                        }
                     }
                     RowIcon(symbol: "arrow.up.right", help: "Open in Music", action: open)
                 }
@@ -384,17 +419,18 @@ private struct SavedRow: View {
         .padding(.horizontal, 5).padding(.vertical, 2)
         .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(hover ? 0.1 : 0)))
         .contentShape(Rectangle())
-        .onTapGesture { if !confirming { open() } }
+        .onTapGesture { if !confirming && !fixing { open() } }
         .onHover { h in
             withAnimation(.easeOut(duration: 0.12)) {
                 hover = h
-                if !h { confirming = false }
+                if !h { confirming = false; fixing = false }
             }
         }
     }
 }
 
 private let removeRed = Color(red: 1, green: 0.33, blue: 0.36)
+private let dupeOrange = Color(red: 1, green: 0.66, blue: 0.3)
 
 /// Small round icon button used inside a playlist row.
 private struct RowIcon: View {

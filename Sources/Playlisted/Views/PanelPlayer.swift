@@ -89,8 +89,18 @@ struct PlaylistChips: View {
                 Chip(text: "Reading playlists…", symbol: nil, tint: .white, style: .ghost, busy: true) {}
             } else {
                 ForEach(m.hits, id: \.self) { p in
-                    Chip(text: p, symbol: "music.note.list", tint: m.accent, style: .solid) { m.open(p) }
-                        .help(m.addedText(in: p).map { "Added \($0)" } ?? "Open in Music")
+                    let n = m.copies(in: p)
+                    Chip(text: n > 1 ? "\(p) · \(n)×" : p,
+                         symbol: m.smartPlaylists.contains(p) ? "gearshape" : "music.note.list",
+                         tint: m.accent, style: .solid) { m.open(p) }
+                        .help(n > 1 ? "In \(p) \(n) times. Right-click to keep one."
+                              : m.addedText(in: p).map { "Added \($0)" } ?? "Open in Music")
+                        .contextMenu {
+                            if n > 1 {
+                                Button(n == 2 ? "Remove 1 Extra Copy" : "Remove \(n - 1) Extra Copies") { m.removeExtraCopies(from: p) }
+                            }
+                            Button("Open in Music") { m.open(p) }
+                        }
                 }
                 if let busy = m.busyText {
                     Chip(text: busy, symbol: nil, tint: m.accent, style: .ghost, busy: true) {}

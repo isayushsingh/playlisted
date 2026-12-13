@@ -46,6 +46,15 @@ final class Model: ObservableObject {
         }
     }
     @Published var lyrics: LyricsState = .off
+    /// Also read smart playlists (off by default: ones like "Recently Played" match almost anything).
+    @Published var includeSmart = UserDefaults.standard.bool(forKey: "includeSmart") {
+        didSet {
+            UserDefaults.standard.set(includeSmart, forKey: "includeSmart")
+            refresh(queueIfBusy: true, force: true)
+        }
+    }
+    /// Names of the smart playlists in the index (shown, but you can't add to or remove from them).
+    @Published var smartPlaylists: Set<String> = []
     /// Where the UI lives; nil until chosen on the welcome screen.
     @Published var displayMode: DisplayMode? = UserDefaults.standard.string(forKey: "displayMode").flatMap(DisplayMode.init) {
         didSet { UserDefaults.standard.set(displayMode?.rawValue, forKey: "displayMode") }
@@ -304,20 +313,25 @@ final class Model: ObservableObject {
         let known = lastSignature
         let fresh = lastFullScan.map { Date().timeIntervalSince($0) < 1800 } ?? false
         var log = addedLog
+        let smartOn = includeSmart
         DispatchQueue.global(qos: .userInitiated).async {
             let sig = osa(playlistsSignatureScript)
             if !force, fresh, sig.ok, sig.out == known {
                 DispatchQueue.main.async { self.finishRefresh() }
                 return
             }
-            let r = osa(libraryScript)
+            let r = osa(libraryScript(includeSmart: smartOn))
             var list: [Song] = []
             var names: [String] = []
+            var smart = Set<String>()
             if r.ok {
                 var nameOf: [String: String] = [:]   // playlist id → name (track lines carry the id)
                 for line in r.out.split(separator: "\n", omittingEmptySubsequences: true) {
                     let f = line.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).map(String.init)
-                    if f.count == 3, f[0] == "P" {
+                    if f.count == 3, f[0] == "S" {
+                        nameOf[f[1]] = f[2]
+                        smart.insert(f[2])
+                    } else if f.count == 3, f[0] == "P" {
                         nameOf[f[1]] = f[2]
                         if !names.contains(f[2]) { names.append(f[2]) }
                     } else if f.count == 6, f[0] == "T" {
@@ -341,6 +355,7 @@ final class Model: ObservableObject {
                     self.addedLog = log
                     self.index(list)
                     self.allPlaylists = names
+                    self.smartPlaylists = smart.subtracting(names)
                     self.uniqueCount = unique
                     self.lastSignature = sig.ok ? sig.out : nil
                     self.lastFullScan = Date()
@@ -419,6 +434,11 @@ final class Model: ObservableObject {
     var hits: [String] {
         var seen = Set<String>()
         return matches.map(\.playlist).filter { seen.insert($0).inserted }
+    }
+
+    /// How many times the playing song is in `playlist` (more than 1 = duplicates).
+    func copies(in playlist: String) -> Int {
+        matches.filter { $0.playlist == playlist }.count
     }
 
     /// When the playing song appeared in `playlist`, e.g. "3 days ago".

@@ -32,7 +32,10 @@ final class AppleScriptCompileTests: XCTestCase {
         XCTAssertEqual(p.terminationStatus, 0, "\(name) doesn't compile: \(msg)", file: file, line: line)
     }
 
-    func testLibraryScript() throws { try assertCompiles(libraryScript, "libraryScript") }
+    func testLibraryScript() throws {
+        try assertCompiles(libraryScript(), "libraryScript")
+        try assertCompiles(libraryScript(includeSmart: true), "libraryScript (smart)")
+    }
     func testSignatureScript() throws { try assertCompiles(playlistsSignatureScript, "playlistsSignatureScript") }
     func testNextTrackScript() throws { try assertCompiles(nextTrackScript, "nextTrackScript") }
 
@@ -46,6 +49,8 @@ final class AppleScriptCompileTests: XCTestCase {
         try assertCompiles(removeTracksScript(playlistID: "", playlistName: "x", trackIDs: ["AAA"]), "removeTracksScript (no id)")
         try assertCompiles(inLibraryScript(title: "Don't \"Stop\" \\ me", artist: "A & B", id: "0123ABCD"), "inLibraryScript")
         try assertCompiles(inLibraryScript(title: "x", artist: "", id: nil), "inLibraryScript (no id)")
+        try assertCompiles(removeExtraCopiesScript(playlistID: "0123ABCD", playlistName: "Ayush’s \"mix\"", trackIDs: ["AAA", "BBB"]),
+                           "removeExtraCopiesScript")
     }
 }
 
@@ -95,7 +100,7 @@ final class LiveMusicTests: XCTestCase {
     }
 
     func testLibraryScanParses() {
-        let r = osa(libraryScript)
+        let r = osa(libraryScript())
         XCTAssertTrue(r.ok, r.err)
         let lines = r.out.split(separator: "\n")
         let playlists = lines.filter { $0.hasPrefix("P\t") }
