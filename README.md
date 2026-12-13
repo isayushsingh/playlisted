@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Already saved that song? Know instantly.</b><br>
-  A Dynamic Island for Apple Music on your MacBook's notch (or a tiny menu-bar player) that shows which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add it to a playlist in one click, sing along with live lyrics, or open a full-screen player where your songs line up as CDs.
+  A Dynamic Island for Apple Music in your Mac's notch (it brings its own on Macs and monitors without one, or lives in the menu bar) that shows which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add it to a playlist in one click, sing along with live lyrics, or open a full-screen player where your songs line up as CDs.
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@ Playlisted answers that question from the top of your screen, all the time.
 
 ### Lives in the notch
 
-On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island. No notch (an external monitor with the lid closed, an iMac, a Mac mini)? It draws a small notch of its own at the top centre of your main display and works the same way; it hides with the menu bar in full-screen apps.
+On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 
 - **Collapsed:** the album art sits left of the notch, a badge on the right: a green count when the song is in your playlists, an orange **＋** when it isn't.
 - **New song:** the island peeks open for a few seconds with the title and *Saved* / *Not saved*.
@@ -46,6 +46,10 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island. No 
 <p align="center">
   <img src="docs/assets/states.png" alt="Collapsed island: in 3 playlists, not saved yet, and the peek shown when a new song starts" width="640">
 </p>
+
+### No notch? It brings its own
+
+On an external monitor with the lid closed, an iMac or a Mac mini, Playlisted draws a small notch of its own at the top centre of your main display (about the size of a real one) and the island works exactly the same around it. It follows the menu bar: in a full-screen app, or with the menu bar set to hide, the pretend notch hides too. Push the pointer to the top edge and it slides back with the menu bar. A MacBook's real notch always wins when there is one, and the island moves when you plug in or unplug a display.
 
 ### Add to a playlist, with search
 
@@ -166,6 +170,7 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 | Lyrics | Searches LRCLIB by title and artist, picks the synced version closest in length to the playing track, and shows the line for the current position. |
 | Artwork | Apple's public iTunes Search API, falling back to the artwork stored in Music. |
 | Island | A borderless, click-through window over the notch with a SwiftUI shape that grows out of it. It takes keyboard focus only while you search. |
+| Pretend notch | With no camera notch, the island is centred at the top of the screen that has the menu bar, 190 × 32 pt. An app counts as full screen when one of its windows exactly covers that screen (read from window sizes only, so no extra permission); the island hides until the pointer reaches the top edge. |
 | Controls | AppleScript `playpause`, `next track`, `back track`, `set player position`. |
 | Full-screen player | A SceneKit scene of bevelled CDs with the artwork printed on them (also used as a height map for the emboss), lit by a studio environment map. It only renders while something moves and is torn down when closed. "Up next" is the next track of Music's current playlist, read only when shuffle is off. |
 
@@ -177,7 +182,7 @@ Sources/Playlisted
 ├── Model.swift              state, playlist index, playback sync, lyrics loading
 ├── Model+Add.swift          add to / remove from a playlist + error messages
 ├── Model+Theme.swift        colours from artwork, settings menu
-├── DisplayMode.swift        island / menu bar, notch detection
+├── DisplayMode.swift        island / menu bar, notch detection, the pretend notch and full-screen check
 ├── Lyrics.swift             LRCLIB lookup, LRC parsing
 ├── Matching.swift           title / artist normalisation
 ├── AddedLog.swift           when songs appeared in each playlist
@@ -204,13 +209,14 @@ No accounts, no analytics. It saves only two things on your Mac: a small file of
 - Streamed songs are matched by title and artist, so two different songs with the same title by the same artist look the same.
 - Dates added are exact for songs added while Playlisted is running; earlier ones show when the song joined your library.
 - If two playlists share a name, adding goes to the first one.
+- The pretend notch sits in the middle of the menu bar, so in an app with a very long menu bar it can cover one item (hovering still works, clicks pass through while it's closed).
 - The light/dark app icon needs Xcode 26 to build (it uses macOS 26's icon format); with only the command line tools you get the light icon.
 - Lyrics are community-sourced; some songs are missing or slightly out of time.
 - The app is ad-hoc signed, not notarized, so a downloaded copy needs **Open Anyway** once (see [Install](#install)).
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html`, on a generated wallpaper (`docs/assets/wallpaper.svg`), and the guide pages share `docs/guides.css`. The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
 
 ## License
 
