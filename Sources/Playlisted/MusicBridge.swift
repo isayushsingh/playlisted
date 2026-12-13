@@ -171,3 +171,28 @@ func removeTracksScript(playlistID: String, playlistName: String, trackIDs: [Str
     end tell
     """
 }
+
+/// Whether a song is in the user's library ("1" / "0"): a library track with the same name and
+/// artist, or with the playing track's persistent ID (library playback). Read-only; ~0.2 s.
+func inLibraryScript(title: String, artist: String, id: String?) -> String {
+    let byID = (id ?? "").isEmpty ? "" : """
+            if c = 0 then
+                try
+                    set c to count of (every track of library playlist 1 whose persistent ID is \(asLiteral(id!)))
+                end try
+            end if
+    """
+    return """
+    tell application "Music"
+        with timeout of 10 seconds
+            set c to 0
+            try
+                set c to count of (every track of library playlist 1 whose name is \(asLiteral(title)) and artist is \(asLiteral(artist)))
+            end try
+    \(byID)
+            if c > 0 then return "1"
+            return "0"
+        end timeout
+    end tell
+    """
+}

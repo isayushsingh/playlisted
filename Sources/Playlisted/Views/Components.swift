@@ -233,3 +233,25 @@ struct Flow: Layout {
         }
     }
 }
+
+/// "In library" / "Not in library" for the playing song; nothing while unknown.
+struct LibraryTag: View {
+    let inLibrary: Bool?
+    let tint: Color
+    var body: some View {
+        if let on = inLibrary {
+            HStack(spacing: 3) {
+                Image(systemName: on ? "checkmark.circle.fill" : "plus.circle")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(on ? tint : .white.opacity(0.5))
+                Text(on ? "In library" : "Not in library")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.white.opacity(on ? 0.7 : 0.5))
+            }
+            .lineLimit(1)
+            .fixedSize()
+            .help(on ? "This song is in your Music library" : "This song isn’t in your Music library yet")
+            .transition(.opacity)
+        }
+    }
+}

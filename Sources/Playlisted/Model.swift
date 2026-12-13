@@ -34,6 +34,8 @@ final class Model: ObservableObject {
     @Published var addingTo: String?
     @Published var removingFrom: String?
     @Published var addError: String?
+    /// Whether the playing song is in the library; nil while unknown (checking, or nothing playing).
+    @Published var inLibrary: Bool?
     /// Time-synced lyrics under the island (off by default; uses lrclib.net when on).
     @Published var showLyrics = UserDefaults.standard.bool(forKey: "showLyrics") {
         didSet {
@@ -116,7 +118,7 @@ final class Model: ObservableObject {
 
     func handlePlayer(state: String?, name: String?, artist: String?, album: String? = nil, total: Double?, id: String?) {
         if state == "Stopped" {
-            nowTitle = nil; nowArtist = ""; nowAlbum = ""; nowID = nil; applyArt(nil)
+            nowTitle = nil; nowArtist = ""; nowAlbum = ""; nowID = nil; inLibrary = nil; applyArt(nil)
             isPlaying = false; basePosition = 0; duration = 0
         } else {
             if let name {
@@ -126,6 +128,7 @@ final class Model: ObservableObject {
                 if let album { nowAlbum = album } else if changed { nowAlbum = "" }
                 // Music's notification has no track ID on recent macOS: ask once per song.
                 if let id { nowID = id } else if changed { nowID = nil; readCurrentID(expected: name) }
+                if changed { inLibrary = nil; checkLibrary() }
             }
             if let total, total > 0 { duration = total / 1000 }
             if let state { isPlaying = state == "Playing" }
@@ -258,6 +261,7 @@ final class Model: ObservableObject {
             DispatchQueue.main.async {
                 guard r.ok, f.count == 2, f[0] == expected, self.nowTitle == expected else { return }
                 self.nowID = f[1]
+                if self.inLibrary == false { self.checkLibrary() }
             }
         }
     }
@@ -285,6 +289,7 @@ final class Model: ObservableObject {
                 self.setNow(parts[0], parts[1])
                 self.nowID = parts.count > 2 && !parts[2].isEmpty ? parts[2] : nil
                 self.nowAlbum = parts.count > 3 ? parts[3] : ""
+                self.checkLibrary()
             }
         }
     }
@@ -351,8 +356,23 @@ final class Model: ObservableObject {
 
     private func finishRefresh(ok: Bool = true) {
         loading = false
-        if ok { updated = Date() }
+        if ok { updated = Date(); checkLibrary() }
         if refreshPending { refreshPending = false; refresh(force: true) }
+    }
+
+    /// Looks up whether the playing song is in the library. Runs on song change and after each
+    /// re-index (so adding or deleting it in Music shows up when the user leaves Music).
+    func checkLibrary() {
+        guard let title = nowTitle, musicRunning() else { if nowTitle == nil { inLibrary = nil }; return }
+        let artist = nowArtist, id = nowID
+        if !hits.isEmpty { inLibrary = true }   // playlist songs are library songs; confirm below
+        DispatchQueue.global(qos: .utility).async {
+            let r = osa(inLibraryScript(title: title, artist: artist, id: id))
+            DispatchQueue.main.async {
+                guard r.ok, self.nowTitle == title, self.nowArtist == artist else { return }
+                self.inLibrary = r.out == "1"
+            }
+        }
     }
 
     /// Replaces the in-memory index.

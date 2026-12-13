@@ -123,6 +123,9 @@ private struct DiscInfo: View {
                 InfoRow(label: "Artist", values: [m.nowArtist], ink: ink)
                 if !m.nowAlbum.isEmpty { InfoRow(label: "Album", values: [m.nowAlbum], ink: ink) }
                 InfoRow(label: "Saved in", values: saved, ink: ink)
+                if let lib = m.inLibrary {
+                    InfoRow(label: "Library", values: [lib ? "In your library" : "Not in your library"], ink: ink)
+                }
                 if let first = m.hits.first, let added = m.addedText(in: first) {
                     InfoRow(label: "Added", values: [added], ink: ink)
                 }

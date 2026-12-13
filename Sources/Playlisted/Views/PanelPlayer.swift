@@ -48,11 +48,16 @@ struct PanelPlayer: View {
                         .fill(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.12), .white.opacity(0)],
                                              startPoint: .leading, endPoint: .trailing))
                         .frame(height: 1)
-                    Text(playlistsHeading.uppercased())
-                        .font(.system(size: 9, weight: .heavy))
-                        .tracking(1.3)
-                        .foregroundStyle(.white.opacity(0.45))
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(playlistsHeading.uppercased())
+                            .font(.system(size: 9, weight: .heavy))
+                            .tracking(1.3)
+                            .foregroundStyle(.white.opacity(0.45))
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        if m.lastError == nil { LibraryTag(inLibrary: m.inLibrary, tint: m.accent) }
+                    }
+                    .animation(.easeOut(duration: 0.2), value: m.inLibrary)
                     PlaylistChips(m: m, onAdd: onAdd)
                 }
             }
@@ -66,7 +71,7 @@ struct PanelPlayer: View {
     var playlistsHeading: String {
         if m.lastError != nil || m.updated == nil { return "Playlists" }
         let n = m.hits.count
-        return n == 0 ? "Not in your playlists" : "In \(n) playlist\(n == 1 ? "" : "s")"
+        return n == 0 ? "No playlists" : "In \(n) playlist\(n == 1 ? "" : "s")"
     }
 
     var artSize: CGFloat { m.nowTitle != nil ? 104 : 56 }

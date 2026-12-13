@@ -195,10 +195,15 @@ private struct SavedSection: View {
         let hits = m.hits
         VStack(alignment: .leading, spacing: 6) {
             SectionHeader(title: headerTitle(hits.count)) {
+                if m.nowTitle != nil && m.lastError == nil {
+                    LibraryTag(inLibrary: m.inLibrary, tint: m.accent)
+                        .padding(.trailing, 4)
+                }
                 if m.nowTitle != nil && m.updated != nil && m.lastError == nil {
                     Chip(text: "Add", symbol: "plus", tint: .white, style: .ghost, action: onAdd)
                 }
             }
+            .animation(.easeOut(duration: 0.2), value: m.inLibrary)
             if let err = m.addError {
                 Label(err, systemImage: "exclamationmark.triangle.fill")
                     .font(.system(size: 10.5, weight: .semibold))
@@ -212,7 +217,7 @@ private struct SavedSection: View {
     func headerTitle(_ n: Int) -> String {
         if m.nowTitle == nil { return "Playlists" }
         if m.lastError != nil || m.updated == nil { return "Playlists" }
-        return n == 0 ? "Not in your playlists" : "In \(n) playlist\(n == 1 ? "" : "s")"
+        return n == 0 ? "No playlists" : "In \(n) playlist\(n == 1 ? "" : "s")"
     }
 
     @ViewBuilder func content(_ hits: [String]) -> some View {
@@ -234,7 +239,9 @@ private struct SavedSection: View {
             .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(.white.opacity(0.55))
         } else if hits.isEmpty {
-            Hint(symbol: "sparkles", text: "Fresh find — not saved anywhere yet.")
+            Hint(symbol: "sparkles", text: m.inLibrary == true
+                 ? "In your library, but not in a playlist yet."
+                 : "Fresh find — not saved anywhere yet.")
         } else {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 4) {

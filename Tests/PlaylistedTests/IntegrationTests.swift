@@ -44,6 +44,8 @@ final class AppleScriptCompileTests: XCTestCase {
         try assertCompiles(removeTracksScript(playlistID: "0123ABCD", playlistName: "late \"night\"", trackIDs: ["AAA", "BBB"]),
                            "removeTracksScript")
         try assertCompiles(removeTracksScript(playlistID: "", playlistName: "x", trackIDs: ["AAA"]), "removeTracksScript (no id)")
+        try assertCompiles(inLibraryScript(title: "Don't \"Stop\" \\ me", artist: "A & B", id: "0123ABCD"), "inLibraryScript")
+        try assertCompiles(inLibraryScript(title: "x", artist: "", id: nil), "inLibraryScript (no id)")
     }
 }
 
