@@ -44,7 +44,7 @@ extension Model {
         let lyr = ClosureItem("Show Lyrics") { [weak self] in self?.showLyrics.toggle() }
         lyr.state = showLyrics ? .on : .off
         lyr.toolTip = "Time-synced lyrics under the Dynamic Island, from lrclib.net (sends the song title, artist and length)."
-        if displayMode != .island || !hasNotch() { lyr.isEnabled = false; lyr.toolTip = "Lyrics show under the Dynamic Island" }
+        if displayMode != .island { lyr.isEnabled = false; lyr.toolTip = "Lyrics show under the Dynamic Island" }
         menu.addItem(lyr)
         let full = ClosureItem("Full Screen Player") { [weak self] in self?.onFullScreen?() }
         full.isEnabled = onFullScreen != nil
@@ -56,7 +56,7 @@ extension Model {
         for mode in DisplayMode.allCases {
             let it = ClosureItem(mode.title) { [weak self] in self?.displayMode = mode }
             it.state = displayMode == mode ? .on : .off
-            if mode == .island && !hasNotch() { it.isEnabled = false; it.toolTip = "Needs a MacBook with a notch" }
+            if mode == .island && !hasNotch() { it.toolTip = "No notch on this screen: a small notch-style island sits at the top of your main display" }
             menu.addItem(it)
         }
         menu.addItem(.separator())

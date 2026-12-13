@@ -121,16 +121,14 @@ final class NotchController {
     }
 
     func layoutOnScreen() {
-        guard enabled, let s = notchScreen() else {
+        guard enabled, let p = islandPlacement() else {
             window?.orderOut(nil)
             return
         }
-        let left = s.auxiliaryTopLeftArea ?? .zero
-        let right = s.auxiliaryTopRightArea ?? .zero
-        vm.notchW = s.frame.width - left.width - right.width
-        vm.notchH = s.safeAreaInsets.top
-        midX = s.frame.minX + left.width + vm.notchW / 2
-        topY = s.frame.maxY
+        vm.notchW = p.notchW
+        vm.notchH = p.notchH
+        midX = p.midX
+        topY = p.topY
         if window == nil {
             let w = NotchWindow()
             let host = FirstMouseHostingView(rootView: NotchView(m: m, vm: vm))
@@ -152,6 +150,12 @@ final class NotchController {
                 }
             }
         }
+        // A real notch is there in full-screen apps too, so the island stays. The pretend one
+        // hides with the menu bar: without .fullScreenAuxiliary the window stays out of other
+        // apps' full-screen spaces.
+        var behavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        if !p.virtual { behavior.insert(.fullScreenAuxiliary) }
+        window?.collectionBehavior = behavior
         window?.setFrame(NSRect(x: midX - winSize.width / 2, y: topY - winSize.height,
                                 width: winSize.width, height: winSize.height), display: true)
         window?.orderFrontRegardless()

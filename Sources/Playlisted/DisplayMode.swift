@@ -19,3 +19,42 @@ enum DisplayMode: String, CaseIterable {
 }
 
 @MainActor func hasNotch() -> Bool { notchScreen() != nil }
+
+/// Where the island sits: around the real notch, or, on a screen without one (an external
+/// monitor, a closed lid, an iMac), around a pretend notch at the top centre of the main display.
+struct IslandPlacement: Equatable {
+    var notchW: CGFloat
+    var notchH: CGFloat
+    var midX: CGFloat
+    var topY: CGFloat
+    /// True for the pretend notch: drawn by us, so it hides with the menu bar in full-screen apps.
+    var virtual: Bool
+}
+
+/// Width of the pretend notch: about a real one's (≈185–200 pt).
+let virtualNotchW: CGFloat = 190
+
+/// Height of the pretend notch, like a real one's (32–38 pt). A monitor's menu bar is only ~24 pt,
+/// which would leave the artwork 10 pt tall, so the pill hangs a little below it instead.
+let virtualNotchMinH: CGFloat = 32
+
+/// A pretend notch centred at the top of a screen, at least as tall as its menu bar.
+/// `menuBarH` is 0 when the menu bar hides automatically.
+func virtualPlacement(frame: CGRect, menuBarH: CGFloat) -> IslandPlacement {
+    IslandPlacement(notchW: virtualNotchW, notchH: max(menuBarH, virtualNotchMinH).rounded(),
+                    midX: frame.midX, topY: frame.maxY, virtual: true)
+}
+
+/// The real notch if there is one, else a pretend notch on the screen with the menu bar.
+@MainActor func islandPlacement() -> IslandPlacement? {
+    if let s = notchScreen() {
+        let left = s.auxiliaryTopLeftArea ?? .zero
+        let right = s.auxiliaryTopRightArea ?? .zero
+        let w = s.frame.width - left.width - right.width
+        return IslandPlacement(notchW: w, notchH: s.safeAreaInsets.top,
+                               midX: s.frame.minX + left.width + w / 2, topY: s.frame.maxY, virtual: false)
+    }
+    // The first screen is the one that holds the menu bar.
+    guard let s = NSScreen.screens.first else { return nil }
+    return virtualPlacement(frame: s.frame, menuBarH: s.frame.maxY - s.visibleFrame.maxY)
+}

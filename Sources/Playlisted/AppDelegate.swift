@@ -73,11 +73,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    /// Island when chosen and a notch screen is present; otherwise the menu-bar icon.
+    /// Island when chosen (around the real notch, or a pretend one on screens without it);
+    /// otherwise the menu-bar icon.
     func applyMode() {
         guard let mode = model.displayMode else { return }
         appliedMode = mode
-        let island = mode == .island && hasNotch()
+        let island = mode == .island
         item.isVisible = !island
         if island && panel.isVisible { hide() }
         notch.setEnabled(island)
@@ -116,7 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Closing the welcome window counts as accepting the default.
     func windowWillClose(_ n: Notification) {
         if (n.object as? NSWindow) === welcome {
-            finishWelcome(hasNotch() ? .island : .menuBar, closing: true)
+            finishWelcome(.island, closing: true)
         }
     }
 

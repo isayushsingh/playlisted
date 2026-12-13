@@ -36,7 +36,7 @@ Playlisted answers that question from the top of your screen, all the time.
 
 ### Lives in the notch
 
-On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island:
+On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island. No notch (an external monitor with the lid closed, an iMac, a Mac mini)? It draws a small notch of its own at the top centre of your main display and works the same way; it hides with the menu bar in full-screen apps.
 
 - **Collapsed:** the album art sits left of the notch, a badge on the right: a green count when the song is in your playlists, an orange **＋** when it isn't.
 - **New song:** the island peeks open for a few seconds with the title and *Saved* / *Not saved*.
@@ -65,7 +65,7 @@ Tap the lyrics button next to the song title (or **⋯ › Show Lyrics**) and a 
 
 ### Or keep it in the menu bar
 
-No notch, or prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Show in**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list. With the lid closed and no notch screen available, island mode falls back to the menu-bar icon automatically.
+Prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Show in**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list.
 
 <p align="center">
   <img src="docs/assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips" width="460">
@@ -99,7 +99,7 @@ The right-hand column shows the title, artist, album, which of your playlists al
 
 ## Install
 
-**Requirements:** macOS 13 Ventura or later, the Music app, and Apple's free command line tools (`xcode-select --install`). The Dynamic Island needs a MacBook with a notch; everything else works on any Mac.
+**Requirements:** macOS 13 Ventura or later, the Music app, and Apple's free command line tools (`xcode-select --install`). On Macs without a notch, the island sits under a notch Playlisted draws itself.
 
 ```bash
 git clone https://github.com/isayushsingh/playlisted.git

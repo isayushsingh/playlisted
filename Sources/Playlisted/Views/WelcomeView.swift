@@ -16,7 +16,7 @@ struct WelcomeView: View {
     init(notch: Bool, done: @escaping (DisplayMode) -> Void) {
         self.notch = notch
         self.done = done
-        _choice = State(initialValue: notch ? .island : .menuBar)
+        _choice = State(initialValue: .island)
     }
 
     var body: some View {
@@ -31,8 +31,8 @@ struct WelcomeView: View {
             Text("WHERE SHOULD IT LIVE?")
                 .font(.system(size: 10, weight: .heavy)).tracking(1.4).foregroundStyle(.secondary)
             HStack(spacing: 14) {
-                ModeCard(mode: .island, selected: choice == .island, enabled: notch,
-                         caption: notch ? "Grows out of the notch on hover" : "Needs a MacBook with a notch") {
+                ModeCard(mode: .island, selected: choice == .island, enabled: true,
+                         caption: notch ? "Grows out of the notch on hover" : "A notch-style island at the top of your screen") {
                     choice = .island
                 }
                 ModeCard(mode: .menuBar, selected: choice == .menuBar, enabled: true,
