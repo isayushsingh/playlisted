@@ -24,7 +24,11 @@ struct DiscScreen: View {
     var body: some View {
         GeometryReader { g in
             ZStack {
-                if let v = c.view { SceneHost(view: v) }
+                if let v = c.view {
+                    SceneHost(view: v)
+                        // Click a past disc to play that song again (when it's in your library).
+                        .onTapGesture(coordinateSpace: .local) { p in c.click(at: p, in: g.size) }
+                }
                 HandCircle(points: c.ring, ink: ink, draw: c.ringDraw)
                     .opacity(c.ringVisible ? 1 : 0)
                     .animation(.easeInOut(duration: c.ringVisible ? 0.3 : 0.15), value: c.ringVisible)
@@ -45,6 +49,17 @@ struct DiscScreen: View {
                 }
                 .padding(.horizontal, 48)
                 .padding(.top, 52)       // clear of the notch and menu-bar area
+                if let t = c.toast {
+                    VStack {
+                        Spacer()
+                        Text(t)
+                            .font(.system(size: 14, weight: .medium, design: .serif))
+                            .foregroundStyle(ink.opacity(0.75))
+                            .padding(.bottom, 44)
+                    }
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+                }
                 // Discs on the left two thirds; everything to read and touch in one column on the right.
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
@@ -76,6 +91,7 @@ struct DiscScreen: View {
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.4), value: awake)
         .animation(.easeInOut(duration: 0.3), value: m.showLyrics)
+        .animation(.easeInOut(duration: 0.3), value: c.toast)
         .onAppear { poke() }
     }
 
@@ -123,6 +139,10 @@ private struct DiscInfo: View {
                 InfoRow(label: "Artist", values: [m.nowArtist], ink: ink)
                 if !m.nowAlbum.isEmpty { InfoRow(label: "Album", values: [m.nowAlbum], ink: ink) }
                 InfoRow(label: "Saved in", values: saved, ink: ink)
+                if !m.writers.isEmpty { InfoRow(label: "Written by", values: [m.writers.joined(separator: ", ")], ink: ink) }
+                if let p = m.credits?.producers, !p.isEmpty {
+                    InfoRow(label: "Produced by", values: [p.joined(separator: ", ")], ink: ink)
+                }
                 if let lib = m.inLibrary {
                     InfoRow(label: "Library", values: [lib ? "In your library" : "Not in your library"], ink: ink)
                 }

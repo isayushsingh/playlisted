@@ -1,0 +1,94 @@
+//
+//  Model+Library.swift
+//  Playlisted
+//
+//  The library tools: several copies of one song (keep one), albums split across editions
+//  (merge), and songs that won't play (replace with the version that's playing).
+//
+
+import AppKit
+
+extension Model {
+    func setLibrary(_ tracks: [LibTrack]) {
+        library = tracks
+        brokenTracks = tracks.filter(\.broken)
+    }
+
+    /// The user's (non-smart) playlists that have library song `id`.
+    func playlists(of id: String) -> [String] {
+        var seen = Set<String>()
+        return (byID[id] ?? []).map(\.playlist).filter { !smartPlaylists.contains($0) && seen.insert($0).inserted }
+    }
+
+    var duplicates: [DupGroup] { duplicateGroups(library) { self.playlists(of: $0).count } }
+    var splits: [SplitAlbum] { splitAlbums(library) }
+
+    /// Library copies of the playing song that won't play (not the one playing, if it's from the library).
+    var brokenCopies: [LibTrack] {
+        guard let t = nowTitle else { return [] }
+        let probe = LibTrack(id: "", cls: "", cloud: "", plays: 0, lastPlayed: nil, added: nil, title: t,
+                             artist: nowArtist, album: "", albumArtist: "", tkey: titleKey(t), akeys: artistKeys(nowArtist))
+        return brokenTracks.filter { $0.id != nowID && sameSong($0, probe) }
+    }
+
+    /// Keeps `keep` and removes the other copies in `group`, without leaving holes in playlists.
+    func keepOne(_ keep: LibTrack, of group: DupGroup) {
+        let others = group.tracks.filter { $0.id != keep.id }.map(\.id)
+        guard !others.isEmpty else { return }
+        runTidy("Keeping one copy of “\(keep.title)”…", keepOneScript(keep: keep.id, others: others)) { out in
+            let f = out.split(separator: "\t").map(String.init)
+            let n = f.count == 2 ? Int(f[0]) ?? 0 : 0
+            return "Kept one copy of “\(keep.title)”" + (n > 0 ? ", \(n) playlist\(n == 1 ? "" : "s") updated" : "")
+        }
+    }
+
+    /// Renames the album on the smaller parts of a split album to the largest part's name.
+    func merge(_ split: SplitAlbum) {
+        runTidy("Merging “\(split.target)”…", mergeAlbumScript(trackIDs: split.toMove.map(\.id), album: split.target)) { _ in
+            "Merged into “\(split.target)”"
+        }
+    }
+
+    /// Replaces the broken library copies of the playing song with the version that's playing.
+    func replaceBroken() {
+        guard let title = nowTitle, !busy, tidyBusy == nil else { return }
+        let broken = brokenCopies.map(\.id)
+        guard !broken.isEmpty else { return }
+        runTidy("Replacing “\(title)”…", replaceBrokenScript(expected: title, broken: broken)) { out in
+            let f = out.split(separator: "\t").map(String.init)
+            let n = f.count == 2 ? Int(f[0]) ?? 0 : 0
+            return "Replaced “\(title)”" + (n > 0 ? " in \(n) playlist\(n == 1 ? "" : "s")" : "")
+        }
+    }
+
+    /// Runs a library script off the main thread, then re-reads the playlists and library.
+    private func runTidy(_ busyText: String, _ script: String, done: @escaping (String) -> String) {
+        guard tidyBusy == nil else { return }
+        guard musicRunning() else { tidyMessage = "Open Music first"; return }
+        tidyBusy = busyText
+        tidyMessage = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = osa(script)
+            DispatchQueue.main.async {
+                self.tidyBusy = nil
+                if r.ok {
+                    self.tidyMessage = done(r.out)
+                } else {
+                    let msg = Self.tidyErrorText(r.err)
+                    self.tidyMessage = msg
+                    self.addError = msg
+                }
+                self.refresh(queueIfBusy: true, force: true)
+            }
+        }
+    }
+
+    static func tidyErrorText(_ err: String) -> String {
+        if err.contains("9011"), let a = err.range(of: "Couldn’t update"), let b = err[a.lowerBound...].range(of: "”") {
+            return String(err[a.lowerBound..<b.upperBound]) + ". Nothing was deleted."
+        }
+        if err.contains("9010") { return "That copy is gone. The list was refreshed." }
+        if err.contains("9012") { return "Music didn’t add a working copy. Is Sync Library on?" }
+        return addErrorText(err)
+    }
+}

@@ -44,6 +44,11 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 - **Changed your mind?** Hover a playlist and click the red ⊖, then **Remove**, to take the song out of it. It stays in your library and your other playlists.
 - **In your library?** Next to the playlists it says *In library* or *Not in library*, even for a song streaming from a playlist you don't own.
 - **Duplicates:** a song that's in a playlist twice gets an orange **2×**. Click it, then **Remove 1 copy**; the first copy stays.
+- **Pinned playlists:** right-click a playlist in the Add list and choose **Pin to Top** (up to 6, in your order). They come first in the Add list, and a ▶ on hover plays them. With nothing playing, the island lists them so you can start one.
+- **Back to where you were:** clicked a song by accident and lost your playlist? Until the next song starts (at most 30 seconds) the island offers **Back to** *that playlist*, starting again at the song you were on; ✕ dismisses it.
+- **Greyed-out song?** If your library copy won't play and you play the song from search, the island offers **Replace**: the working version goes into your library and into your playlists in the same places, and the broken copy goes. It syncs, so your iPhone is fixed too.
+- **Credits:** ⓘ next to the title shows who wrote the song (from Music). Turn on ⋯ › **Song Credits** for producers, engineers and players from MusicBrainz.
+- Click the title to **show the song in Music**.
 
 <p align="center">
   <img src="docs/assets/states.png" alt="Collapsed island: in 3 playlists, not saved yet, and the peek shown when a new song starts" width="640">
@@ -93,6 +98,16 @@ The right-hand column shows the title, artist, album, which of your playlists al
     <img src="docs/assets/player.jpg" alt="Full-screen player: a row of CDs printed with album art on the left, song details, playlists and controls on the right">
   </picture>
 </p>
+
+### Tidy Library
+
+⋯ › **Tidy Library…** opens a window for the things Music makes hard to clean up:
+
+- **Same song, several copies:** the same song on an album, a single, a deluxe edition… Pick the copy to keep (it suggests one: the copy in your playlists, an album copy over a single, the most played). It takes the other copies' places in your playlists, gets their play counts and last-played date (so smart playlists like "not played in a month" keep working), and the others are removed. A filter shows just the **singles that are now on an album**.
+- **Split albums:** an album whose songs ended up under two editions (*1989* and *1989 (Deluxe Edition)*). Merge renames the album on the smaller part so they sit together.
+- **Won't play:** songs greyed out in Music, with the playlists they're in and how to replace them.
+
+Every change says what it will do and asks twice.
 
 ### Also
 
@@ -172,6 +187,9 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 | Adding | AppleScript `duplicate` to the playlist. Streamed songs can't be copied straight into a playlist, so they're added to your library first. It checks first so it never adds a duplicate. |
 | Duplicates | Counts the entries of the playing song in each playlist. Removing the extra copies deletes the later ones by their position in the playlist (copies of one library song share an ID, so deleting by ID would remove them all). |
 | Smart playlists | Off by default. When on, your own smart playlists are read too (Music's built-in ones, like the whole-library "Music" playlist, are skipped). They're shown but not offered for adding, since Music fills them by its rules. |
+| Library tools | One read of every library song (title, artist, album, plays, last played, cloud status) with the playlists. Copies are grouped with the same matching as the island. Keep one swaps the kept copy into each playlist where another copy was (Music can't move songs, so the rest of the playlist is re-added after it, before anything is deleted), adds up play counts, keeps the latest last-played date, then deletes the other copies. Songs that won't play have the cloud status *no longer available* (or *error*, for Apple Music copies). |
+| Back to where you were | On each song change it reads Music's current playlist and the song's position in it. If the music now plays from somewhere else while that playlist had songs left, it offers to start it again at that song. |
+| Credits | "Written by" is Music's Composer field. With Song Credits on, MusicBrainz is searched by title and artist (closest length wins) and the recording's producer, engineer and performer credits are read; at most one request a second. |
 | Removing | AppleScript `delete` on exactly the matched entries in that one playlist (found by their persistent IDs), which leaves the song in your library. |
 | Lyrics | Searches LRCLIB by title and artist, picks the synced version closest in length to the playing track, and shows the line for the current position. |
 | Artwork | Apple's public iTunes Search API, falling back to the artwork stored in Music. |
@@ -188,23 +206,28 @@ Sources/Playlisted
 ├── Model.swift              state, playlist index, playback sync, lyrics loading
 ├── Model+Add.swift          add to / remove from a playlist + error messages
 ├── Model+Theme.swift        colours from artwork, settings menu
+├── Model+Library.swift      library tools: keep one copy, merge a split album, replace a broken song
+├── Model+Extras.swift       pinned playlists, quick play, show in Music, back to where you were, credits
+├── Credits.swift            songwriters from Music, MusicBrainz credits
 ├── DisplayMode.swift        island / menu bar, notch detection, the pretend notch and full-screen check
 ├── Lyrics.swift             LRCLIB lookup, LRC parsing
 ├── Matching.swift           title / artist normalisation
 ├── AddedLog.swift           when songs appeared in each playlist
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
-├── Network.swift            the app's only HTTP helper (artwork, lyrics)
+├── Network.swift            the app's only HTTP helper (artwork, lyrics, credits)
+├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript), TidyWindow
 ├── Discs/                   full-screen player: DiscScene (the CDs, the row, song history), DiscController (the window)
 └── Views/                   NotchView, IslandWide, PanelPlayer, DiscScreen, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
 ```
 
 ## Privacy
 
-Everything runs locally, and your library and playlists never leave your Mac. The app makes two kinds of network request, both carrying only the current song's details:
+Everything runs locally, and your library and playlists never leave your Mac. The app makes up to three kinds of network request, both carrying only the current song's details:
 
 - **Artwork:** title and artist to Apple's iTunes Search API.
 - **Lyrics (only if you turn them on):** title and artist to [LRCLIB](https://lrclib.net).
+- **Song credits (only if you turn them on):** title and artist to [MusicBrainz](https://musicbrainz.org).
 
 No accounts, no analytics. It saves only two things on your Mac: a small file of when songs appeared in your playlists, in `~/Library/Application Support/Playlisted`, and the titles and artists of your last 12 songs for the full-screen player (in the app's preferences).
 
@@ -218,6 +241,9 @@ No accounts, no analytics. It saves only two things on your Mac: a small file of
 - The pretend notch sits in the middle of the menu bar, so in an app with a very long menu bar it can cover one item (hovering still works, clicks pass through while it's closed).
 - The light/dark app icon needs Xcode 26 to build (it uses macOS 26's icon format); with only the command line tools you get the light icon.
 - Lyrics are community-sourced; some songs are missing or slightly out of time.
+- Credits from MusicBrainz are good for popular music and patchy for regional music; some songs only show who wrote them.
+- Music's scripting can't move a song within a playlist, so swapping a copy into a playlist (Keep one, Replace) re-adds the songs after it, in the same order, so every position is kept.
+- Merging a split album renames it in your library; Apple may undo that if it re-matches the album.
 - The app is ad-hoc signed, not notarized, so a downloaded copy needs **Open Anyway** once (see [Install](#install)).
 
 ## Contributing

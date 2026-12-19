@@ -9,8 +9,8 @@ import AppKit
 import SwiftUI
 
 extension Color {
-    /// The Playlisted pink (#EA4F6F), used when there's no artwork to take colours from.
-    static let brand = Color(red: 234 / 255, green: 79 / 255, blue: 111 / 255)
+    /// The Playlisted blue (#2D88FF), used when there's no artwork to take colours from.
+    static let brand = Color(red: 45 / 255, green: 136 / 255, blue: 255 / 255)
 }
 
 enum Groove {

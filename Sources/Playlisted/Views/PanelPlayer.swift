@@ -26,6 +26,8 @@ struct PanelPlayer: View {
                             .tracking(-0.3)
                             .foregroundStyle(.white)
                             .lineLimit(1)
+                            .onTapGesture { if m.nowTitle != nil { m.revealInMusic() } }
+                            .help(m.nowTitle != nil ? "Show in Music" : "")
                         Spacer(minLength: 0)
                         if m.nowTitle != nil {
                             Equalizer(playing: m.isPlaying, tint: .white.opacity(0.45))
@@ -59,6 +61,38 @@ struct PanelPlayer: View {
                     }
                     .animation(.easeOut(duration: 0.2), value: m.inLibrary)
                     PlaylistChips(m: m, onAdd: onAdd)
+                    if !m.brokenCopies.isEmpty {
+                        Chip(text: "Your library copy won’t play · Replace", symbol: "exclamationmark.triangle.fill",
+                             tint: .orange, style: .ghost) { m.replaceBroken() }
+                            .help("Put this working version in your library and playlists, in the same places, and remove the broken copy")
+                    } else if let r = m.resume {
+                        HStack(spacing: 6) {
+                            Chip(text: "Back to \(r.context.playlist)", symbol: "arrow.uturn.backward",
+                                 tint: .white, style: .ghost) { m.resumePlaylist() }
+                                .help("Play \(r.context.playlist) again from “\(r.context.title)”")
+                            Chip(text: "Dismiss", symbol: nil, tint: .white, style: .ghost) { m.dismissResume() }
+                        }
+                    }
+                }
+            } else if !m.allPlaylists.isEmpty {
+                // Nothing playing: start a pinned playlist (or any, until some are pinned).
+                VStack(alignment: .leading, spacing: 10) {
+                    Text((m.livePins.isEmpty ? "Play a playlist" : "Pinned").uppercased())
+                        .font(.system(size: 9, weight: .heavy))
+                        .tracking(1.3)
+                        .foregroundStyle(.white.opacity(0.45))
+                    Flow(spacing: 6) {
+                        let list = m.livePins.isEmpty ? Array(filterPlaylists(m.allPlaylists, "").prefix(6)) : m.livePins
+                        ForEach(list, id: \.self) { p in
+                            Chip(text: p, symbol: "play.fill", tint: m.accent, style: .solid) { m.play(playlist: p) }
+                                .pinMenu(m, p)
+                        }
+                    }
+                    if m.livePins.isEmpty {
+                        Text("Right-click a playlist in the Add list to pin it.")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.35))
+                    }
                 }
             }
         }

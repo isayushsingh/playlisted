@@ -55,6 +55,30 @@ final class Model: ObservableObject {
     }
     /// Names of the smart playlists in the index (shown, but you can't add to or remove from them).
     @Published var smartPlaylists: Set<String> = []
+    /// Music's Composer field for the playing song ("Written by").
+    @Published var nowComposer = ""
+    /// Producers and more from MusicBrainz (only when `showCredits` is on).
+    @Published var credits: Credits?
+    @Published var showCredits = UserDefaults.standard.bool(forKey: "showCredits") {
+        didSet {
+            UserDefaults.standard.set(showCredits, forKey: "showCredits")
+            creditsFor = nil
+            if showCredits { ensureCredits() } else { credits = nil }
+        }
+    }
+    /// Playlists pinned to the top of the add list and shown for quick play, in the user's order.
+    @Published var pinned: [String] = UserDefaults.standard.stringArray(forKey: "pinnedPlaylists") ?? [] {
+        didSet { UserDefaults.standard.set(pinned, forKey: "pinnedPlaylists") }
+    }
+    /// Every library song (read with the playlists; used by the library tools and repair).
+    @Published var library: [LibTrack] = []
+    /// Library songs that won't play (greyed out in Music).
+    @Published var brokenTracks: [LibTrack] = []
+    /// After the playing playlist changed: the one that was playing and where, to go back to.
+    @Published var resume: ResumeOffer?
+    /// A library tool is working ("Keeping one copy…"), or what it last did / why it failed.
+    @Published var tidyBusy: String?
+    @Published var tidyMessage: String?
     /// Where the UI lives; nil until chosen on the welcome screen.
     @Published var displayMode: DisplayMode? = UserDefaults.standard.string(forKey: "displayMode").flatMap(DisplayMode.init) {
         didSet { UserDefaults.standard.set(displayMode?.rawValue, forKey: "displayMode") }
@@ -80,6 +104,13 @@ final class Model: ObservableObject {
     var refreshPending = false
     /// Opens the full-screen player (set by the app delegate).
     var onFullScreen: (() -> Void)?
+    /// Opens the Tidy Library window (set by the app delegate).
+    var onTidy: (() -> Void)?
+    var creditsFor: String?
+    var creditsCache: [String: Credits] = [:]
+    /// Where the previous song was playing from (for "back to where you were").
+    var lastContext: PlayContext?
+    var contextReadFor: String?
 
     func start() {
         observer = DistributedNotificationCenter.default().addObserver(
@@ -91,7 +122,10 @@ final class Model: ObservableObject {
             let album = n.userInfo?["Album"] as? String
             let total = (n.userInfo?["Total Time"] as? NSNumber)?.doubleValue
             let id = persistentIDString(n.userInfo?["PersistentID"])
-            MainActor.assumeIsolated { self?.handlePlayer(state: state, name: name, artist: artist, album: album, total: total, id: id) }
+            let composer = n.userInfo?["Composer"] as? String
+            MainActor.assumeIsolated {
+                self?.handlePlayer(state: state, name: name, artist: artist, album: album, total: total, id: id, composer: composer)
+            }
         }
         // Music doesn't announce playlist edits, so re-index whenever the user leaves Music:
         // that's right after they'd have added a song to a playlist.
@@ -125,9 +159,11 @@ final class Model: ObservableObject {
         if !loading, updated == nil || Date().timeIntervalSince(updated!) > 60 { refresh() }
     }
 
-    func handlePlayer(state: String?, name: String?, artist: String?, album: String? = nil, total: Double?, id: String?) {
+    func handlePlayer(state: String?, name: String?, artist: String?, album: String? = nil, total: Double?, id: String?,
+                      composer: String? = nil) {
         if state == "Stopped" {
             nowTitle = nil; nowArtist = ""; nowAlbum = ""; nowID = nil; inLibrary = nil; applyArt(nil)
+            nowComposer = ""; credits = nil
             isPlaying = false; basePosition = 0; duration = 0
         } else {
             if let name {
@@ -137,12 +173,14 @@ final class Model: ObservableObject {
                 if let album { nowAlbum = album } else if changed { nowAlbum = "" }
                 // Music's notification has no track ID on recent macOS: ask once per song.
                 if let id { nowID = id } else if changed { nowID = nil; readCurrentID(expected: name) }
-                if changed { inLibrary = nil; checkLibrary() }
+                if let composer { nowComposer = composer } else if changed { nowComposer = "" }
+                if changed { inLibrary = nil; checkLibrary(); credits = nil; readPlayContext() }
             }
             if let total, total > 0 { duration = total / 1000 }
             if let state { isPlaying = state == "Playing" }
             syncPlayback()
             ensureLyrics()
+            ensureCredits()
         }
         if updated == nil { refresh() }
     }
@@ -350,7 +388,11 @@ final class Model: ObservableObject {
                 }
             }
             let unique = Set(list.map(\.id)).count
+            // Every library song too, for the library tools and broken-song repair.
+            let lib = r.ok ? osa(libraryTracksScript) : nil
+            let tracks = lib.flatMap { $0.ok ? parseLibrary($0.out) : nil }
             DispatchQueue.main.async {
+                if let tracks { self.setLibrary(tracks) }
                 if r.ok {
                     self.addedLog = log
                     self.index(list)

@@ -59,6 +59,9 @@ final class DiscController: ObservableObject {
     /// Bumped when the circle should draw itself again (a new song).
     @Published var ringDraw = 0
     @Published var ringVisible = false
+    /// A short line at the bottom ("Not in your library").
+    @Published var toast: String?
+    private var toastWork: DispatchWorkItem?
     private var ringFor: String?
 
     @Published var dark = UserDefaults.standard.object(forKey: "discDark") as? Bool ?? true {
@@ -193,6 +196,27 @@ final class DiscController: ObservableObject {
                 self?.previousApp = nil
             }
         })
+    }
+
+    /// A click on the scene: a past disc plays that song again, if it's in the library.
+    func click(at p: CGPoint, in size: CGSize) {
+        guard let view, let row else { return }
+        // SwiftUI's origin is top-left; SceneKit's view uses AppKit's bottom-left.
+        let hits = view.hitTest(CGPoint(x: p.x, y: size.height - p.y), options: [.searchMode: SCNHitTestSearchMode.closest.rawValue])
+        guard let node = hits.first?.node, let id = row.entryID(for: node),
+              let e = history.entries.first(where: { $0.id == id }),
+              history.cur < 0 || history.entries[history.cur].id != id else { return }
+        m.playFromLibrary(title: e.title, artist: e.artist) { [weak self] ok in
+            if !ok { self?.say("“\(e.title)” isn’t in your library, so it can’t be played from here") }
+        }
+    }
+
+    private func say(_ text: String) {
+        toast = text
+        toastWork?.cancel()
+        let w = DispatchWorkItem { [weak self] in self?.toast = nil }
+        toastWork = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: w)
     }
 
     /// The row leans a little toward the pointer, so the shine moves.

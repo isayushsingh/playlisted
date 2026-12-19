@@ -50,6 +50,14 @@ extension Model {
         smart.state = includeSmart ? .on : .off
         smart.toolTip = "Also show smart playlists that have the song. You can't add songs to them."
         menu.addItem(smart)
+        let credits = ClosureItem("Song Credits") { [weak self] in self?.showCredits.toggle() }
+        credits.state = showCredits ? .on : .off
+        credits.toolTip = "Producers, engineers and players from musicbrainz.org (sends the song title and artist). Songwriters show either way."
+        menu.addItem(credits)
+        let reveal = ClosureItem("Show Song in Music") { [weak self] in self?.revealInMusic() }
+        reveal.isEnabled = nowTitle != nil
+        menu.addItem(reveal)
+        menu.addItem(ClosureItem("Tidy Library…") { [weak self] in self?.onTidy?() })
         let full = ClosureItem("Full Screen Player") { [weak self] in self?.onFullScreen?() }
         full.isEnabled = onFullScreen != nil
         menu.addItem(full)

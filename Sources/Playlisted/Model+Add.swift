@@ -92,12 +92,13 @@ extension Model {
     }
 
     /// Adding or removing in progress.
-    var busy: Bool { addingTo != nil || removingFrom != nil }
+    var busy: Bool { addingTo != nil || removingFrom != nil || tidyBusy != nil }
 
     /// "Adding to …" / "Removing from …" while Music works on it.
     var busyText: String? {
         if let p = addingTo { return "Adding to \(p)…" }
         if let p = removingFrom { return "Removing from \(p)…" }
+        if let t = tidyBusy { return t }
         return nil
     }
 

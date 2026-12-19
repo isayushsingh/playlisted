@@ -50,7 +50,7 @@ struct AddList: View {
     @State var query = ""
     var body: some View {
         let all = m.allPlaylists
-        let names = filterPlaylists(all, query)
+        let names = pinFirst(filterPlaylists(all, query), pins: m.pinned)
         let have = Set(m.hits)
         VStack(alignment: .leading, spacing: 6) {
             Button(action: back) {
@@ -82,10 +82,13 @@ struct AddList: View {
                 ScrollView {
                     VStack(spacing: 4) {
                         ForEach(names, id: \.self) { name in
-                            AddRow(name: name, has: have.contains(name), tint: m.accent) {
+                            AddRow(name: name, has: have.contains(name), tint: m.accent, pinned: m.isPinned(name),
+                                   play: { m.play(playlist: name) }) {
+                                guard !have.contains(name) else { return }
                                 m.add(to: name)
                                 back()
                             }
+                            .pinMenu(m, name)
                         }
                     }
                 }
@@ -101,12 +104,14 @@ struct AddRow: View {
     let name: String
     let has: Bool
     let tint: Color
+    var pinned = false
+    var play: () -> Void = {}
     let action: () -> Void
     @State var hover = false
     var body: some View {
         Button(action: action) {
             HStack(spacing: 9) {
-                Image(systemName: "music.note.list")
+                Image(systemName: pinned ? "pin.fill" : "music.note.list")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(tint)
                 Text(name)
@@ -114,6 +119,18 @@ struct AddRow: View {
                     .foregroundStyle(.white.opacity(has ? 0.45 : 0.92))
                     .lineLimit(1)
                 Spacer(minLength: 0)
+                if pinned && hover {
+                    Button(action: play) {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(width: 20, height: 20)
+                            .background(Circle().fill(.white.opacity(0.12)))
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Play \(name)")
+                }
                 Image(systemName: has ? "checkmark" : "plus")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(has ? Color(red: 0.3, green: 0.95, blue: 0.55) : .white.opacity(hover ? 1 : 0.5))
@@ -124,7 +141,6 @@ struct AddRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(has)
         .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
     }
 }

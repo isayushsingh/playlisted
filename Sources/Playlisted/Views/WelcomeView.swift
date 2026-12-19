@@ -41,7 +41,7 @@ struct WelcomeView: View {
                 }
             }
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "lock.shield.fill").font(.system(size: 16)).foregroundStyle(.pink)
+                Image(systemName: "lock.shield.fill").font(.system(size: 16)).foregroundStyle(Color.brand)
                 Text("Next, macOS asks to let Playlisted control **Music**. Allow it: that’s how the app reads your playlists and controls playback. Nothing leaves your Mac except artwork lookups (and lyrics lookups, if you turn lyrics on).")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

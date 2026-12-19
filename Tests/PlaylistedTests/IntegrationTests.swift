@@ -37,6 +37,19 @@ final class AppleScriptCompileTests: XCTestCase {
         try assertCompiles(libraryScript(includeSmart: true), "libraryScript (smart)")
     }
     func testSignatureScript() throws { try assertCompiles(playlistsSignatureScript, "playlistsSignatureScript") }
+
+    func testLibraryToolScripts() throws {
+        let odd = "Don't \"Stop\" \\ me"
+        try assertCompiles(libraryTracksScript, "libraryTracksScript")
+        try assertCompiles(keepOneScript(keep: "AAA", others: ["BBB", "CCC"]), "keepOneScript")
+        try assertCompiles(replaceBrokenScript(expected: odd, broken: ["AAA"]), "replaceBrokenScript")
+        try assertCompiles(mergeAlbumScript(trackIDs: ["AAA", "BBB"], album: odd), "mergeAlbumScript")
+        try assertCompiles(playPlaylistScript("Ayush’s \"mix\""), "playPlaylistScript")
+        try assertCompiles(playLibrarySongScript(title: odd, artist: "A & B"), "playLibrarySongScript")
+        try assertCompiles(revealCurrentScript, "revealCurrentScript")
+        try assertCompiles(playContextScript, "playContextScript")
+        try assertCompiles(resumeScript(playlistID: "0123ABCD", index: 12, title: odd), "resumeScript")
+    }
     func testNextTrackScript() throws { try assertCompiles(nextTrackScript, "nextTrackScript") }
 
     func testAddScriptWithAwkwardNames() throws {

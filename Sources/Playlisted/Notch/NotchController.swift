@@ -13,7 +13,7 @@ import SwiftUI
 @MainActor
 final class NotchVM: ObservableObject {
     enum Mode { case collapsed, peek, expanded }
-    enum Page { case main, add }
+    enum Page { case main, add, credits }
     @Published var mode: Mode = .collapsed
     @Published var page: Page = .main
     @Published var notchW: CGFloat = 200

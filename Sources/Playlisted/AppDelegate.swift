@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model = Model()
     lazy var notch = NotchController(model: model)
     lazy var discs = DiscController(model: model)
+    lazy var tidy = TidyController(model: model)
     var host: NSHostingController<RootView>!
     var bag: AnyCancellable?
     var clickMonitor: Any?
@@ -61,6 +62,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if self.panel.isVisible { self.hide() }
             self.notch.collapse()
             self.discs.open()
+        }
+        model.onTidy = { [weak self] in
+            guard let self else { return }
+            if self.panel.isVisible { self.hide() }
+            self.notch.collapse()
+            self.tidy.show()
         }
         model.applyArt(nil)
         updateBar()

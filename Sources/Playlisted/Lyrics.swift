@@ -54,9 +54,7 @@ func lyricIndex(_ lines: [LyricLine], at t: Double) -> Int? {
 func fetchLyrics(title: String, artist: String, duration: Double) -> LyricsState? {
     var reached = false
     // Music titles often carry "(feat. …)" / "- Remastered": search with the bare title too.
-    var bare = title.replacingOccurrences(of: "\\s*[\\(\\[][^\\)\\]]*[\\)\\]]", with: "", options: .regularExpression)
-    if let r = bare.range(of: " - ") { bare = String(bare[..<r.lowerBound]) }
-    bare = bare.trimmingCharacters(in: .whitespaces)
+    let bare = bareTitle(title)
     let firstArtist = artist.components(separatedBy: CharacterSet(charactersIn: ",&"))
         .first?.trimmingCharacters(in: .whitespaces) ?? artist
     var tried = Set<String>()

@@ -328,6 +328,16 @@ final class DiscRow {
 
     var playing = true { didSet { current?.spin.isPaused = !playing } }
 
+    /// The history entry whose disc `node` belongs to (any part of it).
+    func entryID(for node: SCNNode) -> Int? {
+        var n: SCNNode? = node
+        while let x = n {
+            if let hit = nodes.first(where: { $0.value.slot === x }) { return hit.key }
+            n = x.parent
+        }
+        return nil
+    }
+
     /// Where a disc sits for offset k (0 = playing, -1 = previous, +1 = next); hidden outside.
     private static func scale(_ k: Int) -> CGFloat { k == 0 ? 1 : max(0.6, 0.9 - CGFloat(abs(k) - 1) * 0.08) }
     private static func depth(_ k: Int) -> CGFloat { -CGFloat(abs(k)) * 1.6 }

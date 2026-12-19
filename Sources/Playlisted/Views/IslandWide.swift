@@ -17,7 +17,7 @@ struct IslandWide: View {
     @ObservedObject var vm: NotchVM
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            PlayerSection(m: m)
+            PlayerSection(m: m, vm: vm)
                 .frame(width: 300)
             Rectangle()
                 .fill(LinearGradient(colors: [.white.opacity(0), .white.opacity(0.12), .white.opacity(0)],
@@ -31,6 +31,12 @@ struct IslandWide: View {
                 } else if vm.page == .add {
                     AddSection(m: m) { vm.page = .main }
                         .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else if vm.page == .credits {
+                    CreditsSection(m: m) { vm.page = .main }
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else if m.nowTitle == nil {
+                    QuickPlaySection(m: m)
+                        .transition(.opacity)
                 } else {
                     SavedSection(m: m) { vm.page = .add }
                         .transition(.move(edge: .leading).combined(with: .opacity))
@@ -56,6 +62,8 @@ struct IslandWide: View {
 /// then the transport centred underneath. A small lyrics toggle sits at the end of the title line.
 private struct PlayerSection: View {
     @ObservedObject var m: Model
+    @ObservedObject var vm: NotchVM
+    @State var titleHover = false
     var body: some View {
         HStack(spacing: 14) {
             ArtButton(m: m, size: islandBodyH, corner: 14)
@@ -67,10 +75,22 @@ private struct PlayerSection: View {
                         .font(.system(size: 15, weight: .bold))
                         .tracking(-0.3)
                         .foregroundStyle(.white)
+                        .underline(titleHover && m.nowTitle != nil, color: .white.opacity(0.4))
                         .lineLimit(1)
+                        .contentShape(Rectangle())
+                        .onTapGesture { if m.nowTitle != nil { m.revealInMusic() } }
+                        .onHover { h in titleHover = h }
+                        .help(m.nowTitle != nil ? "Show in Music" : "")
                     Spacer(minLength: 0)
                     if m.nowTitle != nil {
-                        LyricsToggle(m: m).padding(.trailing, -4).padding(.vertical, -3)
+                        HStack(spacing: 0) {
+                            if m.hasCredits || m.showCredits {
+                                SmallToggle(symbol: "info.circle.fill", on: vm.page == .credits, tint: m.accent,
+                                            help: "Credits") { vm.page = vm.page == .credits ? .main : .credits }
+                            }
+                            LyricsToggle(m: m)
+                        }
+                        .padding(.trailing, -4).padding(.vertical, -3)
                     }
                 }
                 Text(m.nowTitle == nil ? "Play something in Music" : m.nowArtist)
@@ -209,6 +229,17 @@ private struct SavedSection: View {
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(.orange)
                     .lineLimit(1)
+            } else if !m.brokenCopies.isEmpty {
+                Banner(symbol: "exclamationmark.triangle.fill", text: "Your library copy won’t play",
+                       color: dupeOrange, action: "Replace", help: "Put this working version in your library and playlists, in the same places, and remove the broken copy") {
+                    m.replaceBroken()
+                }
+            } else if let r = m.resume {
+                Banner(symbol: "arrow.uturn.backward", text: "Back to \(r.context.playlist)", color: .white,
+                       action: "Go", help: "Play \(r.context.playlist) again from “\(r.context.title)”",
+                       dismiss: { m.dismissResume() }) {
+                    m.resumePlaylist()
+                }
             }
             content(hits)
         }
@@ -229,8 +260,6 @@ private struct SavedSection: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-        } else if m.nowTitle == nil {
-            Hint(symbol: "music.note", text: "Start a song and I’ll show where it’s saved.")
         } else if m.updated == nil {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.mini)
@@ -264,7 +293,7 @@ private struct AddSection: View {
     @State var query = ""
     var body: some View {
         let all = m.allPlaylists
-        let names = filterPlaylists(all, query)
+        let names = pinFirst(filterPlaylists(all, query), pins: m.pinned)
         let have = Set(m.hits)
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -280,10 +309,11 @@ private struct AddSection: View {
                     VStack(spacing: 4) {
                         ForEach(names, id: \.self) { name in
                             let has = have.contains(name)
-                            PlaylistRow(name: name, trailing: has ? "checkmark" : "plus", tint: m.accent) {
+                            PlaylistRow(name: name, trailing: has ? "checkmark" : "plus", tint: m.accent,
+                                        pinned: m.isPinned(name), play: { m.play(playlist: name) }) {
                                 pick(has ? nil : name)
                             }
-                            .disabled(has)
+                            .pinMenu(m, name)
                         }
                     }
                 }
@@ -298,16 +328,19 @@ private struct AddSection: View {
     }
 }
 
+/// A playlist in the add list. Pinned ones show a pin, and a ▶ on hover to play them.
 private struct PlaylistRow: View {
     let name: String
     let trailing: String
     let tint: Color
+    var pinned = false
+    var play: () -> Void = {}
     let action: () -> Void
     @State var hover = false
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: "music.note.list")
+                Image(systemName: pinned ? "pin.fill" : "music.note.list")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 20, height: 20)
@@ -317,6 +350,10 @@ private struct PlaylistRow: View {
                     .foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1)
                 Spacer(minLength: 0)
+                if pinned && hover {
+                    RowIcon(symbol: "play.fill", help: "Play \(name)", action: play)
+                        .padding(.vertical, -3)
+                }
                 Image(systemName: trailing)
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(trailing == "checkmark" ? Color(red: 0.3, green: 0.95, blue: 0.55)
@@ -468,5 +505,192 @@ private struct Hint: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 2)
+    }
+}
+
+// MARK: Small pieces for the newer features
+
+/// Round icon toggle on the title line (credits), same look as the lyrics toggle.
+private struct SmallToggle: View {
+    let symbol: String
+    let on: Bool
+    let tint: Color
+    let help: String
+    let action: () -> Void
+    @State var hover = false
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(on ? tint : .white.opacity(hover ? 0.85 : 0.4))
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(.white.opacity(on ? 0.12 : (hover ? 0.1 : 0))))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
+    }
+}
+
+/// One-line notice above the playlists with a small action pill.
+private struct Banner: View {
+    let symbol: String
+    let text: String
+    let color: Color
+    let action: String
+    let help: String
+    var dismiss: (() -> Void)? = nil
+    let perform: () -> Void
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 9.5, weight: .bold))
+                .foregroundStyle(color)
+            Text(text)
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.8))
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 4)
+            Button(action: perform) {
+                Text(action)
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(color == .white ? .black : .black.opacity(0.85))
+                    .padding(.horizontal, 8).frame(height: 18)
+                    .background(Capsule().fill(color == .white ? Color.white.opacity(0.9) : color))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .help(help)
+            .fixedSize()
+            if let dismiss {
+                Button(action: dismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 8.5, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .frame(width: 18, height: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Dismiss")
+            }
+        }
+        .padding(.leading, 7).padding(.trailing, dismiss == nil ? 7 : 3).frame(height: 24)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(color.opacity(0.1)))
+    }
+}
+
+extension View {
+    /// Right-click menu on a playlist row: pin / unpin and reorder pins.
+    func pinMenu(_ m: Model, _ name: String) -> some View {
+        contextMenu {
+            if m.isPinned(name) {
+                Button("Unpin") { m.togglePin(name) }
+                if m.pinned.first != name { Button("Move Up") { m.movePin(name, by: -1) } }
+                if m.pinned.last != name { Button("Move Down") { m.movePin(name, by: 1) } }
+            } else {
+                Button("Pin to Top") { m.togglePin(name) }
+                    .disabled(m.pinned.count >= Model.maxPins)
+            }
+            Divider()
+            Button("Play \(name)") { m.play(playlist: name) }
+            Button("Open in Music") { m.open(name) }
+        }
+    }
+}
+
+/// Nothing playing: start one of your playlists. Pinned ones first (right-click any to pin).
+private struct QuickPlaySection: View {
+    @ObservedObject var m: Model
+    var body: some View {
+        let list = pinFirst(filterPlaylists(m.allPlaylists, ""), pins: m.pinned)
+        VStack(alignment: .leading, spacing: 6) {
+            SectionHeader(title: m.livePins.isEmpty ? "Play a playlist" : "Pinned") { EmptyView() }
+            if let e = m.lastError {
+                Button { m.openPrivacy() } label: {
+                    Label(e + " — tap to allow", systemImage: "lock.fill")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.orange)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } else if list.isEmpty {
+                Hint(symbol: "music.note", text: "Start a song and I’ll show where it’s saved.")
+            } else {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 4) {
+                        ForEach(list, id: \.self) { name in
+                            PlaylistRow(name: name, trailing: "play.fill", tint: m.accent, pinned: m.isPinned(name)) {
+                                m.play(playlist: name)
+                            }
+                            .pinMenu(m, name)
+                        }
+                        if m.livePins.isEmpty {
+                            Text("Right-click a playlist to pin it here.")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.35))
+                                .padding(.top, 2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Who wrote, produced and played on the song.
+private struct CreditsSection: View {
+    @ObservedObject var m: Model
+    let back: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionHeader(title: "Credits") {
+                Chip(text: "Done", symbol: nil, tint: .white, style: .ghost, action: back)
+            }
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 7) {
+                    if !m.writers.isEmpty { CreditLine(role: "Written by", names: m.writers, tint: m.accent) }
+                    if let c = m.credits {
+                        if !c.producers.isEmpty { CreditLine(role: "Produced by", names: c.producers, tint: m.accent) }
+                        ForEach(c.others, id: \.self) { r in CreditLine(role: r.role, names: r.names, tint: m.accent) }
+                    }
+                    if !m.showCredits {
+                        Text("Turn on ⋯ › Song Credits for producers and players (from MusicBrainz).")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.38))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if m.credits == nil {
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.mini)
+                            Text("Looking up credits…")
+                        }
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.45))
+                    } else if m.credits?.isEmpty == true && m.writers.isEmpty {
+                        Hint(symbol: "questionmark.circle", text: "No credits found for this song.")
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+private struct CreditLine: View {
+    let role: String
+    let names: [String]
+    let tint: Color
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(role.uppercased())
+                .font(.system(size: 8.5, weight: .heavy))
+                .tracking(1.1)
+                .foregroundStyle(.white.opacity(0.4))
+            Text(names.joined(separator: ", "))
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.88))
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
