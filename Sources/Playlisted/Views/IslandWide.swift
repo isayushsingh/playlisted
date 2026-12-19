@@ -662,10 +662,10 @@ private struct CreditsSection: View {
             }
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 7) {
-                    if !m.writers.isEmpty { CreditLine(role: "Written by", names: m.writers, tint: m.accent) }
+                    if !m.writers.isEmpty { CreditLine(role: "Written by", names: m.writers, tint: m.accent, open: m.openArtist) }
                     if let c = m.credits {
-                        if !c.producers.isEmpty { CreditLine(role: "Produced by", names: c.producers, tint: m.accent) }
-                        ForEach(c.others, id: \.self) { r in CreditLine(role: r.role, names: r.names, tint: m.accent) }
+                        if !c.producers.isEmpty { CreditLine(role: "Produced by", names: c.producers, tint: m.accent, open: m.openArtist) }
+                        ForEach(c.others, id: \.self) { r in CreditLine(role: r.role, names: r.names, tint: m.accent, open: m.openArtist) }
                     }
                     if !m.showCredits {
                         Text("Turn on Song credits in ⋯ › Settings for producers and players (from MusicBrainz).")
@@ -693,16 +693,42 @@ private struct CreditLine: View {
     let role: String
     let names: [String]
     let tint: Color
+    let open: (String) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(role.uppercased())
                 .font(.system(size: 8.5, weight: .heavy))
                 .tracking(1.1)
                 .foregroundStyle(.white.opacity(0.4))
-            Text(names.joined(separator: ", "))
-                .font(.system(size: 11.5, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.88))
-                .fixedSize(horizontal: false, vertical: true)
+            Flow(spacing: 0) {
+                ForEach(Array(names.enumerated()), id: \.offset) { i, n in
+                    NameLink(name: n, comma: i < names.count - 1, font: .system(size: 11.5, weight: .semibold),
+                             color: .white.opacity(0.88), hover: tint) { open(n) }
+                }
+            }
+        }
+    }
+}
+
+/// A credited name: click opens the person's artist page in Music.
+struct NameLink: View {
+    let name: String
+    var comma = false
+    let font: Font
+    let color: Color
+    let hover: Color
+    let action: () -> Void
+    @State private var on = false
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: action) {
+                Text(name).font(font).foregroundStyle(on ? hover : color).underline(on)
+            }
+            .buttonStyle(.plain)
+            .contentShape(Rectangle())
+            .onHover { on = $0 }
+            .help("Open \(name) in Music")
+            if comma { Text(", ").font(font).foregroundStyle(color) }
         }
     }
 }

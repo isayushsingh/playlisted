@@ -84,6 +84,8 @@ final class Model: ObservableObject {
     @Published var folders: [PlaylistFolder] = []
     @Published var playlistFolder: [String: String] = [:]
     var playlistIDs: [String: String] = [:]
+    /// Playlist name → its length in seconds, as Music adds it up.
+    @Published var playlistDuration: [String: Double] = [:]
     /// Songs that left your playlists because their library copy was deleted.
     @Published var removedSongs: [RemovedSong] = loadJSON("removed-songs.json") ?? []
     /// Album names Music changed (re-matched a song to another release).
@@ -386,10 +388,11 @@ final class Model: ObservableObject {
             var folders: [PlaylistFolder] = []
             var inFolder: [String: String] = [:]
             var ids: [String: String] = [:]
+            var lengths: [String: Double] = [:]
             if r.ok {
                 var nameOf: [String: String] = [:]   // playlist id → name (track lines carry the id)
                 for line in r.out.split(separator: "\n", omittingEmptySubsequences: true) {
-                    let f = line.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).map(String.init)
+                    let f = line.split(separator: "\t", maxSplits: 6, omittingEmptySubsequences: false).map(String.init)
                     if f.count == 4, f[0] == "F" {
                         folders.append(PlaylistFolder(id: f[1], name: f[3], parentID: f[2]))
                     } else if f.count >= 3, f[0] == "S" {
@@ -398,12 +401,14 @@ final class Model: ObservableObject {
                     } else if f.count >= 3, f[0] == "P", f[2] != albumShuffleName {
                         nameOf[f[1]] = f[2]
                         ids[f[2]] = f[1]
-                        if f.count == 4, !f[3].isEmpty { inFolder[f[2]] = f[3] }
+                        if f.count >= 4, !f[3].isEmpty { inFolder[f[2]] = f[3] }
+                        if f.count >= 5 { lengths[f[2]] = Double(f[4]) ?? 0 }
                         if !names.contains(f[2]) { names.append(f[2]) }
-                    } else if f.count == 6, f[0] == "T", nameOf[f[1]] != nil {
+                    } else if f.count >= 6, f[0] == "T", nameOf[f[1]] != nil {
                         list.append(Song(id: f[2], title: f[4], artist: f[5], playlist: nameOf[f[1]] ?? "",
                                          playlistID: f[1], added: parseLocalISO(f[3]),
-                                         tkey: titleKey(f[4]), akeys: artistKeys(f[5])))
+                                         tkey: titleKey(f[4]), akeys: artistKeys(f[5]),
+                                         duration: f.count >= 7 ? Double(f[6]) ?? 0 : 0))
                     }
                 }
                 // Swap each song's library date for the date it appeared in that playlist.
@@ -428,6 +433,7 @@ final class Model: ObservableObject {
                     self.folders = folders.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
                     self.playlistFolder = inFolder
                     self.playlistIDs = ids
+                    self.playlistDuration = lengths
                     if let tracks { self.afterScan(oldSongs: oldSongs, oldLibrary: oldLibrary, tracks: tracks, playlists: names) }
                     self.allPlaylists = names
                     self.smartPlaylists = smart.subtracting(names)

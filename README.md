@@ -8,8 +8,8 @@
 <h1 align="center">Playlisted</h1>
 
 <p align="center">
-  <b>The Apple Music companion that lives in your Mac's notch.</b><br>
-  Know instantly which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add or remove it in one click, sing along with live lyrics, watch your songs line up as CDs in a full-screen player, and open a window to fix what Music makes hard: duplicate copies, split albums, greyed-out songs. No notch? It brings its own, or lives in the menu bar.
+  <b>The Apple Music companion for your Mac: everything Music forgot to do.</b><br>
+  Know instantly which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add or remove it in one click, sing along with live lyrics, watch your songs line up as CDs in a full-screen player, and open its window for the rest: clean up duplicate copies, split albums and greyed-out songs, group your playlists, shuffle by album, browse every artist, and put back songs Music removed. No notch? It brings its own, or lives in the menu bar.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/hero.png" alt="A MacBook playing music: Playlisted open in the notch, artwork and controls on the left, the three playlists that have the song on the right">
+  <img src="docs/assets/hero.png" alt="A MacBook playing music: Playlisted open in the notch with the three playlists that have the song, and the Playlisted window behind Music showing an artist page">
 </p>
 
 ---
@@ -47,7 +47,7 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 - **Pinned playlists:** right-click a playlist in the Add list and choose **Pin to Top** (up to 6, in your order). They come first in the Add list, and a ▶ on hover plays them. With nothing playing, the island lists them so you can start one.
 - **Back to where you were:** clicked a song by accident and lost your playlist? Until the next song starts (at most 30 seconds) the island offers **Back to** *that playlist*, starting again at the song you were on; ✕ dismisses it.
 - **Greyed-out song?** If your library copy won't play and you play the song from search, the island offers **Replace**: the working version goes into your library and into your playlists in the same places, and the broken copy goes. It syncs, so your iPhone is fixed too.
-- **Credits:** ⓘ next to the title shows who wrote the song (from Music). Turn on **Song credits** in Settings for producers, engineers and players from MusicBrainz.
+- **Credits:** ⓘ next to the title shows who wrote the song (from Music). Turn on **Song credits** in Settings for producers, engineers and players from MusicBrainz. Click any name to open that person's artist page in Music (handy for following a session player through jazz records).
 - Click the title to **show the song in Music**.
 
 <p align="center">
@@ -107,17 +107,38 @@ The right-hand column shows the title, artist, album, which of your playlists al
 
 The notch is for the song that's playing. For everything else there's a window: ⋯ › **Open Playlisted…** (or **Tidy Library…**, **Artists…**, **Settings…**). While it's open Playlisted shows in the Dock and the app switcher; close it and it goes back to being just the notch.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/window-artists-dark.png">
+    <img src="docs/assets/window-artists-light.png" alt="The Playlisted window, Artists: a sidebar of numbered sections, the artist Saltwater in big letters next to a record with their album cover, then their popular songs with the playlists each one is in">
+  </picture>
+</p>
+
 - **Artists:** every artist in your library, including the ones who are only *featured* (Music files "Drake feat. Rihanna" under Drake only). Pick one to see all their songs by album, **search within the artist** (handy for someone with 60 albums), or filter to their **favourites** (the songs you've hearted), the ones in your playlists, or the ones on this Mac. Play a song, add it to a playlist, or show it in Music.
-- **Playlists and groups:** every playlist with its size. Pin the ones you use most (they come first in the notch's Add list and play with one click). Too many playlists? Put them in **groups**: ⋯ › New Group on a playlist makes a playlist folder in Music, and a group plays or shuffles as one big mix. (Taking a playlist out of a group is a drag in Music's sidebar: Music doesn't let apps do that.)
+- **Playlists and groups:** every playlist as a card of its album covers, with its size and length. Click one for its details **up top** (Music only shows them at the very bottom of a long list): songs, total length, artists, when you last added to it, how many aren't in your library or on this Mac, then every song with when it was added and how long it is. Pin the ones you use most (they come first in the notch's Add list and play with one click). Too many playlists? Put them in **groups**: ⋯ › New Group on a playlist makes a playlist folder in Music, and a group plays or shuffles as one big mix. (Taking a playlist out of a group is a drag in Music's sidebar: Music doesn't let apps do that.)
 - **Shuffle by album:** iTunes could, Apple Music can't. Shuffle albums on any playlist, group or artist, or ⋯ › **Shuffle Albums** for 25 random albums from your library: whole albums in random order, each one start to finish. Playlisted puts them in a playlist called *Shuffled by Album* (rewritten each time, left out of everything else) and plays it with Shuffle off.
 - **On this Mac:** the albums and playlists that really are downloaded and play offline, not Music's "recently downloaded" list (which keeps things you've since removed).
 - **History:** the last songs you played, including streamed ones. Play a library song again, see which playlists have it, or add it to one: handy when a song from radio was good and it's already gone.
 - **Settings:** where to show Playlisted (notch or menu bar), Open at Login, lyrics, smart playlists, song credits, the skip list, and a shortcut to Music's Automation permission.
 - **Skip list:** Music can't block an artist or a genre, and "Suggest less" barely helps. Add artists or genres (or ⋯ › **Never Play** *artist* while one is playing) and Playlisted skips their songs the moment they start, by default only songs that aren't in your library (radio, autoplay, recommendations). The notch says what it skipped, with **Undo**.
 
-#### Tidy Library
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/window-playlists-dark.png">
+    <img src="docs/assets/window-playlists-light.png" alt="The Playlisted window, Playlists: a pinned playlist and a Workout group, each playlist shown as four album covers with its name and song count">
+  </picture>
+</p>
 
-The window's Library section is for the things Music makes hard to clean up:
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/window-playlist-dark.png">
+    <img src="docs/assets/window-playlist-light.png" alt="A playlist's details in the Playlisted window: its covers and name, then 6 songs, 20 min total length, 4 artists, last added today, 1 not in library, 2 on this Mac, then the songs with when each was added and how long it is">
+  </picture>
+</p>
+
+#### Tidy up
+
+The window's **Tidy up** section (⋯ › **Tidy Library…** goes straight there) is for the things Music makes hard to clean up:
 
 - **Same song, several copies:** the same song on an album, a single, a deluxe edition… Pick the copy to keep (it suggests one: the copy in your playlists, an album copy over a single, the most played). It takes the other copies' places in your playlists, gets their play counts and last-played date (so smart playlists like "not played in a month" keep working), and the others are removed. A filter shows just the **singles that are now on an album**.
 - **Split albums:** an album whose songs ended up under two editions (*1989* and *1989 (Deluxe Edition)*). Merge renames the album on the smaller part so they sit together.
@@ -126,6 +147,13 @@ The window's Library section is for the things Music makes hard to clean up:
 - **Changed by Music:** Music sometimes re-matches a song to another release, and your album ends up split again. Playlisted compares album names with the last check, lists what Music changed, and **Undo** puts the old album name back. (Music can't be told to stop re-matching, and the audio stays the version it picked.)
 
 Every change says what it will do and asks twice.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/window-copies-dark.png">
+    <img src="docs/assets/window-copies-light.png" alt="Tidy up, Several copies: Golden Hour Drive on an album and as a single, the album copy suggested, and a Keep this copy button">
+  </picture>
+</p>
 
 ### Also
 
@@ -235,21 +263,22 @@ Sources/Playlisted
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
 ├── Network.swift            the app's only HTTP helper (artwork, lyrics, credits)
-├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript)
-├── Window/                  the Playlisted window: AppWindow (sidebar, page), Editorial (its look), ArtStore (covers read from Music, cached), LibrarySection (Tidy Library), BrowsePanes (Artists, Playlists, On This Mac, History, Settings)
+├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript), MoreLogic / MoreScripts (groups, album shuffle, removed songs, album changes, skip list), PlaylistDetails (playlist numbers, credits → artist pages)
+├── Window/                  the Playlisted window: AppWindow (sidebar, page), Editorial (its look), ArtStore (covers read from Music, cached), LibrarySection (Tidy up), BrowsePanes (Artists, Playlists, On This Mac, History, Settings)
 ├── Discs/                   full-screen player: DiscScene (the CDs, the row, song history), DiscController (the window)
 └── Views/                   NotchView, IslandWide, PanelPlayer, DiscScreen, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
 ```
 
 ## Privacy
 
-Everything runs locally, and your library and playlists never leave your Mac. The app makes up to three kinds of network request, both carrying only the current song's details:
+Everything runs locally, and your library and playlists never leave your Mac. The app makes a few kinds of network request, each carrying only a song's or an artist's name:
 
 - **Artwork:** title and artist to Apple's iTunes Search API.
 - **Lyrics (only if you turn them on):** title and artist to [LRCLIB](https://lrclib.net).
 - **Song credits (only if you turn them on):** title and artist to [MusicBrainz](https://musicbrainz.org).
+- **Artist pages:** when you click a name in the credits, that name to Apple's iTunes Search API to find their page.
 
-No accounts, no analytics. It saves only two things on your Mac: a small file of when songs appeared in your playlists, in `~/Library/Application Support/Playlisted`, and the titles and artists of your last 12 songs for the full-screen player (in the app's preferences).
+No accounts, no analytics. What it keeps stays on your Mac: small files in `~/Library/Application Support/Playlisted` (when songs appeared in your playlists, songs that left your library, album names to spot Music's changes, your skip list), small album covers read from Music in `~/Library/Caches/Playlisted`, and the titles and artists of your last 12 songs (in the app's preferences).
 
 ## Limitations
 
@@ -268,7 +297,7 @@ No accounts, no analytics. It saves only two things on your Mac: a small file of
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are rendered from the website itself (`docs/index.html?shot=…`, the same MacBook and desktop as the home page); the menu-bar panel and icon states come from `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html` (it plays itself, and visitors can take over by pointing at the screen), on a made-up wallpaper drawn by `scripts/render-wallpaper.py`, and the guide pages share `docs/guides.css`. The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are rendered from the website itself (`docs/index.html?shot=…`, the same MacBook and desktop as the home page); the menu-bar panel and icon states come from `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html` (it plays itself, and visitors can take over by pointing at the screen), on a made-up wallpaper drawn by `scripts/render-wallpaper.py`, and the guide pages share `docs/guides.css`. The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The window shots are the app's own window with made-up songs and generated covers: `scripts/render-window.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
 
 ## License
 

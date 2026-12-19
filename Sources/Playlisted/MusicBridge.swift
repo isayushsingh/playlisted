@@ -42,9 +42,9 @@ func asLiteral(_ s: String) -> String {
     "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
 }
 
-// One line per playlist, "P<TAB>playlist id<TAB>name" ("S" instead of "P" for a smart playlist;
-// so empty playlists are known too), then one per track in it:
-// "T<TAB>playlist id<TAB>track id<TAB>date added to library<TAB>title<TAB>artist".
+// One line per playlist, "P<TAB>playlist id<TAB>name<TAB>parent folder id<TAB>length in seconds" ("S" instead
+// of "P" for a smart playlist; so empty playlists are known too), then one per track in it:
+// "T<TAB>playlist id<TAB>track id<TAB>date added to library<TAB>title<TAB>artist<TAB>length in seconds".
 // A song's persistent ID is the same in every playlist and in the library.
 // Smart playlists are read only when `includeSmart` (an opt-in setting), and only ones without a
 // special kind, so not the built-in "Music" playlist that holds the whole library.
@@ -81,17 +81,29 @@ tell application "Music"
                         set par to persistent ID of parent of p
                     end try
                 end if
-                set end of acc to tag & tab & pp & tab & (name of p) & tab & par
+                set pd to 0
+                try
+                    set pd to (duration of p) as integer
+                end try
+                set end of acc to tag & tab & pp & tab & (name of p) & tab & par & tab & pd
                 set ns to name of every track of p
                 set ars to artist of every track of p
                 set ids to persistent ID of every track of p
                 set ds to date added of every track of p
+                set durs to {}
+                try
+                    set durs to duration of every track of p
+                end try
                 repeat with i from 1 to count of ns
                     set d to ""
                     try
                         set d to (item i of ds) as «class isot» as string
                     end try
-                    set end of acc to "T" & tab & pp & tab & (item i of ids) & tab & d & tab & (item i of ns) & tab & (item i of ars)
+                    set du to 0
+                    try
+                        set du to (item i of durs) as integer
+                    end try
+                    set end of acc to "T" & tab & pp & tab & (item i of ids) & tab & d & tab & (item i of ns) & tab & (item i of ars) & tab & du
                 end repeat
             end if
         end try

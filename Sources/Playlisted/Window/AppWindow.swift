@@ -21,6 +21,8 @@ enum WindowSection: String, Hashable, CaseIterable {
 
 final class WindowNav: ObservableObject {
     @Published var section: WindowSection = .copies
+    /// A playlist to open on the Playlists page (its details) when the page appears.
+    var playlist: String?
 }
 
 @MainActor
@@ -104,7 +106,7 @@ struct AppWindowView: View {
         case .removed: RemovedPane(m: m)
         case .changed: ChangedPane(m: m)
         case .artists: ArtistsPane(m: m)
-        case .playlists: PlaylistsPane(m: m)
+        case .playlists: PlaylistsPane(m: m, open: nav.playlist)
         case .onMac: OnMacPane(m: m)
         case .history: HistoryPane(m: m, entries: history())
         case .settings: SettingsPane(m: m)
@@ -127,7 +129,7 @@ struct Sidebar: View {
             }
             .padding(.top, 52).padding(.bottom, 30)
 
-            Mono("Library", size: 9.5, color: p.faint).padding(.bottom, 8)
+            Mono("Tidy up", size: 9.5, color: p.faint).padding(.bottom, 8)
             item(1, "Several copies", .copies, m.duplicates.count)
             item(2, "Split albums", .splits, m.splits.count)
             item(3, "Won’t play", .broken, m.brokenTracks.count)

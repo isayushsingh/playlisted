@@ -170,8 +170,22 @@ struct PlaylistsPane: View {
     @State private var query = ""
     @State private var newGroupFor: String?
     @State private var groupName = ""
+    @State private var open: String?
+
+    init(m: Model, open: String? = nil) {
+        self.m = m
+        _open = State(initialValue: open)
+    }
 
     var body: some View {
+        if let name = open, m.allPlaylists.contains(name) {
+            PlaylistDetail(m: m, name: name, tracks: playlistTracks()[name] ?? []) { open = nil }
+        } else {
+            shelves
+        }
+    }
+
+    @ViewBuilder var shelves: some View {
         let sizes = m.playlistSizes
         let pins = m.livePins
         let art = playlistTracks()
@@ -256,13 +270,116 @@ struct PlaylistsPane: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 190), spacing: 24, alignment: .top)], alignment: .leading, spacing: 28) {
             ForEach(items, id: \.self) { name in
                 PlaylistCard(m: m, name: name, size: sizes[name] ?? 0, tracks: art[name] ?? [], pinned: pins.contains(name),
-                             pinIndex: pins.firstIndex(of: name), pinCount: pins.count) { newGroupFor = name }
+                             pinIndex: pins.firstIndex(of: name), pinCount: pins.count, onOpen: { open = name }) { newGroupFor = name }
             }
         }
     }
 }
 
 struct Ident: Identifiable { let id: String }
+
+/// One playlist: its size and length up top (Music shows them only at the very bottom), then its songs.
+struct PlaylistDetail: View {
+    @Environment(\.paper) var p
+    @ObservedObject var m: Model
+    let name: String
+    let tracks: [LibTrack]
+    let back: () -> Void
+
+    var body: some View {
+        let entries = m.songs.filter { $0.playlist == name }
+        let st = playlistStats(entries, library: m.library, musicLength: m.playlistDuration[name])
+        let lib = Dictionary(m.library.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let group = m.playlistFolder[name].flatMap { id in m.folders.first { $0.id == id }?.name }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Button(action: back) { Mono("← Playlists", color: p.sub, weight: .medium) }
+                    .buttonStyle(.plain).padding(.top, 46)
+                HStack(alignment: .bottom, spacing: 28) {
+                    Mosaic(tracks: tracks, size: 190, seed: name).shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Mono(group.map { "Playlist · in \($0)" } ?? "Playlist", color: Paper.accent, weight: .medium)
+                        Text(name.uppercased()).font(.display(56)).tracking(-1.9).foregroundStyle(p.ink)
+                            .lineLimit(2).minimumScaleFactor(0.45).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 10) {
+                            InkButton(title: "Play", symbol: "play.fill") { m.play(playlist: name) }
+                            InkButton(title: "Shuffle by album", symbol: "square.stack", filled: false) { m.shuffleByAlbum(tracks, from: name) }
+                                .disabled(m.tidyBusy != nil || tracks.isEmpty)
+                            if let id = m.playlistIDs[name] { TextAction(title: "Show in Music") { m.revealPlaylist(id: id) } }
+                        }
+                        .padding(.top, 4)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.top, 18)
+                // The numbers, up top.
+                HStack(alignment: .top, spacing: 0) {
+                    stat("\(st.songs)", st.songs == 1 ? "Song" : "Songs")
+                    stat(st.seconds > 0 ? fmtLength(st.seconds) : "—", "Total length")
+                    stat("\(st.artists)", st.artists == 1 ? "Artist" : "Artists")
+                    stat(addedLabel(st.lastAdded).map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? "—", "Last added")
+                    if st.notInLibrary > 0 { stat("\(st.notInLibrary)", "Not in library") }
+                    if st.onMac > 0 { stat("\(st.onMac)", "On this Mac") }
+                }
+                .padding(.top, 30)
+                Rule(strong: true).padding(.top, 14)
+                if entries.isEmpty {
+                    Blank(title: "Empty", text: "Add songs to it from the notch: Add, then type its name.").frame(height: 220)
+                } else {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(entries.enumerated()), id: \.offset) { i, e in
+                            EntryLine(m: m, n: i + 1, entry: e, track: lib[e.id])
+                        }
+                    }
+                    .padding(.horizontal, -10).padding(.top, 8).padding(.bottom, 30)
+                }
+            }
+            .padding(.horizontal, 36)
+        }
+    }
+
+    func stat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(value).font(.display(30)).tracking(-0.8).foregroundStyle(p.ink).lineLimit(1).minimumScaleFactor(0.6)
+            Mono(label, size: 9.5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct EntryLine: View {
+    @Environment(\.paper) var p
+    @ObservedObject var m: Model
+    let n: Int
+    let entry: Song
+    let track: LibTrack?
+    @State private var hover = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Text(String(format: "%02d", n)).font(.mono(10.5)).foregroundStyle(p.faint).frame(width: 30, alignment: .leading)
+            if let track { Cover(track) } else { Cover(key: "#" + entry.title + entry.artist, trackID: nil, seed: entry.title + entry.artist) }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(entry.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
+                    if track?.favorited == true { Image(systemName: "heart.fill").font(.system(size: 8)).foregroundStyle(Paper.alert) }
+                    if track?.broken == true { Mono("Won’t play", size: 8.5, color: Paper.alert, weight: .semibold) }
+                }
+                Mono([entry.artist, track?.album ?? ""].filter { !$0.isEmpty }.joined(separator: " · "), size: 9.5)
+            }
+            Spacer(minLength: 12)
+            if track == nil { Mono("Not in library", size: 9, color: p.faint) }
+            Mono(addedLabel(entry.added) ?? "", size: 9.5, color: p.sub).frame(width: 110, alignment: .trailing)
+            Mono(entry.duration > 0 ? fmtTime(entry.duration) : "", size: 10, color: p.sub).frame(width: 44, alignment: .trailing)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 6).fill(hover ? p.ink.opacity(0.05) : Color.clear))
+        .contentShape(Rectangle())
+        .onHover { hover = $0 }
+        .onTapGesture(count: 2) { if let track { m.play(track) } }
+        .contextMenu { if let track { SongMenu(m: m, tracks: [track]) } }
+    }
+}
 
 struct NewGroupSheet: View {
     @Environment(\.paper) var p
@@ -296,6 +413,7 @@ struct PlaylistCard: View {
     let pinned: Bool
     let pinIndex: Int?
     let pinCount: Int
+    let onOpen: () -> Void
     let onNewGroup: () -> Void
     @State private var hover = false
 
@@ -317,13 +435,15 @@ struct PlaylistCard: View {
                 if pinned { Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(Paper.accent) }
                 Text(name).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
             }
-            Mono(plural(size, "song"), size: 9.5)
+            Mono(plural(size, "song") + ((m.playlistDuration[name] ?? 0) > 0 ? " · " + fmtLength(m.playlistDuration[name]!) : ""), size: 9.5)
         }
         .frame(width: 160, alignment: .leading)
         .contentShape(Rectangle())
         .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
-        .onTapGesture(count: 2) { m.play(playlist: name) }
+        .onTapGesture(perform: onOpen)
+        .help("Click for details")
         .contextMenu {
+            Button("Show Details", action: onOpen)
             Button("Play") { m.play(playlist: name) }
             Button("Shuffle by Album") { m.shuffleByAlbum(tracks, from: name) }
             Divider()

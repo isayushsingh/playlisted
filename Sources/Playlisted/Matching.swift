@@ -19,6 +19,7 @@ struct Song {
     var added: Date?          // when it appeared in this playlist (see AddedLog)
     let tkey: String          // normalised title, see titleKey
     let akeys: Set<String>    // normalised individual artists
+    var duration: Double = 0  // seconds (0 = unknown)
 }
 
 /// Lowercased, with accents and width variants removed.

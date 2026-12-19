@@ -14,6 +14,7 @@ final class WindowRenderTests: XCTestCase {
         ("Static Bloom", "Juniper Coast", "Static Bloom", 2), ("Sunday Reset", "Maple & Moth", "Small Rooms", 4),
         ("Night Swim", "Maple & Moth feat. Juniper Coast", "Small Rooms", 6), ("Glass Harbour", "Saltwater", "Coastlines", 7),
         ("Velvet Morning", "The Velvet Hours", "Lanterns (Deluxe Edition)", 1), ("Low Tide", "Saltwater", "Coastlines", 8),
+        ("Sea Glass", "Saltwater", "Coastlines", 3),
     ]
 
     func model() -> Model {
@@ -31,10 +32,16 @@ final class WindowRenderTests: XCTestCase {
         var entries: [Song] = []
         for (i, t) in lib.enumerated() where i % 2 == 0 || i > 8 {
             for p in lists where (i + p.count) % 3 == 0 || p == "late night drives" && i < 6 {
-                entries.append(Song(id: t.id, title: t.title, artist: t.artist, playlist: p, playlistID: "P" + p, added: nil, tkey: t.tkey, akeys: t.akeys))
+                entries.append(Song(id: t.id, title: t.title, artist: t.artist, playlist: p, playlistID: "P" + p,
+                                    added: Date().addingTimeInterval(Double(-(i * 5 + p.count)) * 86400), tkey: t.tkey, akeys: t.akeys,
+                                    duration: Double(150 + (i * 37) % 140)))
             }
         }
+        // A friend's song in a collaborative playlist: not in the library.
+        entries.append(Song(id: "F1", title: "Harbour Lights", artist: "Saltwater", playlist: "late night drives", playlistID: "Plate night drives",
+                            added: Date().addingTimeInterval(-3600 * 5), tkey: titleKey("Harbour Lights"), akeys: artistKeys("Saltwater"), duration: 214))
         m.index(entries)
+        m.playlistDuration = Dictionary(grouping: entries, by: \.playlist).mapValues { $0.reduce(0) { $0 + $1.duration } }
         m.allPlaylists = lists
         m.playlistIDs = Dictionary(uniqueKeysWithValues: lists.map { ($0, "P" + $0) })
         m.folders = [PlaylistFolder(id: "F1", name: "Workout", parentID: "")]
@@ -77,10 +84,14 @@ final class WindowRenderTests: XCTestCase {
                       ("Paper Lanterns", "The Velvet Hours"), ("Sunday Reset", "Maple & Moth"), ("Midnight Static", "Juniper Coast")]
         let entries = played.enumerated().map { DiscEntry(id: $0.offset, key: $0.element.0 + $0.element.1, title: $0.element.0, artist: $0.element.1, art: nil) }
         let history = { entries }
-        let sections: [WindowSection] = [.copies, .splits, .broken, .removed, .changed, .artists, .playlists, .onMac, .history, .settings]
+        // "playlist" = the Playlists page opened on one playlist (its details).
+        let sections: [(WindowSection, String)] = [(.copies, "copies"), (.splits, "splits"), (.broken, "broken"), (.removed, "removed"),
+            (.changed, "changed"), (.artists, "artists"), (.playlists, "playlists"), (.playlists, "playlist"), (.onMac, "onMac"),
+            (.history, "history"), (.settings, "settings")]
         for dark in [true, false] {
-            for s in sections {
+            for (s, file) in sections {
                 let nav = WindowNav(); nav.section = s
+                if file == "playlist" { nav.playlist = "late night drives" }
                 let w = makeAppWindow(m: m, nav: nav, history: history)
                 w.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 w.setFrameOrigin(NSPoint(x: -20000, y: -20000))   // off every screen: never flashes up
@@ -97,7 +108,7 @@ final class WindowRenderTests: XCTestCase {
                     view.cacheDisplay(in: view.bounds, to: rep)
                     png = rep.representation(using: .png, properties: [:])
                 }
-                try png!.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(s.rawValue)-\(dark ? "dark" : "light").png"))
+                try png!.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(file)-\(dark ? "dark" : "light").png"))
                 w.orderOut(nil)
             }
         }

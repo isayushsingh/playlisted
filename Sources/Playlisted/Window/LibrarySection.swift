@@ -123,7 +123,7 @@ struct CopiesPane: View {
         let groups = m.duplicates
         let singles = groups.filter(\.singleOnAlbum)
         let shown = singlesOnly ? singles : groups
-        Page(m: m, kicker: "Library · 01", title: "Several copies",
+        Page(m: m, kicker: "Tidy up · 01", title: "Several copies",
              line: "\(plural(groups.count, "song")) saved more than once · keep one, your playlists stay as they are") {
             TabStrip(items: [(false, "All \(groups.count)"), (true, "Singles on an album \(singles.count)")], selection: $singlesOnly)
         } content: {
@@ -229,7 +229,7 @@ struct SplitsPane: View {
 
     var body: some View {
         let splits = m.splits
-        Page(m: m, kicker: "Library · 02", title: "Split albums",
+        Page(m: m, kicker: "Tidy up · 02", title: "Split albums",
              line: "One album filed under two editions · merge renames the smaller part") {
             libraryGate(m) {
                 if splits.isEmpty {
@@ -273,7 +273,7 @@ struct SplitsPane: View {
 struct BrokenPane: View {
     @ObservedObject var m: Model
     var body: some View {
-        Page(m: m, kicker: "Library · 03", title: "Won’t play",
+        Page(m: m, kicker: "Tidy up · 03", title: "Won’t play",
              line: "Greyed out in Music · play the song from search and the notch offers Replace") {
             libraryGate(m) {
                 if m.brokenTracks.isEmpty {
@@ -294,7 +294,7 @@ struct RemovedPane: View {
 
     var body: some View {
         let playing = m.removedPlaying
-        Page(m: m, kicker: "Library · 04", title: "Removed songs",
+        Page(m: m, kicker: "Tidy up · 04", title: "Removed songs",
              line: "Deleting a song from your library takes it out of every playlist · play it again to put it back") {
             if let r = playing { InkButton(title: "Put back “\(r.title)”", symbol: "arrow.uturn.backward", color: Paper.accent) { m.putBack(r) } }
         } content: {
@@ -363,7 +363,7 @@ struct ChangedPane: View {
     @ObservedObject var m: Model
 
     var body: some View {
-        Page(m: m, kicker: "Library · 05", title: "Changed by Music",
+        Page(m: m, kicker: "Tidy up · 05", title: "Changed by Music",
              line: "Songs Music moved to another release on its own · undo puts the album name back") {
             if !m.albumChanges.isEmpty { InkButton(title: "Keep all", filled: false) { m.dismissAlbumChanges(m.albumChanges.map(\.id)) } }
         } content: {

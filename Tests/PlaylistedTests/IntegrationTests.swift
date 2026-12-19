@@ -129,7 +129,15 @@ final class LiveMusicTests: XCTestCase {
         let tracks = lines.filter { $0.hasPrefix("T\t") }
         XCTAssertFalse(playlists.isEmpty, "no playlists read")
         for t in tracks.prefix(50) {
-            XCTAssertEqual(t.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).count, 6, String(t))
+            let f = t.split(separator: "\t", maxSplits: 6, omittingEmptySubsequences: false)
+            XCTAssertEqual(f.count, 7, String(t))
+            XCTAssertNotNil(Double(f[6]), "length: " + String(t))
+        }
+        // Every playlist's length in seconds, as Music adds it up.
+        for p in playlists {
+            let f = p.split(separator: "\t", omittingEmptySubsequences: false)
+            XCTAssertEqual(f.count, 5, String(p))
+            XCTAssertNotNil(Double(f[4]), "length: " + String(p))
         }
     }
 

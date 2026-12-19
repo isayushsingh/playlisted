@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playlisted: the Apple Music companion in your Mac’s notch</title>
-<meta name="description" content="A free Apple Music companion for Mac. It lives in the notch, shows which of your playlists already have the song that's playing, adds it in one click, and cleans up duplicates, split albums and greyed-out songs.">
+<title>Playlisted: the Apple Music companion for Mac</title>
+<meta name="description" content="A free Apple Music companion for Mac. In the notch it shows which of your playlists already have the song that's playing and adds it in one click; its window cleans up duplicates, groups playlists, shuffles by album and brings back songs Music removed.">
 <meta property="og:title" content="Playlisted">
-<meta property="og:description" content="Is this song already in one of my playlists? A free Apple Music companion for Mac that lives in the notch.">
+<meta property="og:description" content="Everything Music forgot to do. A free Apple Music companion for Mac: in the notch, and in a window of its own.">
 <meta property="og:image" content="https://isayushsingh.github.io/playlisted/assets/hero.png">
 <link rel="canonical" href="https://isayushsingh.github.io/playlisted/">
 <link rel="icon" type="image/png" href="assets/icon.png?v=3">
@@ -353,6 +353,20 @@
   .ed .srow b { display: block; font-size: 13.5px; } .ed .srow b i { color: #ff3b30; font-style: normal; font-size: 11px; }
   .ed .srow .pl { width: 200px; color: var(--blue); } .ed .srow .n { width: 40px; text-align: right; }
 
+  #heroWin.front { animation: winIn .45s var(--ease); }
+  #heroWin .who h5 { font-size: 70px; }
+  #heroWin { box-shadow: 0 20px 50px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.2); }
+  @keyframes winIn { from { transform: scale(.96); opacity: .6; } }
+  #screen .win { cursor: default; }
+
+  /* Real window screenshots under card 06 */
+  .winshots { margin-top: 34px; }
+  .winshots img { display: block; width: 100%; height: auto; filter: drop-shadow(0 24px 40px rgba(0,0,0,.18)); }
+  .winshots .bar { display: flex; justify-content: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+  .winshots .sw { position: static; background: rgba(0,0,0,.07); }
+  .winshots .sw button { color: #111; }
+  .winshots .sw button[aria-pressed="true"] { background: #111; color: #fff; }
+
   /* What else: a plain grid with black rules */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px solid var(--line); border-left: 1.5px solid var(--line); }
   .cell { border-right: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); padding: 30px 30px 32px; display: flex; flex-direction: column; min-height: 330px; }
@@ -468,8 +482,8 @@
 <header>
   <div class="wrap">
     <div class="kicker"><img src="assets/icon.png?v=3" alt="">The Apple Music companion for your Mac</div>
-    <h1>Already saved it?<em>Now you’ll know.</em></h1>
-    <p class="lede">See which of your playlists already have the song that’s playing, even from radio, Top 100 or a friend’s playlist. Add it in one click, sing along, and fix what Music makes hard. Right in your Mac’s notch.</p>
+    <h1>Everything Music<em>forgot to do.</em></h1>
+    <p class="lede">In the notch: which of your playlists already have the song, even from radio or a friend’s playlist, one-click add and live lyrics. In its window: duplicates cleaned up, playlists in groups, shuffle by album, and the songs Music quietly took away.</p>
     <div class="cta">
       <a class="btn black" href="https://github.com/isayushsingh/playlisted/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download for Mac</a>
       <a class="btn white" href="#features">See what it does</a>
@@ -480,7 +494,32 @@
   <div class="mac" id="demo">
     <div class="lid"><div class="bezel"><div class="screen-box" id="screenBox">
       <div class="scr" id="screen" data-app="Music" data-icons role="group" aria-label="A playable demo of a Mac playing music. The Playlisted island in the notch shows which playlists have the song; point at it to open it, add the song to a playlist, show lyrics or open the full-screen player">
-        <div class="win" style="left:150px;top:118px;width:900px;height:610px">
+        <div class="win ed" id="heroWin" style="left:590px;top:170px;width:770px;height:590px" aria-hidden="true">
+          <div class="tb"><div class="lights"><i></i><i></i><i></i></div></div>
+          <div class="eside">
+            <div class="logo"><img src="assets/icon.png?v=3" alt="">playlisted</div>
+            <h6>Tidy up</h6>
+            <div><b>01</b>Several copies<small>3</small></div><div><b>02</b>Split albums<small>2</small></div>
+            <div><b>03</b>Won’t play<small>1</small></div><div><b>04</b>Removed songs<small>2</small></div>
+            <div><b>05</b>Changed by Music</div>
+            <h6>Browse</h6>
+            <div class="on"><b>06</b>Artists</div><div><b>07</b>Playlists</div><div><b>08</b>On this Mac</div><div><b>09</b>History</div>
+          </div>
+          <div class="emain">
+            <div class="hero">
+              <div class="vinyl"><i class="art a3"></i><span>01.OCEAN DRIVE</span></div>
+              <div class="who"><span class="mono k">Artist · 2 albums</span><h5>Saltwater</h5>
+                <span class="mono">5 songs · 4 in your playlists</span><br><span class="ink">Shuffle albums</span></div>
+            </div>
+            <div class="tabs"><span class="mono on">All</span><span class="mono">Favourites</span><span class="mono">In playlists</span></div>
+            <div class="pop"><span class="mono">Popular</span>
+              <div class="srow"><span class="mono">01</span><i class="art a3"></i><div style="flex:1"><b>Ocean Drive</b><span class="mono">Coastlines</span></div><span class="mono pl">road trip mix</span><span class="mono n">48</span></div>
+              <div class="srow"><span class="mono">02</span><i class="art a1"></i><div style="flex:1"><b>Golden Hour Drive <i>♥</i></b><span class="mono">Coastlines</span></div><span class="mono pl">late night drives</span><span class="mono n">31</span></div>
+              <div class="srow"><span class="mono">03</span><i class="art a3"></i><div style="flex:1"><b>Glass Harbour</b><span class="mono">Coastlines</span></div><span class="mono pl">chill vibes only</span><span class="mono n">19</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="win" id="musicWin" style="left:150px;top:118px;width:900px;height:610px">
           <div class="side">
             <div class="lights"><i></i><i></i><i></i></div>
             <div><i class="g"></i>Home</div><div><i class="g"></i>New</div><div><i class="g"></i>Radio</div>
@@ -519,6 +558,7 @@
     <button type="button" data-go="2"><span class="n">03</span>Add<span class="bar"><i></i></span></button>
     <button type="button" data-go="3"><span class="n">04</span>Sing<span class="bar"><i></i></span></button>
     <button type="button" data-go="4"><span class="n">05</span>Full screen<span class="bar"><i></i></span></button>
+    <button type="button" data-go="5"><span class="n">06</span>Window<span class="bar"><i></i></span></button>
   </div>
   <p class="caption" id="caption" aria-live="polite"></p>
   <p class="try" id="try"><b>Try it yourself:</b> point at the screen.</p>
@@ -626,14 +666,14 @@
     <article class="feat">
       <span class="lbl">06 — The window</span>
       <h3>One window for your library</h3>
-      <p>New in 1.8. Every artist on a record of their own, with search, favourites and their most played songs. Playlists as covers, in groups. Tidy Library for the single and the album version, albums split in two and songs that won’t play. Plus what’s really downloaded, what you just played, and settings. The notch keeps the controls; the window is for looking around.</p>
+      <p>Every artist on a record of their own, with search, favourites and their most played songs. Playlists as covers, in groups, each with its size and length up top. Tidy up the single and the album version, albums split in two and songs that won’t play. Plus what’s really downloaded, what you just played, and settings. The notch keeps the controls; the window is for looking around.</p>
       <div class="crop" style="aspect-ratio:1100/560"><div class="fit" data-w="1100" data-h="560">
         <div class="scr" data-app="Playlisted">
           <div class="win ed" style="left:236px;top:96px;width:1000px;height:600px">
             <div class="tb"><div class="lights"><i></i><i></i><i></i></div></div>
             <div class="eside" aria-hidden="true">
               <div class="logo"><img src="assets/icon.png?v=3" alt="">playlisted</div>
-              <h6>Library</h6>
+              <h6>Tidy up</h6>
               <div><b>01</b>Several copies<small>3</small></div>
               <div><b>02</b>Split albums<small>2</small></div>
               <div><b>03</b>Won’t play<small>1</small></div>
@@ -669,6 +709,21 @@
           </div>
           <div class="isl" id="islTidy"></div>
         </div></div></div>
+      <div class="winshots" id="winShots">
+        <img src="assets/window-artists-light.png" alt="The Playlisted window: Artists, with the artist's name in big letters next to a record and their popular songs" width="1600" height="1057" loading="lazy">
+        <div class="bar">
+          <div class="theme-sw sw" role="group" aria-label="Window page">
+            <button type="button" aria-pressed="true" data-page="artists">Artists</button>
+            <button type="button" aria-pressed="false" data-page="playlists">Playlists</button>
+            <button type="button" aria-pressed="false" data-page="playlist">A playlist</button>
+            <button type="button" aria-pressed="false" data-page="copies">Tidy up</button>
+          </div>
+          <div class="theme-sw sw" role="group" aria-label="Window theme">
+            <button type="button" aria-pressed="true" data-theme="light">Light</button>
+            <button type="button" aria-pressed="false" data-theme="dark">Dark</button>
+          </div>
+        </div>
+      </div>
     </article>
   </div>
 </section>
@@ -719,6 +774,12 @@
         <div class="viz"><div class="r">Coastlines → Coastlines (Deluxe) <span class="go">Undo</span></div></div></div>
       <div class="cell"><span class="lbl">27</span><h4>A skip list</h4><p>No more country on autoplay. Artists and genres you add are skipped the moment they start.</p>
         <div class="viz"><div class="r">Skipped “Dusty Roads” · Country <span class="go">Undo</span></div></div></div>
+      <div class="cell"><span class="lbl">28</span><h4>The numbers up top</h4><p>Open a playlist in the window and its size, length, artists and last add are at the top, not after 400 songs of scrolling.</p>
+        <div class="viz"><div class="r"><b>344 songs</b> <small>20 hr 54 min · 112 artists</small></div></div></div>
+      <div class="cell"><span class="lbl">29</span><h4>Credits you can follow</h4><p>Click a producer or a player in the credits and their artist page opens in Music. Made for digging through jazz.</p>
+        <div class="viz"><div class="r">Double bass · <span style="color:var(--blue);text-decoration:underline">Milo Hart</span> <small>Opens in Music ↗</small></div></div></div>
+      <div class="cell"><span class="lbl">30</span><h4>What you just played</h4><p>That song from the radio a minute ago? History has it, streamed or not, with the playlists that already have it.</p>
+        <div class="viz"><div class="r">Harbour Lights <small>Streamed · 2 min ago</small></div></div></div>
     </div>
   </div>
 </section>
@@ -739,7 +800,7 @@
   <div class="wrap">
     <div class="get">
       <div>
-        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.8</span>
+        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.9</span>
         <h2>Free and<em>open source.</em></h2>
         <p>No account, no subscription, no ads. macOS 13 Ventura or later.</p>
       </div>
@@ -763,7 +824,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     <div><span class="lbl">FAQ</span><h2 style="margin-top:18px">Questions</h2></div>
     <div class="list">
       <details><summary>Is it free?</summary><p>Yes. It’s open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
-      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window (new in 1.8) with Tidy Library, removed songs, album changes, Artists, playlist groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
+      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window with Tidy up (duplicates, split albums, songs that won’t play, removed songs, album changes), Artists, Playlists with their details and groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
       <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. On a MacBook it grows out of the notch. On a Mac without one, or with the lid closed on an external display, it draws a small notch of its own at the top of the screen (or you can keep it in the menu bar). It’s tested on macOS 26; reports from older versions are welcome.</p></details>
       <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source (see above).</p></details>
       <details><summary>Can’t Apple Music already show which playlists have a song?</summary><p>Only for songs in your library, and only from <strong>Songs</strong> view (right-click › Show in Playlist). Songs from radio, autoplay, Top 100 or a friend’s playlist aren’t covered. <a href="apple-music-check-song-in-playlist.html">How to check a song in Apple Music</a> walks through every case.</p></details>
@@ -772,7 +833,8 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
       <details><summary>Can it clean up duplicate songs in my library?</summary><p>Yes. Open ⋯ › <strong>Tidy Library</strong>. It lists songs you have more than once (like the single and the album version), albums Apple split in two, and songs that won’t play. <strong>Keep this one</strong> removes the other copies, adds their play counts to the one you keep, and puts it in the same spot in every playlist. It updates your playlists before removing anything, and every change asks twice.</p></details>
       <details><summary>Some songs in my library are greyed out. Can it fix them?</summary><p>Usually. Play the song from search in Music, and Playlisted offers <strong>Replace</strong>: the working version goes into your library and into your playlists in the same places, and the greyed-out copy is removed. It syncs, so your iPhone is fixed too.</p></details>
       <details><summary>I clicked a song by accident and lost my playlist. Can I get back?</summary><p>Yes. For about 30 seconds after you leave a playlist, the island shows <strong>Back to</strong> <em>that playlist</em>. Click Go and it plays from the song you were on.</p></details>
-      <details><summary>Does it show song credits?</summary><p>Yes. ⓘ next to the title shows who wrote the song. Turn on ⋯ › <strong>Song Credits</strong> for producers, engineers and players from MusicBrainz, a community database: well-known releases are well covered, smaller ones can be patchy.</p></details>
+      <details><summary>Does it show song credits?</summary><p>Yes. ⓘ next to the title shows who wrote the song. Turn on <strong>Song credits</strong> in ⋯ › Settings… for producers, engineers and players from MusicBrainz, a community database: well-known releases are well covered, smaller ones can be patchy. Click any name to open that person’s artist page in Music.</p></details>
+      <details><summary>Can I see how long a playlist is without scrolling to the bottom?</summary><p>Yes. In the Playlisted window, every playlist card shows its songs and length, and clicking one puts the numbers at the top: songs, total length, artists, when you last added to it, how many aren’t in your library or on this Mac. Then every song, with when it went in and how long it is.</p></details>
       <details><summary>Does it include smart playlists?</summary><p>If you want. Turn on ⋯ › Include Smart Playlists. They’re off by default, because ones like “Recently Played” would match almost every song. You can see them but not add to them, since Music fills them by their rules.</p></details>
       <details><summary>Does it work with Spotify?</summary><p>No, Apple Music only. Spotify’s API no longer lets small apps read your playlists like this.</p></details>
       <details><summary>Does it include shared playlists?</summary><p>Collaborative playlists count, whether you made them or joined a friend’s. Apple Music playlists you only follow (like Top 100) are skipped on purpose.</p></details>
@@ -973,7 +1035,17 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
                      return [(a.left + a.width / 2 - b.left) / scale, (a.top + a.height / 2 - b.top) / scale]; };
   const pointAt = el => { const [x, y] = at(el); moveTo(x - 4, y - 3); };
   async function click(t) { await R.wait(150, t); cursor.classList.add('down'); await R.wait(140, t); cursor.classList.remove('down'); }
-  const reset = () => { fs.classList.remove('on'); main.mode('collapsed').page('main'); main.query(''); main.hover(-1); };
+  // The Playlisted window: peeks out behind Music; brought to the front it takes the menu bar.
+  const heroWin = document.getElementById('heroWin'), musicWin = document.getElementById('musicWin');
+  const appName = screen.querySelector('.menubar b'), appMenus = [...screen.querySelectorAll('.menubar > span:not(.r)')];
+  function winFront(on) {
+    if (on === (heroWin.nextElementSibling !== musicWin)) return;
+    screen.insertBefore(heroWin, on ? musicWin.nextSibling : musicWin);
+    heroWin.classList.toggle('front', on);
+    const app = on ? 'Playlisted' : 'Music', ms = MENUS[app].split(' ');
+    appName.textContent = app; appMenus.forEach((m, i) => { m.textContent = ms[i] || ''; m.hidden = !ms[i]; });
+  }
+  const reset = () => { fs.classList.remove('on'); winFront(false); main.mode('collapsed').page('main'); main.query(''); main.hover(-1); };
   const saveChill = () => { main.s.saved = [['chill vibes only', 'Just now']]; main.saved(); };
 
   const scenes = [
@@ -1001,6 +1073,12 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
         pointAt(main.el.querySelector('.art.big')); await R.wait(950, t); await click(t);
         main.mode('collapsed'); fs.classList.add('on'); moveTo(1560, 1000); await R.wait(4600, t);
         fs.classList.remove('on'); rest(); await R.wait(900, t); } },
+    { label: 'Open Playlisted from ⋯ for the rest: every artist, playlist groups, duplicates, songs Music took away.', dur: 7600, async run(t) {
+        reset(); play(SONGS.od); rest(); await R.wait(400, t);
+        moveTo(1300, 300); await R.wait(1000, t); await click(t); winFront(true); await R.wait(1100, t);
+        moveTo(1060, 560); await R.wait(900, t);
+        for (const r of heroWin.querySelectorAll('.srow')) { r.classList.add('hl'); await R.wait(700, t); r.classList.remove('hl'); }
+        await R.wait(900, t); moveTo(500, 400); await R.wait(700, t); await click(t); winFront(false); rest(); await R.wait(600, t); } },
   ];
   function showStep(i) {
     steps.forEach((s, j) => { s.classList.remove('on'); s.removeAttribute('aria-current'); void s.offsetWidth;
@@ -1089,6 +1167,8 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     screen.querySelectorAll('.win .side > div.sel').forEach(d => d.classList.remove('sel'));
     if (item) { item.classList.add('sel'); later('reveal', 1800, () => item.classList.remove('sel')); }
   }
+  heroWin.addEventListener('click', () => { if (live) winFront(true); });
+  musicWin.addEventListener('click', () => { if (live) winFront(false); });
   main.el.addEventListener('click', e => {
     if (!live) return;
     const el = e.target;
@@ -1166,6 +1246,20 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     } });
     watch(document.getElementById('edPop'), T);
   }
+
+  // Window screenshots: page tabs and light / dark.
+  const ws = document.getElementById('winShots'), wsImg = ws.querySelector('img');
+  const wsAlt = { artists: 'Artists, with the artist’s name in big letters next to a record and their popular songs',
+                  playlists: 'Playlists as cards of album covers: a pinned one and a Workout group',
+                  playlist: 'a playlist’s details up top: songs, total length, artists, last added, then every song',
+                  copies: 'Tidy up: a song saved twice, the album copy suggested, and Keep this copy' };
+  let wsPage = 'artists', wsTheme = 'light';
+  const wsShow = () => { wsImg.src = `assets/window-${wsPage}-${wsTheme}.png`; wsImg.alt = 'The Playlisted window: ' + wsAlt[wsPage]; };
+  ws.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    b.parentNode.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    if (b.dataset.page) wsPage = b.dataset.page; else wsTheme = b.dataset.theme;
+    wsShow();
+  }));
 
   // Dark / light switch on the player shot.
   const shot = document.getElementById('playerShot'), shotImg = shot.querySelector('img');

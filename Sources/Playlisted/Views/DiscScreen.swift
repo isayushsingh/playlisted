@@ -65,7 +65,7 @@ struct DiscScreen: View {
                     Spacer(minLength: 0)
                     let colW = min(560, max(380, g.size.width * 0.24))
                     VStack(alignment: .leading, spacing: 0) {
-                        DiscInfo(m: m, upNext: c.upNext, ink: ink, titleSize: colW * 0.105)
+                        DiscInfo(m: m, upNext: c.upNext, ink: ink, titleSize: colW * 0.105, openArtist: { c.close(); m.openArtist($0) })
                         if m.showLyrics && m.nowTitle != nil {
                             DiscLyric(m: m, ink: ink)
                                 .padding(.top, 34)
@@ -122,6 +122,8 @@ private struct DiscInfo: View {
     let upNext: String?
     let ink: Color
     let titleSize: CGFloat
+    /// Credited names open their artist page in Music (the player closes first: it sits above every window).
+    let openArtist: (String) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text((m.nowTitle ?? "Nothing playing").uppercased())
@@ -139,9 +141,9 @@ private struct DiscInfo: View {
                 InfoRow(label: "Artist", values: [m.nowArtist], ink: ink)
                 if !m.nowAlbum.isEmpty { InfoRow(label: "Album", values: [m.nowAlbum], ink: ink) }
                 InfoRow(label: "Saved in", values: saved, ink: ink)
-                if !m.writers.isEmpty { InfoRow(label: "Written by", values: [m.writers.joined(separator: ", ")], ink: ink) }
+                if !m.writers.isEmpty { InfoRow(label: "Written by", values: [], ink: ink, names: m.writers, open: openArtist) }
                 if let p = m.credits?.producers, !p.isEmpty {
-                    InfoRow(label: "Produced by", values: [p.joined(separator: ", ")], ink: ink)
+                    InfoRow(label: "Produced by", values: [], ink: ink, names: p, open: openArtist)
                 }
                 if let lib = m.inLibrary {
                     InfoRow(label: "Library", values: [lib ? "In your library" : "Not in your library"], ink: ink)
@@ -167,6 +169,9 @@ private struct InfoRow: View {
     let label: String
     let values: [String]
     let ink: Color
+    /// Credited people: each name opens their artist page in Music.
+    var names: [String] = []
+    var open: ((String) -> Void)?
     var body: some View {
         VStack(spacing: 0) {
             Rectangle().fill(ink.opacity(0.3)).frame(height: 1)
@@ -177,6 +182,16 @@ private struct InfoRow: View {
                     .foregroundStyle(ink.opacity(0.55))
                 Spacer(minLength: 16)
                 VStack(alignment: .trailing, spacing: 3) {
+                    if let open, !names.isEmpty {
+                        HStack(spacing: 0) {
+                            ForEach(Array(names.prefix(3).enumerated()), id: \.offset) { i, n in
+                                NameLink(name: n, comma: i < min(names.count, 3) - 1, font: .system(size: 14, weight: .medium),
+                                         color: ink, hover: ink.opacity(0.6)) { open(n) }
+                            }
+                            if names.count > 3 { Text(" +\(names.count - 3)").font(.system(size: 14, weight: .medium)).foregroundStyle(ink.opacity(0.55)) }
+                        }
+                        .lineLimit(1)
+                    }
                     ForEach(values, id: \.self) { v in
                         Text(v)
                             .font(.system(size: 14, weight: .medium))
