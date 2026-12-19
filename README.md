@@ -285,9 +285,13 @@ Everything runs locally, and your library and playlists never leave your Mac. Th
 
 No accounts, no analytics. What it keeps stays on your Mac: small files in `~/Library/Application Support/Playlisted` (when songs appeared in your playlists, songs that left your library, album names to spot Music's changes, your skip list), small album covers read from Music in `~/Library/Caches/Playlisted`, and the titles and artists of your last 12 songs (in the app's preferences).
 
+## iPhone or Android?
+
+Not yet; Playlisted is Mac only. It reads your playlists through the Music app on the Mac, which iPhone apps aren't allowed to do. An iPhone version could be built differently (without the always-there notch) if enough people ask: open an issue or give one a 👍. Android isn't possible: Apple Music there doesn't let other apps see your playlists or what's playing. Your playlists sync, though, so songs you add on your iPhone show up on the Mac too.
+
 ## Limitations
 
-- Apple Music on macOS only (Spotify's API no longer allows this for small apps).
+- Apple Music on macOS only (see [iPhone or Android?](#iphone-or-android); Spotify's API no longer allows this for small apps).
 - Playlist folders and playlists you follow from Apple Music (like Today's Hits) are skipped, so listening to one doesn't make every song look saved. Smart playlists are skipped too unless you turn on Include smart playlists in Settings.
 - Streamed songs are matched by title and artist, so two different songs with the same title by the same artist look the same.
 - Dates added are exact for songs added while Playlisted is running; earlier ones show when the song joined your library.
