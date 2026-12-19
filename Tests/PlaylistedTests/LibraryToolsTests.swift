@@ -141,4 +141,31 @@ final class LibraryToolsTests: XCTestCase {
         XCTAssertEqual(c.others, [Credits.Role(role: "Mixed by", names: ["Elliot Scheiner"]),
                                   Credits.Role(role: "Guitar", names: ["Brian May"])])
     }
+
+    // MARK: - Window: artists and copies
+
+    func testArtistNames() {
+        XCTAssertEqual(artistNames("Daft Punk"), ["Daft Punk"])
+        XCTAssertEqual(artistNames("Calvin Harris, Dua Lipa"), ["Calvin Harris", "Dua Lipa"])
+        XCTAssertEqual(artistNames("Drake feat. Rihanna & Future"), ["Drake", "Rihanna", "Future"])
+        XCTAssertEqual(artistNames("A.R. Rahman (ft. Shreya Ghoshal)"), ["A.R. Rahman", "Shreya Ghoshal"])
+        // "&" in a main name is part of the name (duos), not a split.
+        XCTAssertEqual(artistNames("Simon & Garfunkel"), ["Simon & Garfunkel"])
+        XCTAssertEqual(artistNames("Dua Lipa, dua lipa"), ["Dua Lipa"])
+    }
+
+    func testLibraryArtists() {
+        let lib = [t("1", "Zed", "Dua Lipa", album: "B"), t("2", "Alpha", "Calvin Harris, Dua Lipa", album: "A"),
+                   t("3", "Song", "adele")]
+        let g = libraryArtists(lib)
+        XCTAssertEqual(g.map(\.name), ["adele", "Calvin Harris", "Dua Lipa"])
+        XCTAssertEqual(g.last?.tracks.map(\.id), ["2", "1"])   // by album, then title
+    }
+
+    func testLibraryCopies() {
+        let lib = [t("1", "Pasoori", "Ali Sethi", cloud: "no longer available"),
+                   t("2", "Pasoori", "Ali Sethi & Shae Gill"), t("3", "Pasoori (Acoustic)", "Ali Sethi"),
+                   t("4", "Other", "Ali Sethi")]
+        XCTAssertEqual(libraryCopies(title: "Pasoori", artist: "Ali Sethi", in: lib).map(\.id), ["2", "1"])
+    }
 }

@@ -234,6 +234,18 @@ private struct SavedSection: View {
                        color: dupeOrange, action: "Replace", help: "Put this working version in your library and playlists, in the same places, and remove the broken copy") {
                     m.replaceBroken()
                 }
+            } else if let n = m.skipNote {
+                Banner(symbol: "forward.fill", text: n.text, color: .white, action: "Undo",
+                       help: "Go back and let it play this time", dismiss: { m.skipNote = nil }) {
+                    m.undoSkip()
+                }
+            } else if let r = m.removedPlaying {
+                Banner(symbol: "tray.and.arrow.down.fill", text: "Was in \(r.playlists.first ?? "")" + (r.playlists.count > 1 ? " +\(r.playlists.count - 1)" : ""),
+                       color: Color.brand, action: "Put back",
+                       help: "You deleted it from your library, which took it out of \(r.playlists.joined(separator: ", ")). Put it back in.",
+                       dismiss: { m.dropRemoved([r.id]) }) {
+                    m.putBack(r)
+                }
             } else if let r = m.resume {
                 Banner(symbol: "arrow.uturn.backward", text: "Back to \(r.context.playlist)", color: .white,
                        action: "Go", help: "Play \(r.context.playlist) again from “\(r.context.title)”",
@@ -656,7 +668,7 @@ private struct CreditsSection: View {
                         ForEach(c.others, id: \.self) { r in CreditLine(role: r.role, names: r.names, tint: m.accent) }
                     }
                     if !m.showCredits {
-                        Text("Turn on ⋯ › Song Credits for producers and players (from MusicBrainz).")
+                        Text("Turn on Song credits in ⋯ › Settings for producers and players (from MusicBrainz).")
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(.white.opacity(0.38))
                             .fixedSize(horizontal: false, vertical: true)

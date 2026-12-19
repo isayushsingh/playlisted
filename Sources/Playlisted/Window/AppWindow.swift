@@ -1,0 +1,266 @@
+//
+//  AppWindow.swift
+//  Playlisted
+//
+//  The Playlisted window: the notch stays the everyday part (and the only player); this window
+//  holds what doesn't fit in a glance. Editorial look (Editorial.swift): a paper sidebar with a
+//  numbered index, big condensed mastheads, covers on every row.
+//  - Library: several copies, split albums, won't play, removed songs, changed by Music
+//    (LibrarySection.swift)
+//  - Browse: artists, playlists and groups, on this Mac, history; Settings (BrowsePanes.swift)
+//  The app gets a Dock icon while the window is open and goes back to living in the notch when
+//  it closes.
+//
+
+import AppKit
+import SwiftUI
+
+enum WindowSection: String, Hashable, CaseIterable {
+    case copies, splits, broken, removed, changed, artists, playlists, onMac, history, settings
+}
+
+final class WindowNav: ObservableObject {
+    @Published var section: WindowSection = .copies
+}
+
+@MainActor
+final class AppWindowController: NSObject, NSWindowDelegate {
+    let m: Model
+    let history: () -> [DiscEntry]
+    private let nav = WindowNav()
+    private var window: NSWindow?
+
+    init(model: Model, history: @escaping () -> [DiscEntry]) {
+        m = model
+        self.history = history
+    }
+
+    /// Opens the window, on `section` if given (else where it was left).
+    func show(_ section: WindowSection? = nil) {
+        if let section { nav.section = section }
+        if window == nil {
+            let w = makeAppWindow(m: m, nav: nav, history: history)
+            w.isReleasedWhenClosed = false
+            w.delegate = self
+            w.setFrameAutosaveName("PlaylistedWindow")
+            if !w.setFrameUsingName("PlaylistedWindow") { w.center() }
+            window = w
+        }
+        NSApp.setActivationPolicy(.regular)        // a Dock icon and ⌘-Tab while the window is open
+        m.refresh(queueIfBusy: true)
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+    }
+}
+
+/// The window and its SwiftUI content (shared with the render test).
+@MainActor func makeAppWindow(m: Model, nav: WindowNav, history: @escaping () -> [DiscEntry]) -> NSWindow {
+    let host = NSHostingController(rootView: AppWindowView(m: m, nav: nav, history: history))
+    // Don't let SwiftUI size the window from its content: a long list would make it as tall as
+    // the list and push everything off the top.
+    host.sizingOptions = []
+    let w = NSWindow(contentViewController: host)
+    w.styleMask = [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView]
+    w.title = "Playlisted"
+    w.titleVisibility = .hidden
+    w.titlebarAppearsTransparent = true
+    w.backgroundColor = Paper.nsBackground
+    w.minSize = NSSize(width: 920, height: 580)
+    w.setContentSize(NSSize(width: 1120, height: 740))
+    return w
+}
+
+// MARK: - Root
+
+struct AppWindowView: View {
+    @Environment(\.colorScheme) var scheme
+    @ObservedObject var m: Model
+    @ObservedObject var nav: WindowNav
+    let history: () -> [DiscEntry]
+
+    var body: some View {
+        let p = Paper(scheme)
+        HStack(spacing: 0) {
+            Sidebar(m: m, nav: nav)
+            Rectangle().fill(p.line).frame(width: 1)
+            detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(p.bg)
+        .ignoresSafeArea()
+        .environment(\.paper, p)
+        .tint(Paper.accent)
+        .frame(minWidth: 920, minHeight: 580)
+    }
+
+    @ViewBuilder var detail: some View {
+        switch nav.section {
+        case .copies: CopiesPane(m: m)
+        case .splits: SplitsPane(m: m)
+        case .broken: BrokenPane(m: m)
+        case .removed: RemovedPane(m: m)
+        case .changed: ChangedPane(m: m)
+        case .artists: ArtistsPane(m: m)
+        case .playlists: PlaylistsPane(m: m)
+        case .onMac: OnMacPane(m: m)
+        case .history: HistoryPane(m: m, entries: history())
+        case .settings: SettingsPane(m: m)
+        }
+    }
+}
+
+// MARK: - Sidebar
+
+struct Sidebar: View {
+    @Environment(\.paper) var p
+    @ObservedObject var m: Model
+    @ObservedObject var nav: WindowNav
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                GrooveMark(color: p.ink).frame(width: 20, height: 20)
+                Text("playlisted").font(.system(size: 21, weight: .heavy)).tracking(-1).foregroundStyle(p.ink)
+            }
+            .padding(.top, 52).padding(.bottom, 30)
+
+            Mono("Library", size: 9.5, color: p.faint).padding(.bottom, 8)
+            item(1, "Several copies", .copies, m.duplicates.count)
+            item(2, "Split albums", .splits, m.splits.count)
+            item(3, "Won’t play", .broken, m.brokenTracks.count)
+            item(4, "Removed songs", .removed, m.removedSongs.count)
+            item(5, "Changed by Music", .changed, m.albumChanges.count)
+
+            Mono("Browse", size: 9.5, color: p.faint).padding(.top, 24).padding(.bottom, 8)
+            item(6, "Artists", .artists)
+            item(7, "Playlists", .playlists)
+            item(8, "On this Mac", .onMac)
+            item(9, "History", .history)
+
+            Spacer(minLength: 20)
+            item(10, "Settings", .settings)
+            NowPlayingNote(m: m).padding(.top, 18).padding(.bottom, 22)
+        }
+        .padding(.horizontal, 22)
+        .frame(width: 230)
+    }
+
+    func item(_ n: Int, _ title: String, _ s: WindowSection, _ count: Int = 0) -> some View {
+        SidebarItem(n: n, title: title, count: count, on: nav.section == s) { nav.section = s }
+    }
+}
+
+struct SidebarItem: View {
+    @Environment(\.paper) var p
+    let n: Int
+    let title: String
+    let count: Int
+    let on: Bool
+    let action: () -> Void
+    @State private var hover = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Text(String(format: "%02d", n)).font(.mono(9.5)).foregroundStyle(on ? Paper.accent : p.faint).frame(width: 18, alignment: .leading)
+                Text(title).font(.system(size: 13, weight: on ? .semibold : .regular)).foregroundStyle(on ? p.ink : p.sub)
+                Spacer()
+                if count > 0 { Text("\(count)").font(.mono(10)).foregroundStyle(on ? p.ink : p.faint) }
+            }
+            .padding(.vertical, 6).padding(.horizontal, 8)
+            .background(RoundedRectangle(cornerRadius: 6).fill(on ? p.ink.opacity(0.07) : (hover ? p.ink.opacity(0.035) : Color.clear)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, -8)
+        .onHover { hover = $0 }
+    }
+}
+
+/// What's playing, as a small printed note (the controls live in the notch).
+struct NowPlayingNote: View {
+    @Environment(\.paper) var p
+    @ObservedObject var m: Model
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Rule()
+            Mono(m.nowTitle == nil ? "Nothing playing" : (m.isPlaying ? "Now playing" : "Paused"), size: 9, color: m.isPlaying ? Paper.accent : p.faint)
+            if let t = m.nowTitle {
+                HStack(spacing: 10) {
+                    Group {
+                        if let a = m.artwork {
+                            Image(nsImage: a).resizable().aspectRatio(contentMode: .fill)
+                        } else {
+                            Cover(key: "#now" + t, trackID: nil, size: 34, seed: t)
+                        }
+                    }
+                    .frame(width: 34, height: 34).clipShape(RoundedRectangle(cornerRadius: 3))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t).font(.system(size: 12, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
+                        Mono(m.nowArtist, size: 9)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Page
+
+/// A section: masthead, content, footer.
+struct Page<Trailing: View, Content: View>: View {
+    @ObservedObject var m: Model
+    let kicker: String
+    let title: String
+    let line: String
+    var footer = true
+    @ViewBuilder var trailing: Trailing
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Masthead(kicker: kicker, title: title, line: line) { trailing }
+            Rule().padding(.horizontal, 36)
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if footer { Footer(m: m) }
+        }
+    }
+}
+
+extension Page where Trailing == EmptyView {
+    init(m: Model, kicker: String, title: String, line: String, footer: Bool = true, @ViewBuilder content: () -> Content) {
+        self.init(m: m, kicker: kicker, title: title, line: line, footer: footer, trailing: { EmptyView() }, content: content)
+    }
+}
+
+/// Shown instead of a list until Music has been read.
+@MainActor @ViewBuilder func libraryGate<Content: View>(_ m: Model, @ViewBuilder content: () -> Content) -> some View {
+    if !musicRunning() && m.library.isEmpty {
+        Blank(title: "Music isn’t open", text: "Open Music, then click ⟳ at the bottom right.")
+    } else if m.library.isEmpty {
+        VStack(spacing: 12) { ProgressView(); Mono("Reading your library") }.frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else {
+        content()
+    }
+}
+
+/// A scrolling column of song rows with the column labels on top.
+struct SongList: View {
+    @ObservedObject var m: Model
+    let tracks: [LibTrack]
+    var showArtist = true
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                SongHeader().padding(.top, 16)
+                ForEach(Array(tracks.enumerated()), id: \.element.id) { i, t in
+                    SongLine(m: m, index: i + 1, t: t, showArtist: showArtist)
+                }
+            }
+            .padding(.horizontal, 26).padding(.bottom, 24)
+        }
+    }
+}

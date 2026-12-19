@@ -44,6 +44,7 @@ extension Model {
 
     /// Renames the album on the smaller parts of a split album to the largest part's name.
     func merge(_ split: SplitAlbum) {
+        expectAlbum(split.target, for: split.toMove.map(\.id))
         runTidy("Merging “\(split.target)”…", mergeAlbumScript(trackIDs: split.toMove.map(\.id), album: split.target)) { _ in
             "Merged into “\(split.target)”"
         }
@@ -62,7 +63,7 @@ extension Model {
     }
 
     /// Runs a library script off the main thread, then re-reads the playlists and library.
-    private func runTidy(_ busyText: String, _ script: String, done: @escaping (String) -> String) {
+    func runTidy(_ busyText: String, _ script: String, done: @escaping (String) -> String) {
         guard tidyBusy == nil else { return }
         guard musicRunning() else { tidyMessage = "Open Music first"; return }
         tidyBusy = busyText

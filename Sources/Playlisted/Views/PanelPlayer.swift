@@ -65,6 +65,16 @@ struct PanelPlayer: View {
                         Chip(text: "Your library copy won’t play · Replace", symbol: "exclamationmark.triangle.fill",
                              tint: .orange, style: .ghost) { m.replaceBroken() }
                             .help("Put this working version in your library and playlists, in the same places, and remove the broken copy")
+                    } else if let n = m.skipNote {
+                        HStack(spacing: 6) {
+                            Chip(text: n.text, symbol: "forward.fill", tint: .white, style: .ghost) { m.undoSkip() }
+                                .help("Undo: go back and let it play this time")
+                            Chip(text: "Undo", symbol: nil, tint: .white, style: .ghost) { m.undoSkip() }
+                        }
+                    } else if let r = m.removedPlaying {
+                        Chip(text: "Was in \(r.playlists.first ?? "")" + (r.playlists.count > 1 ? " +\(r.playlists.count - 1)" : "") + " · Put back",
+                             symbol: "tray.and.arrow.down.fill", tint: .white, style: .ghost) { m.putBack(r) }
+                            .help("You deleted it from your library, which took it out of \(r.playlists.joined(separator: ", ")). Put it back in.")
                     } else if let r = m.resume {
                         HStack(spacing: 6) {
                             Chip(text: "Back to \(r.context.playlist)", symbol: "arrow.uturn.backward",

@@ -49,6 +49,15 @@ final class AppleScriptCompileTests: XCTestCase {
         try assertCompiles(revealCurrentScript, "revealCurrentScript")
         try assertCompiles(playContextScript, "playContextScript")
         try assertCompiles(resumeScript(playlistID: "0123ABCD", index: 12, title: odd), "resumeScript")
+        try assertCompiles(addLibraryTrackScript(trackID: "AAA", playlist: "Ayush’s \"mix\" \\ x"), "addLibraryTrackScript")
+        try assertCompiles(revealTrackScript(trackID: "AAA"), "revealTrackScript")
+        try assertCompiles(artBatchScript([("AAA", "/tmp/it's \"a\".raw")]), "artBatchScript")
+        try assertCompiles(newGroupScript(name: odd, playlistID: "AAA"), "newGroupScript")
+        try assertCompiles(moveToGroupScript(playlistID: "AAA", folderID: "BBB"), "moveToGroupScript")
+        try assertCompiles(playGroupScript(folderID: "BBB", shuffle: true), "playGroupScript")
+        try assertCompiles(revealPlaylistScript(id: "BBB"), "revealPlaylistScript")
+        try assertCompiles(albumShuffleScript(trackIDs: ["AAA", "BBB"]), "albumShuffleScript")
+        try assertCompiles(albumShuffleScript(trackIDs: [], name: odd, play: false), "albumShuffleScript (empty)")
     }
     func testNextTrackScript() throws { try assertCompiles(nextTrackScript, "nextTrackScript") }
 

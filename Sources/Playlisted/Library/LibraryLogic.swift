@@ -22,6 +22,12 @@ struct LibTrack: Equatable, Identifiable {
     let albumArtist: String
     let tkey: String
     let akeys: Set<String>
+    /// Favourited in Music (the heart).
+    var favorited = false
+    /// Has a file on this Mac (downloaded, or your own file), so it plays offline.
+    var onMac = false
+    var trackNo = 0
+    var discNo = 0
 
     /// Greyed out in Music: Apple no longer streams this copy. "error" counts too, except for
     /// your own files (an upload error doesn't stop a local file from playing).
@@ -32,14 +38,26 @@ struct LibTrack: Equatable, Identifiable {
 }
 
 /// Parses `libraryTracksScript` output.
+/// Lines: `L` + 10 fields (+ favourited, track and disc number), and `D\tid` for each song with a
+/// file on this Mac.
 func parseLibrary(_ out: String) -> [LibTrack] {
-    out.split(separator: "\n", omittingEmptySubsequences: true).compactMap { line in
-        let f = line.split(separator: "\t", maxSplits: 10, omittingEmptySubsequences: false).map(String.init)
-        guard f.count == 11, f[0] == "L" else { return nil }
-        return LibTrack(id: f[1], cls: f[2], cloud: f[3], plays: Int(f[4]) ?? 0,
-                        lastPlayed: parseLocalISO(f[5]), added: parseLocalISO(f[6]),
-                        title: f[7], artist: f[8], album: f[9], albumArtist: f[10],
-                        tkey: titleKey(f[7]), akeys: artistKeys(f[8]))
+    let lines = out.split(separator: "\n", omittingEmptySubsequences: true)
+    var local = Set<String>()
+    for line in lines where line.hasPrefix("D\t") { local.insert(String(line.dropFirst(2))) }
+    return lines.compactMap { line in
+        let f = line.split(separator: "\t", maxSplits: 13, omittingEmptySubsequences: false).map(String.init)
+        guard f.count == 11 || f.count == 14, f[0] == "L" else { return nil }
+        var t = LibTrack(id: f[1], cls: f[2], cloud: f[3], plays: Int(f[4]) ?? 0,
+                         lastPlayed: parseLocalISO(f[5]), added: parseLocalISO(f[6]),
+                         title: f[7], artist: f[8], album: f[9], albumArtist: f[10],
+                         tkey: titleKey(f[7]), akeys: artistKeys(f[8]))
+        if f.count == 14 {
+            t.favorited = f[11] == "true"
+            t.trackNo = Int(f[12]) ?? 0
+            t.discNo = Int(f[13]) ?? 0
+        }
+        t.onMac = local.contains(f[1])
+        return t
     }
 }
 
@@ -161,4 +179,53 @@ func pinFirst(_ names: [String], pins: [String]) -> [String] {
     let top = pins.filter { have.contains($0) }
     let topSet = Set(top)
     return top + names.filter { !topSet.contains($0) }
+}
+
+// MARK: Artists (the window's Artists section)
+
+/// The artist names in an artist field: the main names (split on ", ") and anyone featured
+/// ("feat." / "ft." / "featuring", split on ", " and " & "). "Simon & Garfunkel" stays one name
+/// because "&" only splits featured lists.
+func artistNames(_ s: String) -> [String] {
+    var main = s, featured = ""
+    let feat = try! NSRegularExpression(pattern: "\\s*[\\(\\[]?\\b(?:feat\\.?|ft\\.|featuring)\\s+([^\\)\\]]*)[\\)\\]]?", options: [.caseInsensitive])
+    let ns = s as NSString
+    if let m = feat.firstMatch(in: s, range: NSRange(location: 0, length: ns.length)) {
+        featured = ns.substring(with: m.range(at: 1))
+        main = ns.replacingCharacters(in: m.range, with: "")
+    }
+    let parts = main.components(separatedBy: ", ")
+        + featured.components(separatedBy: ", ").flatMap { $0.components(separatedBy: " & ") }
+    var seen = Set<String>()
+    return parts.map { $0.trimmingCharacters(in: .whitespaces) }
+        .filter { !$0.isEmpty && seen.insert(fold($0)).inserted }
+}
+
+struct ArtistGroup: Identifiable, Equatable {
+    let name: String
+    /// Sorted by album, then title.
+    let tracks: [LibTrack]
+    var id: String { fold(name) }
+}
+
+/// Every artist in the library with all their songs, including songs they're featured on. A–Z.
+func libraryArtists(_ tracks: [LibTrack]) -> [ArtistGroup] {
+    var byKey: [String: (name: String, tracks: [LibTrack])] = [:]
+    for t in tracks {
+        for n in artistNames(t.artist) {
+            let k = fold(n)
+            byKey[k, default: (n, [])].tracks.append(t)
+        }
+    }
+    return byKey.values
+        .map { ArtistGroup(name: $0.name, tracks: $0.tracks.sorted { ($0.album, $0.title) < ($1.album, $1.title) }) }
+        .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+}
+
+/// Library copies of a song known only by title and artist (the window's History section),
+/// playable copies first.
+func libraryCopies(title: String, artist: String, in tracks: [LibTrack]) -> [LibTrack] {
+    let probe = LibTrack(id: "", cls: "", cloud: "", plays: 0, lastPlayed: nil, added: nil, title: title,
+                         artist: artist, album: "", albumArtist: "", tkey: titleKey(title), akeys: artistKeys(artist))
+    return tracks.filter { sameSong($0, probe) }.sorted { !$0.broken && $1.broken }
 }

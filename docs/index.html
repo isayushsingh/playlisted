@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playlisted: is this song already in my playlists?</title>
-<meta name="description" content="A free macOS app for Apple Music. It sits in your Mac's notch and tells you which of your playlists already have the song that's playing, and when you added it.">
+<title>Playlisted: the Apple Music companion in your Mac’s notch</title>
+<meta name="description" content="A free Apple Music companion for Mac. It lives in the notch, shows which of your playlists already have the song that's playing, adds it in one click, and cleans up duplicates, split albums and greyed-out songs.">
 <meta property="og:title" content="Playlisted">
-<meta property="og:description" content="Is this song already in one of my playlists? A free macOS app for Apple Music that lives in the notch.">
+<meta property="og:description" content="Is this song already in one of my playlists? A free Apple Music companion for Mac that lives in the notch.">
 <meta property="og:image" content="https://isayushsingh.github.io/playlisted/assets/hero.png">
 <link rel="canonical" href="https://isayushsingh.github.io/playlisted/">
 <link rel="icon" type="image/png" href="assets/icon.png?v=3">
@@ -315,6 +315,45 @@
   .note { position: absolute; right: 228px; top: 46px; font: 500 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: #fff;
           background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 8px; z-index: 5; }
 
+  /* Tidy Library window (dark, like the app's) */
+  .win.tidy { background: #131314; color: #fff; }
+  .win.tidy .tb { border-bottom: 0; height: 44px; }
+  .tbody { padding: 0 34px; }
+  .win.tidy { display: flex; }
+  .win.tidy .tb { position: absolute; left: 0; top: 0; width: 210px; }
+  .wside { width: 210px; flex: none; background: #1c1c1e; padding: 52px 12px 0; font-size: 13px; color: rgba(255,255,255,.82); }
+  .wside h6 { margin: 14px 10px 6px; font: 600 11px var(--sans, inherit); color: rgba(255,255,255,.4); }
+  .wside > div { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 7px; }
+  .wside > div.on { background: rgba(255,255,255,.12); color: #fff; }
+  .wside > div i { width: 15px; text-align: center; font-style: normal; color: var(--blue, #2D88FF); }
+  .wside > div small { margin-left: auto; font-size: 11.5px; color: rgba(255,255,255,.45); }
+  .wmain { flex: 1; min-width: 0; padding-top: 40px; }
+  .thead { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 16px; }
+  .thead b { font: 800 26px var(--display); letter-spacing: -.03em; }
+  .thead .again { font-size: 13px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); padding: 5px 11px; border-radius: 8px; }
+  .seg { display: flex; padding: 3px; border-radius: 9px; background: rgba(255,255,255,.07); font-size: 13px; }
+  .seg span { flex: 1; text-align: center; padding: 6px 8px; border-radius: 7px; color: rgba(255,255,255,.7); }
+  .seg span.on { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
+  .feat .expl { font-size: 12.5px; color: rgba(255,255,255,.5); margin: 14px 0; line-height: 1.5; max-width: none; text-align: left; }
+  .tcard { background: rgba(255,255,255,.06); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; transition: opacity .4s, transform .4s var(--ease); }
+  .tcard.dim { opacity: .55; }
+  .tcard.gone { opacity: 0; transform: translateY(-8px); }
+  .th { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .th b { font-size: 14.5px; } .th span { font-size: 13px; color: rgba(255,255,255,.55); }
+  .th em { margin-left: auto; font: 700 10.5px var(--sans); color: #ffb366; background: rgba(255,158,64,.16); padding: 3px 8px; border-radius: 999px; }
+  .th small { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.4); } .th b + span + small { margin-left: auto; }
+  .crow { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; }
+  .crow.on { background: rgba(45,136,255,.16); }
+  .crow i { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); flex: none; }
+  .crow.on i { box-shadow: inset 0 0 0 4.5px var(--blue); }
+  .crow b { display: block; font-size: 13.5px; font-weight: 600; } .crow span { font-size: 12px; color: rgba(255,255,255,.5); }
+  .crow small { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--blue-hi); }
+  .tf { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .tf span { font-size: 11.5px; color: rgba(255,255,255,.45); line-height: 1.45; flex: 1; }
+  .tf .two { font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.14); padding: 7px 14px; border-radius: 9px; white-space: nowrap; transition: background .2s; }
+  .tf .two.sure { background: #ff453a; }
+  .tf .two.done { background: #1f9d55; }
+
   /* What else: a plain grid with black rules */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px solid var(--line); border-left: 1.5px solid var(--line); }
   .cell { border-right: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); padding: 30px 30px 32px; display: flex; flex-direction: column; min-height: 330px; }
@@ -331,6 +370,9 @@
   .cell .rm { margin-left: auto; font-size: 11.5px; font-weight: 700; background: #ff453a; color: #fff; border-radius: 999px; padding: 3px 10px; }
   .cell .tog { width: 42px; height: 25px; border-radius: 999px; background: #34c759; position: relative; margin-left: auto; flex: none; }
   .cell .tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .cell .go { margin-left: auto; font-size: 11.5px; font-weight: 700; background: var(--blue); color: #fff; border-radius: 999px; padding: 3px 10px; }
+  .cell .go + small { margin-left: 10px; }
+  .cell .pin { color: var(--blue); font-weight: 700; transform: rotate(45deg); display: inline-block; }
   .cell .mb { display: flex; gap: 10px; flex-wrap: wrap; }
   .cell .mb span { display: flex; align-items: center; gap: 8px; background: #1c1c1e; border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 13px; }
 
@@ -426,9 +468,9 @@
 
 <header>
   <div class="wrap">
-    <div class="kicker"><img src="assets/icon.png?v=3" alt="">A notch app for Apple Music</div>
+    <div class="kicker"><img src="assets/icon.png?v=3" alt="">The Apple Music companion for your Mac</div>
     <h1>Already saved it?<em>Now you’ll know.</em></h1>
-    <p class="lede">See which of your playlists already have the song that’s playing. Even from radio, Top 100 or a friend’s playlist. Right in your Mac’s notch.</p>
+    <p class="lede">See which of your playlists already have the song that’s playing, even from radio, Top 100 or a friend’s playlist. Add it in one click, sing along, and fix what Music makes hard. Right in your Mac’s notch.</p>
     <div class="cta">
       <a class="btn black" href="https://github.com/isayushsingh/playlisted/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download for Mac</a>
       <a class="btn white" href="#features">See what it does</a>
@@ -581,6 +623,45 @@
           <div class="isl" id="islMonitor"></div>
         </div></div></div>
     </article>
+
+    <article class="feat">
+      <span class="lbl">06 — The window</span>
+      <h3>One window for the rest</h3>
+      <p>The single and the album version, an album split in two, songs that won’t play: Tidy Library finds them, and the copy you keep takes the others’ places in your playlists. Plus every artist with search and favourites, playlist groups, what’s really downloaded, the songs you just played, and settings.</p>
+      <div class="crop" style="aspect-ratio:1100/560"><div class="fit" data-w="1100" data-h="560">
+        <div class="scr" data-app="Playlisted">
+          <div class="win tidy" style="left:236px;top:96px;width:1000px;height:600px">
+            <div class="tb"><div class="lights"><i></i><i></i><i></i></div></div>
+            <div class="wside" aria-hidden="true">
+              <h6>Library</h6>
+              <div class="on"><i>⧉</i>Several copies<small>3</small></div>
+              <div><i>◫</i>Split albums<small>2</small></div>
+              <div><i>⚠</i>Won’t play<small>1</small></div>
+              <div><i>⇡</i>Removed songs<small>2</small></div>
+              <div><i>⟲</i>Changed by Music</div>
+              <h6>Browse</h6>
+              <div><i>♫</i>Artists</div>
+              <div><i>≡</i>Playlists</div>
+              <div><i>⤓</i>On this Mac</div>
+              <div><i>↺</i>History</div>
+              <h6>&nbsp;</h6>
+              <div><i>⚙</i>Settings</div>
+            </div>
+            <div class="wmain tbody">
+              <div class="thead"><b>Several copies</b><span class="again">⟳ Check again</span></div>
+              <p class="expl">The same song on several albums, singles or editions. Keep one: it takes the others’ places in your playlists and their play counts, then the others are removed.</p>
+              <div class="tcard" id="tidyCard">
+                <div class="th"><b>Golden Hour Drive</b><span>Saltwater</span><em>Single + album</em><small>2 copies</small></div>
+                <div class="crow on"><i></i><div><b>Coastlines</b><span>48 plays · in 4 playlists</span></div><small>Suggested</small></div>
+                <div class="crow"><i></i><div><b>Golden Hour Drive - Single</b><span>12 plays · in 2 playlists</span></div></div>
+                <div class="tf"><span>Keeps the copy from “Coastlines”, adds 12 plays to it, puts it in 2 playlists in the others’ places, and removes 1 copy from your library.</span><b class="two">Keep this one</b></div>
+              </div>
+              <div class="tcard dim"><div class="th"><b>Paper Lanterns</b><span>The Velvet Hours</span><small>3 copies</small></div></div>
+            </div>
+          </div>
+          <div class="isl" id="islTidy"></div>
+        </div></div></div>
+    </article>
   </div>
 </section>
 
@@ -588,24 +669,48 @@
   <div class="wrap">
     <div class="sec-head"><span class="lbl">And the details</span><h2>What else it does</h2></div>
     <div class="grid">
-      <div class="cell"><span class="lbl">06</span><h4>Knows a remix from the original</h4><p>“feat.” and “Remastered” don’t matter. “Live” and “Acoustic” do.</p>
+      <div class="cell"><span class="lbl">07</span><h4>Knows a remix from the original</h4><p>“feat.” and “Remastered” don’t matter. “Live” and “Acoustic” do.</p>
         <div class="viz"><div class="r">Let Her Go <small class="ok">✓ saved</small></div><div class="r">Let Her Go (Acoustic) <small class="no">different</small></div></div></div>
-      <div class="cell"><span class="lbl">07</span><h4>When you added it</h4><p>Each playlist shows how long ago the song went in.</p>
+      <div class="cell"><span class="lbl">08</span><h4>When you added it</h4><p>Each playlist shows how long ago the song went in.</p>
         <div class="viz"><div class="r">late night drives <small>3 days ago</small></div><div class="r">pop that slaps <small>12 Oct</small></div></div></div>
-      <div class="cell"><span class="lbl">08</span><h4>In your library?</h4><p>See if the song is in your library, even when it’s streaming.</p>
+      <div class="cell"><span class="lbl">09</span><h4>In your library?</h4><p>See if the song is in your library, even when it’s streaming.</p>
         <div class="viz"><div class="r">Paper Lanterns <small class="ok">✓ In library</small></div><div class="r">Ocean Drive <small>⊕ Not in library</small></div></div></div>
-      <div class="cell"><span class="lbl">09</span><h4>Spots duplicates</h4><p>In a playlist twice? You’ll see 2×. One click keeps one.</p>
+      <div class="cell"><span class="lbl">10</span><h4>Spots duplicates</h4><p>In a playlist twice? You’ll see 2×. One click keeps one.</p>
         <div class="viz"><div class="r">gym <span class="dup">2×</span> <span class="fix">Remove 1 copy</span></div><div class="r">late night drives <small>3 days ago</small></div></div></div>
-      <div class="cell"><span class="lbl">10</span><h4>Collaborative playlists count</h4><p>Ones you made and ones you joined.</p>
+      <div class="cell"><span class="lbl">11</span><h4>Collaborative playlists count</h4><p>Ones you made and ones you joined.</p>
         <div class="viz"><div class="r"><span class="who" style="background:#ff9e40">S</span>road trip mix <small>joined</small></div><div class="r"><span class="who" style="background:#4cf28c">A</span>late night drives <small>yours, shared</small></div></div></div>
-      <div class="cell"><span class="lbl">11</span><h4>Smart playlists too</h4><p>Turn them on in settings. Off by default, so they don’t match everything.</p>
+      <div class="cell"><span class="lbl">12</span><h4>Smart playlists too</h4><p>Turn them on in settings. Off by default, so they don’t match everything.</p>
         <div class="viz"><div class="r">⚙ Favourite Songs <small class="ok">✓ has it</small></div><div class="r">Include Smart Playlists <span class="tog"></span></div></div></div>
-      <div class="cell"><span class="lbl">12</span><h4>Take it out</h4><p>Remove a song from one playlist. It stays in your library.</p>
+      <div class="cell"><span class="lbl">13</span><h4>Take it out</h4><p>Remove a song from one playlist. It stays in your library.</p>
         <div class="viz"><div class="r">late night drives <span class="rm">Remove</span></div><div class="r">pop that slaps <small>12 Oct</small></div></div></div>
-      <div class="cell"><span class="lbl">13</span><h4>A badge in the menu bar</h4><p>Not using the notch? The count lives in the menu bar.</p>
+      <div class="cell"><span class="lbl">14</span><h4>A badge in the menu bar</h4><p>Not using the notch? The count lives in the menu bar.</p>
         <div class="viz mb"><span>In 3 playlists <span class="badge">3</span></span><span>Not saved <span class="badge plus">+</span></span></div></div>
-      <div class="cell"><span class="lbl">14</span><h4>Always up to date</h4><p>Add a song in Music, switch away, and it shows up in seconds.</p>
+      <div class="cell"><span class="lbl">15</span><h4>Always up to date</h4><p>Add a song in Music, switch away, and it shows up in seconds.</p>
         <div class="viz"><div class="r">Checking 42 playlists <small>0.17 s</small></div><div class="r">Nothing changed <small class="ok">✓</small></div></div></div>
+      <div class="cell"><span class="lbl">16</span><h4>Fixes greyed-out songs</h4><p>Library copy won’t play? Play it from search and click Replace. Same spots in your playlists, fixed on your iPhone too.</p>
+        <div class="viz"><div class="r">Your library copy won’t play <span class="fix">Replace</span></div></div></div>
+      <div class="cell"><span class="lbl">17</span><h4>Back to where you were</h4><p>Clicked a song by accident and lost your playlist? One click takes you back to the song you were on.</p>
+        <div class="viz"><div class="r">Back to <b>late night drives</b> <span class="go">Go</span><small>✕</small></div></div></div>
+      <div class="cell"><span class="lbl">18</span><h4>Pin your playlists</h4><p>Up to six, in your order. First in the Add list, and one click plays them when nothing is on.</p>
+        <div class="viz"><div class="r"><span class="pin">⚲</span>chill vibes only <small>▶</small></div><div class="r"><span class="pin">⚲</span>running 5k <small>▶</small></div></div></div>
+      <div class="cell"><span class="lbl">19</span><h4>Song credits</h4><p>Who wrote it, and if you like, who produced, mixed and played on it, from MusicBrainz.</p>
+        <div class="viz"><div class="r">Written by <small>J. Rivera, M. Okafor</small></div><div class="r">Produced by <small>Lena Park</small></div></div></div>
+      <div class="cell"><span class="lbl">20</span><h4>Show it in Music</h4><p>Click the song’s title and Music jumps to it, so you can see where it is in the list.</p>
+        <div class="viz"><div class="r"><u>Midnight Static</u> <small>↗ Show in Music</small></div></div></div>
+      <div class="cell"><span class="lbl">21</span><h4>Replay a past disc</h4><p>In the full-screen player, click any disc in the row to play that song again.</p>
+        <div class="viz"><div class="r">Paper Lanterns <small>▶ playing again</small></div></div></div>
+      <div class="cell"><span class="lbl">22</span><h4>Playlist groups</h4><p>Too many playlists? Group them, then play or shuffle a whole group as one mix.</p>
+        <div class="viz"><div class="r"><b>▾ Workout</b> <small>▶ Play · Shuffle</small></div><div class="r">&nbsp;&nbsp;running 5k <small>32 songs</small></div><div class="r">&nbsp;&nbsp;gym <small>48 songs</small></div></div></div>
+      <div class="cell"><span class="lbl">23</span><h4>Shuffle by album</h4><p>iTunes could. Whole albums in random order, each one start to finish, from any playlist, group or artist.</p>
+        <div class="viz"><div class="r">1 · Coastlines <small>12 songs</small></div><div class="r">2 · Static Bloom <small>9 songs</small></div></div></div>
+      <div class="cell"><span class="lbl">24</span><h4>Really downloaded</h4><p>The albums and playlists that actually play offline, not Music’s “recently downloaded” list.</p>
+        <div class="viz"><div class="r">late night drives <small class="ok">all 40 songs</small></div><div class="r">Coastlines <small>9 of 12</small></div></div></div>
+      <div class="cell"><span class="lbl">25</span><h4>Deleted? Put it back</h4><p>Deleting a song from your library takes it out of every playlist. Playlisted remembers where it was.</p>
+        <div class="viz"><div class="r">Was in <b>gym</b> +2 <span class="go">Put back</span></div></div></div>
+      <div class="cell"><span class="lbl">26</span><h4>Changed by Music</h4><p>Music re-matched a song to another release and split your album? See it, and undo the album name.</p>
+        <div class="viz"><div class="r">Coastlines → Coastlines (Deluxe) <span class="go">Undo</span></div></div></div>
+      <div class="cell"><span class="lbl">27</span><h4>A skip list</h4><p>No more country on autoplay. Artists and genres you add are skipped the moment they start.</p>
+        <div class="viz"><div class="r">Skipped “Dusty Roads” · Country <span class="go">Undo</span></div></div></div>
     </div>
   </div>
 </section>
@@ -626,7 +731,7 @@
   <div class="wrap">
     <div class="get">
       <div>
-        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.6</span>
+        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.7</span>
         <h2>Free and<em>open source.</em></h2>
         <p>No account, no subscription, no ads. macOS 13 Ventura or later.</p>
       </div>
@@ -650,16 +755,21 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     <div><span class="lbl">FAQ</span><h2 style="margin-top:18px">Questions</h2></div>
     <div class="list">
       <details><summary>Is it free?</summary><p>Yes. It’s open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
+      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window with Tidy Library, removed songs, album changes, Artists, playlist groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
       <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. On a MacBook it grows out of the notch. On a Mac without one, or with the lid closed on an external display, it draws a small notch of its own at the top of the screen (or you can keep it in the menu bar). It’s tested on macOS 26; reports from older versions are welcome.</p></details>
       <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source (see above).</p></details>
       <details><summary>Can’t Apple Music already show which playlists have a song?</summary><p>Only for songs in your library, and only from <strong>Songs</strong> view (right-click › Show in Playlist). Songs from radio, autoplay, Top 100 or a friend’s playlist aren’t covered. <a href="apple-music-check-song-in-playlist.html">How to check a song in Apple Music</a> walks through every case.</p></details>
       <details><summary>Will it stop me adding a song twice?</summary><p>Yes. It shows which playlists already have the song before you add it, and it never adds a second copy to a playlist. If the playing song is already in a playlist twice, it shows <strong>2×</strong> next to that playlist, and one click removes the extra copies. For a full clean-up, see <a href="apple-music-duplicate-songs.html">how to find and remove duplicate songs</a>.</p></details>
       <details><summary>Does it show if a song is in my library?</summary><p>Yes. Next to the playlists it says <strong>In library</strong> or <strong>Not in library</strong> for the song that’s playing, even when it’s streaming from a playlist you don’t own.</p></details>
+      <details><summary>Can it clean up duplicate songs in my library?</summary><p>Yes. Open ⋯ › <strong>Tidy Library</strong>. It lists songs you have more than once (like the single and the album version), albums Apple split in two, and songs that won’t play. <strong>Keep this one</strong> removes the other copies, adds their play counts to the one you keep, and puts it in the same spot in every playlist. It updates your playlists before removing anything, and every change asks twice.</p></details>
+      <details><summary>Some songs in my library are greyed out. Can it fix them?</summary><p>Usually. Play the song from search in Music, and Playlisted offers <strong>Replace</strong>: the working version goes into your library and into your playlists in the same places, and the greyed-out copy is removed. It syncs, so your iPhone is fixed too.</p></details>
+      <details><summary>I clicked a song by accident and lost my playlist. Can I get back?</summary><p>Yes. For about 30 seconds after you leave a playlist, the island shows <strong>Back to</strong> <em>that playlist</em>. Click Go and it plays from the song you were on.</p></details>
+      <details><summary>Does it show song credits?</summary><p>Yes. ⓘ next to the title shows who wrote the song. Turn on ⋯ › <strong>Song Credits</strong> for producers, engineers and players from MusicBrainz, a community database: well-known releases are well covered, smaller ones can be patchy.</p></details>
       <details><summary>Does it include smart playlists?</summary><p>If you want. Turn on ⋯ › Include Smart Playlists. They’re off by default, because ones like “Recently Played” would match almost every song. You can see them but not add to them, since Music fills them by their rules.</p></details>
       <details><summary>Does it work with Spotify?</summary><p>No, Apple Music only. Spotify’s API no longer lets small apps read your playlists like this.</p></details>
       <details><summary>Does it include shared playlists?</summary><p>Collaborative playlists count, whether you made them or joined a friend’s. Apple Music playlists you only follow (like Top 100) are skipped on purpose.</p></details>
       <details><summary>How does it know when I added a song?</summary><p>Music only records when a song joined your library, so Playlisted notes when it first sees a song in each playlist. Songs that were already there when you installed it show their library date.</p></details>
-      <details><summary>What does it send, and to whom?</summary><p>Only the playing song’s title and artist: to Apple’s public iTunes search for the cover art, and to LRCLIB for lyrics if you turn them on. Your library, playlists and listening history stay on your Mac.</p></details>
+      <details><summary>What does it send, and to whom?</summary><p>Only the playing song’s title and artist: to Apple’s public iTunes search for the cover art, to LRCLIB for lyrics if you turn them on, and to MusicBrainz for credits if you turn those on. Your library, playlists and listening history stay on your Mac.</p></details>
       <details><summary>Why does it ask to control Music?</summary><p>That permission is how it reads your playlists, adds or removes songs when you ask, and runs play, pause and skip. It doesn’t change anything you didn’t click.</p></details>
       <details><summary>Does removing a song delete it from my library?</summary><p>No. It only takes the song out of that one playlist; it stays in your library and in your other playlists. You click Remove twice, so a stray click can’t do it.</p></details>
     </div>
@@ -693,7 +803,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   }
 
   // ---------- Desktop chrome shared by every screen: menu bar, notch, desktop icons, dock ----------
-  const MENUS = { Music: 'File Edit Song View Controls Window Help', Finder: 'File Edit View Go Window Help', Draft: 'File Edit Format View Window Help' };
+  const MENUS = { Playlisted: 'File Edit Window Help', Music: 'File Edit Song View Controls Window Help', Finder: 'File Edit View Go Window Help', Draft: 'File Edit Format View Window Help' };
   const ICON = {
     battery: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2.5" y="7" width="17" height="10" rx="3"/><rect x="4.5" y="9" width="10" height="6" rx="1.5" fill="#fff" stroke="none"/><path d="M21.5 10.5v3" stroke-linecap="round"/></svg>',
     wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.4a4 4 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="#fff"/></svg>',
@@ -1036,6 +1146,20 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   if (shotName === 'states') {
     const [a, b, c] = document.querySelectorAll('#shotStates .isl');
     new Island(a).song(SONGS.ms3); new Island(b).song(SONGS.pl); new Island(c).song(SONGS.pl).mode('peek');
+  }
+
+  // Tidy Library: the two-step button keeps one copy, then the card resets.
+  new Island(document.getElementById('islTidy')).song(SONGS.od);
+  const tidyCard = document.getElementById('tidyCard'), two = tidyCard.querySelector('.two');
+  const T = runner();
+  if (!still) {
+    T.start(async t => { for (;;) {
+      two.className = 'two'; two.textContent = 'Keep this one'; tidyCard.classList.remove('gone'); await T.wait(2200, t);
+      two.classList.add('sure'); two.textContent = 'Remove 1 copy'; await T.wait(1600, t);
+      two.className = 'two done'; two.textContent = '✓ Kept 1, removed 1'; await T.wait(1800, t);
+      tidyCard.classList.add('gone'); await T.wait(1400, t);
+    } });
+    watch(tidyCard, T);
   }
 
   // Dark / light switch on the player shot.

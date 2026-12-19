@@ -46,7 +46,7 @@ struct WelcomeView: View {
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("You can switch later from the ⋯ menu.")
+            Text("You can switch later in ⋯ › Settings.")
                 .font(.system(size: 11)).foregroundStyle(.tertiary)
             HStack {
                 Spacer()

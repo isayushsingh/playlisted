@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model = Model()
     lazy var notch = NotchController(model: model)
     lazy var discs = DiscController(model: model)
-    lazy var tidy = TidyController(model: model)
+    lazy var window = AppWindowController(model: model) { [weak self] in self?.discs.history.entries ?? [] }
     var host: NSHostingController<RootView>!
     var bag: AnyCancellable?
     var clickMonitor: Any?
@@ -63,12 +63,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self.notch.collapse()
             self.discs.open()
         }
-        model.onTidy = { [weak self] in
+        model.onWindow = { [weak self] section in
             guard let self else { return }
             if self.panel.isVisible { self.hide() }
             self.notch.collapse()
-            self.tidy.show()
+            self.window.show(section)
         }
+        NSApp.mainMenu = mainMenu()
         model.applyArt(nil)
         updateBar()
         if model.displayMode == nil {
@@ -79,6 +80,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             model.start()
         }
     }
+
+    /// The app's menus. Only seen while the Playlisted window is open (the app has a Dock icon then);
+    /// they also give ⌘Q, ⌘W and copy / paste in the window's search fields.
+    func mainMenu() -> NSMenu {
+        let bar = NSMenu()
+        func menu(_ title: String, _ items: [NSMenuItem]) {
+            let m = NSMenu(title: title)
+            items.forEach(m.addItem)
+            let top = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            top.submenu = m
+            bar.addItem(top)
+        }
+        func item(_ title: String, _ action: Selector?, _ key: String = "", target: AnyObject? = nil) -> NSMenuItem {
+            let it = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            it.target = target
+            return it
+        }
+        menu("Playlisted", [
+            item("About Playlisted", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            .separator(),
+            item("Settings…", #selector(openSettings), ",", target: self),
+            .separator(),
+            item("Hide Playlisted", #selector(NSApplication.hide(_:)), "h"),
+            item("Quit Playlisted", #selector(NSApplication.terminate(_:)), "q"),
+        ])
+        menu("Edit", [
+            item("Undo", Selector(("undo:")), "z"),
+            item("Redo", Selector(("redo:")), "Z"),
+            .separator(),
+            item("Cut", #selector(NSText.cut(_:)), "x"),
+            item("Copy", #selector(NSText.copy(_:)), "c"),
+            item("Paste", #selector(NSText.paste(_:)), "v"),
+            item("Select All", #selector(NSText.selectAll(_:)), "a"),
+        ])
+        menu("Window", [
+            item("Close", #selector(NSWindow.performClose(_:)), "w"),
+            item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
+        ])
+        return bar
+    }
+
+    @objc func openSettings() { window.show(.settings) }
 
     /// Island when chosen (around the real notch, or a pretend one on screens without it);
     /// otherwise the menu-bar icon.

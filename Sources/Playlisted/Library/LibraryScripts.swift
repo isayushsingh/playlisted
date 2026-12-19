@@ -29,8 +29,16 @@ tell application "Music"
     set ar to artist of every track of L
     set al to album of every track of L
     set aa to album artist of every track of L
+    set fv to favorited of every track of L
+    set tn to track number of every track of L
+    set dn to disc number of every track of L
+    set fids to persistent ID of every file track of L
+    set flocs to location of every file track of L
 end tell
 set acc to {}
+repeat with i from 1 to count of fids
+    if item i of flocs is not missing value then set end of acc to "D" & tab & (item i of fids)
+end repeat
 repeat with i from 1 to count of ids
     set p to ""
     try
@@ -40,7 +48,7 @@ repeat with i from 1 to count of ids
     try
         set d to (item i of da) as «class isot» as string
     end try
-    set end of acc to "L" & tab & (item i of ids) & tab & ((item i of cls) as text) & tab & ((item i of cs) as text) & tab & ((item i of pc) as text) & tab & p & tab & d & tab & (item i of nm) & tab & (item i of ar) & tab & (item i of al) & tab & (item i of aa)
+    set end of acc to "L" & tab & (item i of ids) & tab & ((item i of cls) as text) & tab & ((item i of cs) as text) & tab & ((item i of pc) as text) & tab & p & tab & d & tab & (item i of nm) & tab & (item i of ar) & tab & (item i of al) & tab & (item i of aa) & tab & ((item i of fv) as text) & tab & ((item i of tn) as text) & tab & ((item i of dn) as text)
 end repeat
 set AppleScript's text item delimiters to linefeed
 return acc as text
@@ -284,6 +292,35 @@ func resumeScript(playlistID: String, index: Int, title: String) -> String {
         end if
         if t is missing value then set t to track \(max(1, index)) of p
         play t
+    end tell
+    """
+}
+
+/// Adds a library song to a playlist (the window's Artists and History sections); "already" if
+/// the playlist has it. 9010 = the song left the library, 9003 = no such playlist.
+func addLibraryTrackScript(trackID: String, playlist: String) -> String {
+    """
+    tell application "Music"
+        set found to (every track of library playlist 1 whose persistent ID is \(asLiteral(trackID)))
+        if (count of found) = 0 then error "gone" number 9010
+        set ps to (every user playlist whose name is \(asLiteral(playlist)) and smart is false)
+        if (count of ps) = 0 then error "no playlist" number 9003
+        set p to item 1 of ps
+        if (count of (every track of p whose persistent ID is \(asLiteral(trackID)))) > 0 then return "already"
+        duplicate (item 1 of found) to p
+        return "ok"
+    end tell
+    """
+}
+
+/// Brings Music forward with a library song selected.
+func revealTrackScript(trackID: String) -> String {
+    """
+    tell application "Music"
+        set found to (every track of library playlist 1 whose persistent ID is \(asLiteral(trackID)))
+        if (count of found) = 0 then error "gone" number 9010
+        activate
+        reveal (item 1 of found)
     end tell
     """
 }

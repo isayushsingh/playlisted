@@ -79,6 +79,25 @@ final class Model: ObservableObject {
     /// A library tool is working ("Keeping one copy…"), or what it last did / why it failed.
     @Published var tidyBusy: String?
     @Published var tidyMessage: String?
+    /// Music's playlist folders, shown as groups; which group each playlist is in (name → folder
+    /// ID) and each playlist's persistent ID (name → ID).
+    @Published var folders: [PlaylistFolder] = []
+    @Published var playlistFolder: [String: String] = [:]
+    var playlistIDs: [String: String] = [:]
+    /// Songs that left your playlists because their library copy was deleted.
+    @Published var removedSongs: [RemovedSong] = loadJSON("removed-songs.json") ?? []
+    /// Album names Music changed (re-matched a song to another release).
+    @Published var albumChanges: [AlbumChange] = loadJSON("album-changes.json") ?? []
+    var albumSnapshot: [String: String] = loadJSON("album-snapshot.json") ?? [:]
+    /// Artists and genres to skip in radio, autoplay and recommendations.
+    @Published var skipRules: SkipRules = loadJSON("skip-rules.json") ?? SkipRules() {
+        didSet { saveJSON(skipRules, "skip-rules.json") }
+    }
+    @Published var nowGenre = ""
+    /// "Skipped …" after the skip list skipped a song, with Undo.
+    @Published var skipNote: SkipNote?
+    var skippedFor: String?
+    var allowOnce: String?
     /// Where the UI lives; nil until chosen on the welcome screen.
     @Published var displayMode: DisplayMode? = UserDefaults.standard.string(forKey: "displayMode").flatMap(DisplayMode.init) {
         didSet { UserDefaults.standard.set(displayMode?.rawValue, forKey: "displayMode") }
@@ -104,8 +123,8 @@ final class Model: ObservableObject {
     var refreshPending = false
     /// Opens the full-screen player (set by the app delegate).
     var onFullScreen: (() -> Void)?
-    /// Opens the Tidy Library window (set by the app delegate).
-    var onTidy: (() -> Void)?
+    /// Opens the Playlisted window, on a section if given (set by the app delegate).
+    var onWindow: ((WindowSection?) -> Void)?
     var creditsFor: String?
     var creditsCache: [String: Credits] = [:]
     /// Where the previous song was playing from (for "back to where you were").
@@ -123,8 +142,9 @@ final class Model: ObservableObject {
             let total = (n.userInfo?["Total Time"] as? NSNumber)?.doubleValue
             let id = persistentIDString(n.userInfo?["PersistentID"])
             let composer = n.userInfo?["Composer"] as? String
+            let genre = n.userInfo?["Genre"] as? String
             MainActor.assumeIsolated {
-                self?.handlePlayer(state: state, name: name, artist: artist, album: album, total: total, id: id, composer: composer)
+                self?.handlePlayer(state: state, name: name, artist: artist, album: album, total: total, id: id, composer: composer, genre: genre)
             }
         }
         // Music doesn't announce playlist edits, so re-index whenever the user leaves Music:
@@ -160,10 +180,10 @@ final class Model: ObservableObject {
     }
 
     func handlePlayer(state: String?, name: String?, artist: String?, album: String? = nil, total: Double?, id: String?,
-                      composer: String? = nil) {
+                      composer: String? = nil, genre: String? = nil) {
         if state == "Stopped" {
             nowTitle = nil; nowArtist = ""; nowAlbum = ""; nowID = nil; inLibrary = nil; applyArt(nil)
-            nowComposer = ""; credits = nil
+            nowComposer = ""; credits = nil; nowGenre = ""
             isPlaying = false; basePosition = 0; duration = 0
         } else {
             if let name {
@@ -174,6 +194,7 @@ final class Model: ObservableObject {
                 // Music's notification has no track ID on recent macOS: ask once per song.
                 if let id { nowID = id } else if changed { nowID = nil; readCurrentID(expected: name) }
                 if let composer { nowComposer = composer } else if changed { nowComposer = "" }
+                if let genre { nowGenre = genre } else if changed { nowGenre = "" }
                 if changed { inLibrary = nil; checkLibrary(); credits = nil; readPlayContext() }
             }
             if let total, total > 0 { duration = total / 1000 }
@@ -362,17 +383,24 @@ final class Model: ObservableObject {
             var list: [Song] = []
             var names: [String] = []
             var smart = Set<String>()
+            var folders: [PlaylistFolder] = []
+            var inFolder: [String: String] = [:]
+            var ids: [String: String] = [:]
             if r.ok {
                 var nameOf: [String: String] = [:]   // playlist id → name (track lines carry the id)
                 for line in r.out.split(separator: "\n", omittingEmptySubsequences: true) {
                     let f = line.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).map(String.init)
-                    if f.count == 3, f[0] == "S" {
+                    if f.count == 4, f[0] == "F" {
+                        folders.append(PlaylistFolder(id: f[1], name: f[3], parentID: f[2]))
+                    } else if f.count >= 3, f[0] == "S" {
                         nameOf[f[1]] = f[2]
                         smart.insert(f[2])
-                    } else if f.count == 3, f[0] == "P" {
+                    } else if f.count >= 3, f[0] == "P", f[2] != albumShuffleName {
                         nameOf[f[1]] = f[2]
+                        ids[f[2]] = f[1]
+                        if f.count == 4, !f[3].isEmpty { inFolder[f[2]] = f[3] }
                         if !names.contains(f[2]) { names.append(f[2]) }
-                    } else if f.count == 6, f[0] == "T" {
+                    } else if f.count == 6, f[0] == "T", nameOf[f[1]] != nil {
                         list.append(Song(id: f[2], title: f[4], artist: f[5], playlist: nameOf[f[1]] ?? "",
                                          playlistID: f[1], added: parseLocalISO(f[3]),
                                          tkey: titleKey(f[4]), akeys: artistKeys(f[5])))
@@ -392,10 +420,15 @@ final class Model: ObservableObject {
             let lib = r.ok ? osa(libraryTracksScript) : nil
             let tracks = lib.flatMap { $0.ok ? parseLibrary($0.out) : nil }
             DispatchQueue.main.async {
+                let oldSongs = self.songs, oldLibrary = self.library
                 if let tracks { self.setLibrary(tracks) }
                 if r.ok {
                     self.addedLog = log
                     self.index(list)
+                    self.folders = folders.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                    self.playlistFolder = inFolder
+                    self.playlistIDs = ids
+                    if let tracks { self.afterScan(oldSongs: oldSongs, oldLibrary: oldLibrary, tracks: tracks, playlists: names) }
                     self.allPlaylists = names
                     self.smartPlaylists = smart.subtracting(names)
                     self.uniqueCount = unique
@@ -428,6 +461,7 @@ final class Model: ObservableObject {
             DispatchQueue.main.async {
                 guard r.ok, self.nowTitle == title, self.nowArtist == artist else { return }
                 self.inLibrary = r.out == "1"
+                self.maybeSkip()
             }
         }
     }

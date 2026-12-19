@@ -8,8 +8,8 @@
 <h1 align="center">Playlisted</h1>
 
 <p align="center">
-  <b>Already saved that song? Know instantly.</b><br>
-  A Dynamic Island for Apple Music in your Mac's notch (it brings its own on Macs and monitors without one, or lives in the menu bar) that shows which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add it to a playlist in one click, sing along with live lyrics, or open a full-screen player where your songs line up as CDs.
+  <b>The Apple Music companion that lives in your Mac's notch.</b><br>
+  Know instantly which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add or remove it in one click, sing along with live lyrics, watch your songs line up as CDs in a full-screen player, and open a window to fix what Music makes hard: duplicate copies, split albums, greyed-out songs. No notch? It brings its own, or lives in the menu bar.
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 
 You're listening to a public playlist, you hear a song you love, and you can't remember if it's already in one of your playlists. In Apple Music the only way to find out is to try adding it, or to dig through the Songs list and right-click, which doesn't work at all for songs that aren't in your library.
 
-Playlisted answers that question from the top of your screen, all the time.
+Playlisted answers that question from the top of your screen, all the time. And because it's already there, it fixes the other small things Music gets wrong: songs saved twice, albums split in two, songs that went grey, a playlist lost to an accidental click.
 
 ## Features
 
@@ -47,7 +47,7 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 - **Pinned playlists:** right-click a playlist in the Add list and choose **Pin to Top** (up to 6, in your order). They come first in the Add list, and a ▶ on hover plays them. With nothing playing, the island lists them so you can start one.
 - **Back to where you were:** clicked a song by accident and lost your playlist? Until the next song starts (at most 30 seconds) the island offers **Back to** *that playlist*, starting again at the song you were on; ✕ dismisses it.
 - **Greyed-out song?** If your library copy won't play and you play the song from search, the island offers **Replace**: the working version goes into your library and into your playlists in the same places, and the broken copy goes. It syncs, so your iPhone is fixed too.
-- **Credits:** ⓘ next to the title shows who wrote the song (from Music). Turn on ⋯ › **Song Credits** for producers, engineers and players from MusicBrainz.
+- **Credits:** ⓘ next to the title shows who wrote the song (from Music). Turn on **Song credits** in Settings for producers, engineers and players from MusicBrainz.
 - Click the title to **show the song in Music**.
 
 <p align="center">
@@ -80,7 +80,7 @@ Tap the lyrics button next to the song title (or **⋯ › Show Lyrics**) and a 
 
 ### Or keep it in the menu bar
 
-Prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Show in**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list.
+Prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Settings…**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list.
 
 <p align="center">
   <img src="docs/assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips" width="460">
@@ -103,13 +103,27 @@ The right-hand column shows the title, artist, album, which of your playlists al
   </picture>
 </p>
 
-### Tidy Library
+### The Playlisted window
 
-⋯ › **Tidy Library…** opens a window for the things Music makes hard to clean up:
+The notch is for the song that's playing. For everything else there's a window: ⋯ › **Open Playlisted…** (or **Tidy Library…**, **Artists…**, **Settings…**). While it's open Playlisted shows in the Dock and the app switcher; close it and it goes back to being just the notch.
+
+- **Artists:** every artist in your library, including the ones who are only *featured* (Music files "Drake feat. Rihanna" under Drake only). Pick one to see all their songs by album, **search within the artist** (handy for someone with 60 albums), or filter to their **favourites** (the songs you've hearted), the ones in your playlists, or the ones on this Mac. Play a song, add it to a playlist, or show it in Music.
+- **Playlists and groups:** every playlist with its size. Pin the ones you use most (they come first in the notch's Add list and play with one click). Too many playlists? Put them in **groups**: ⋯ › New Group on a playlist makes a playlist folder in Music, and a group plays or shuffles as one big mix. (Taking a playlist out of a group is a drag in Music's sidebar: Music doesn't let apps do that.)
+- **Shuffle by album:** iTunes could, Apple Music can't. Shuffle albums on any playlist, group or artist, or ⋯ › **Shuffle Albums** for 25 random albums from your library: whole albums in random order, each one start to finish. Playlisted puts them in a playlist called *Shuffled by Album* (rewritten each time, left out of everything else) and plays it with Shuffle off.
+- **On this Mac:** the albums and playlists that really are downloaded and play offline, not Music's "recently downloaded" list (which keeps things you've since removed).
+- **History:** the last songs you played, including streamed ones. Play a library song again, see which playlists have it, or add it to one: handy when a song from radio was good and it's already gone.
+- **Settings:** where to show Playlisted (notch or menu bar), Open at Login, lyrics, smart playlists, song credits, the skip list, and a shortcut to Music's Automation permission.
+- **Skip list:** Music can't block an artist or a genre, and "Suggest less" barely helps. Add artists or genres (or ⋯ › **Never Play** *artist* while one is playing) and Playlisted skips their songs the moment they start, by default only songs that aren't in your library (radio, autoplay, recommendations). The notch says what it skipped, with **Undo**.
+
+#### Tidy Library
+
+The window's Library section is for the things Music makes hard to clean up:
 
 - **Same song, several copies:** the same song on an album, a single, a deluxe edition… Pick the copy to keep (it suggests one: the copy in your playlists, an album copy over a single, the most played). It takes the other copies' places in your playlists, gets their play counts and last-played date (so smart playlists like "not played in a month" keep working), and the others are removed. A filter shows just the **singles that are now on an album**.
 - **Split albums:** an album whose songs ended up under two editions (*1989* and *1989 (Deluxe Edition)*). Merge renames the album on the smaller part so they sit together.
 - **Won't play:** songs greyed out in Music, with the playlists they're in and how to replace them.
+- **Removed songs:** deleting a song from your library silently takes it out of every playlist too. Playlisted notes which playlists it was in; play the song again and **Put back** (in the window or the notch) adds it back to all of them.
+- **Changed by Music:** Music sometimes re-matches a song to another release, and your album ends up split again. Playlisted compares album names with the last check, lists what Music changed, and **Undo** puts the old album name back. (Music can't be told to stop re-matching, and the audio stays the version it picked.)
 
 Every change says what it will do and asks twice.
 
@@ -117,11 +131,11 @@ Every change says what it will do and asks twice.
 
 - **Works for any source:** Top 100, radio, autoplay, friends' playlists. Songs from your library are matched exactly by Music's track ID; streamed songs by title and artist.
 - **Collaborative playlists count:** whether you created them or joined a friend's.
-- **Smart playlists, if you want them:** ⋯ › Include Smart Playlists (off by default). Music's built-in ones, like the whole-library "Music" playlist, are always skipped.
+- **Smart playlists, if you want them:** turn on **Include smart playlists** in Settings (off by default). Music's built-in ones, like the whole-library "Music" playlist, are always skipped.
 - **Smart matching:** ignores `(feat. …)`, `- Remastered`, punctuation and accents, and matches if any artist overlaps. Live, acoustic, remix, instrumental and sped-up versions count as different songs.
 - **Themed by the album:** a dark, calm island with a soft glow around the artwork; the artist name and progress bar take on the album's colour.
 - **Up to date:** your playlists are re-read whenever you switch away from Music, so a song you just added shows up within seconds.
-- **Light on your Mac:** native Swift, no polling while closed (except a position check every few seconds while lyrics are on), and an **Open at Login** toggle.
+- **Light on your Mac:** native Swift, no polling while closed (except a position check every few seconds while lyrics are on), and an **Open at Login** switch in Settings.
 
 ## Install
 
@@ -141,9 +155,9 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
 
 This builds the app on your Mac, copies it to `~/Applications`, and starts it. On first launch:
 
-1. Choose **Dynamic Island** or **Menu Bar**. You can switch later from the ⋯ menu.
+1. Choose **Dynamic Island** or **Menu Bar**. You can switch later in Settings (⋯ › Settings…).
 2. When macOS asks whether **Playlisted** may control **Music**, click **Allow**. That's how it reads your playlists and controls playback.
-3. Optional: turn on **⋯ › Open at Login** and **⋯ › Show Lyrics**.
+3. Optional: turn on **Open at Login** in Settings and **⋯ › Show Lyrics**.
 
 ### Or download the app
 
@@ -209,7 +223,8 @@ Sources/Playlisted
 ├── Notch/NotchController.swift   the island window: hover, peek, keyboard focus
 ├── Model.swift              state, playlist index, playback sync, lyrics loading
 ├── Model+Add.swift          add to / remove from a playlist + error messages
-├── Model+Theme.swift        colours from artwork, settings menu
+├── Model+Theme.swift        colours from artwork, the ⋯ menu
+├── Model+Window.swift       what the window does: add a library song, play it, show it in Music
 ├── Model+Library.swift      library tools: keep one copy, merge a split album, replace a broken song
 ├── Model+Extras.swift       pinned playlists, quick play, show in Music, back to where you were, credits
 ├── Credits.swift            songwriters from Music, MusicBrainz credits
@@ -220,7 +235,8 @@ Sources/Playlisted
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
 ├── Network.swift            the app's only HTTP helper (artwork, lyrics, credits)
-├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript), TidyWindow
+├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript)
+├── Window/                  the Playlisted window: AppWindow (sidebar, page), Editorial (its look), ArtStore (covers read from Music, cached), LibrarySection (Tidy Library), BrowsePanes (Artists, Playlists, On This Mac, History, Settings)
 ├── Discs/                   full-screen player: DiscScene (the CDs, the row, song history), DiscController (the window)
 └── Views/                   NotchView, IslandWide, PanelPlayer, DiscScreen, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
 ```
@@ -238,7 +254,7 @@ No accounts, no analytics. It saves only two things on your Mac: a small file of
 ## Limitations
 
 - Apple Music on macOS only (Spotify's API no longer allows this for small apps).
-- Playlist folders and playlists you follow from Apple Music (like Today's Hits) are skipped, so listening to one doesn't make every song look saved. Smart playlists are skipped too unless you turn on ⋯ › Include Smart Playlists.
+- Playlist folders and playlists you follow from Apple Music (like Today's Hits) are skipped, so listening to one doesn't make every song look saved. Smart playlists are skipped too unless you turn on Include smart playlists in Settings.
 - Streamed songs are matched by title and artist, so two different songs with the same title by the same artist look the same.
 - Dates added are exact for songs added while Playlisted is running; earlier ones show when the song joined your library.
 - If two playlists share a name, adding goes to the first one.

@@ -52,6 +52,18 @@ func libraryScript(includeSmart: Bool = false) -> String {
     """
 tell application "Music"
     set acc to {}
+    -- Folders (shown as groups): F, id, parent folder id or "", name.
+    set fl to (get every folder playlist)
+    set hasFolders to (count of fl) > 0
+    repeat with f in fl
+        try
+            set fp to ""
+            try
+                set fp to persistent ID of parent of f
+            end try
+            set end of acc to "F" & tab & (persistent ID of f) & tab & fp & tab & (name of f)
+        end try
+    end repeat
     repeat with p in (get every user playlist)
         try
             set sm to smart of p
@@ -63,7 +75,13 @@ tell application "Music"
                 set pp to persistent ID of p
                 set tag to "P"
                 if sm then set tag to "S"
-                set end of acc to tag & tab & pp & tab & (name of p)
+                set par to ""
+                if hasFolders then
+                    try
+                        set par to persistent ID of parent of p
+                    end try
+                end if
+                set end of acc to tag & tab & pp & tab & (name of p) & tab & par
                 set ns to name of every track of p
                 set ars to artist of every track of p
                 set ids to persistent ID of every track of p
