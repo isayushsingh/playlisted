@@ -1,6 +1,6 @@
 APP := build/Playlisted.app
 
-.PHONY: build run install uninstall clean test test-live
+.PHONY: build run install uninstall clean test test-live downloads
 
 build:
 	./scripts/build-app.sh
@@ -22,6 +22,10 @@ test:
 # Also read (never change) your real Music library. Needs Music open and Automation permission.
 test-live:
 	PLAYLISTED_LIVE_TESTS=1 swift test
+
+# How many times the release zips were downloaded, and recent git clones (needs the gh CLI).
+downloads:
+	./scripts/downloads.sh
 
 clean:
 	rm -rf .build build

@@ -21,6 +21,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/isayushsingh/playlisted/releases/latest"><img src="https://img.shields.io/github/downloads/isayushsingh/playlisted/total?label=downloads&color=2D88FF" alt="Downloads"></a>
+  <a href="https://github.com/isayushsingh/playlisted/releases/latest"><img src="https://img.shields.io/github/v/release/isayushsingh/playlisted?label=version&color=111111" alt="Latest version"></a>
+</p>
+
+<p align="center">
   <img src="docs/assets/hero.png" alt="A MacBook playing music: Playlisted open in the notch with the three playlists that have the song, and the Playlisted window behind Music showing an artist page">
 </p>
 

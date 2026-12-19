@@ -800,7 +800,7 @@
   <div class="wrap">
     <div class="get">
       <div>
-        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.9</span>
+        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.9<span id="dlCount" hidden></span></span>
         <h2>Free and<em>open source.</em></h2>
         <p>No account, no subscription, no ads. macOS 13 Ventura or later.</p>
       </div>
@@ -1260,6 +1260,14 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     if (b.dataset.page) wsPage = b.dataset.page; else wsTheme = b.dataset.theme;
     wsShow();
   }));
+
+  // Live download count on the download card: every release zip, from GitHub (hidden if it can't be read).
+  if (!shotName) fetch('https://api.github.com/repos/isayushsingh/playlisted/releases?per_page=100')
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(rs => {
+      const n = rs.reduce((s, r) => s + r.assets.reduce((a, x) => a + x.download_count, 0), 0);
+      if (n > 0) { const el = document.getElementById('dlCount'); el.textContent = `· ${n.toLocaleString('en')} download${n === 1 ? '' : 's'}`; el.hidden = false; }
+    }).catch(() => {});
 
   // Dark / light switch on the player shot.
   const shot = document.getElementById('playerShot'), shotImg = shot.querySelector('img');
