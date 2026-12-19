@@ -315,44 +315,43 @@
   .note { position: absolute; right: 228px; top: 46px; font: 500 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: #fff;
           background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 8px; z-index: 5; }
 
-  /* Tidy Library window (dark, like the app's) */
-  .win.tidy { background: #131314; color: #fff; }
-  .win.tidy .tb { border-bottom: 0; height: 44px; }
-  .tbody { padding: 0 34px; }
-  .win.tidy { display: flex; }
-  .win.tidy .tb { position: absolute; left: 0; top: 0; width: 210px; }
-  .wside { width: 210px; flex: none; background: #1c1c1e; padding: 52px 12px 0; font-size: 13px; color: rgba(255,255,255,.82); }
-  .wside h6 { margin: 14px 10px 6px; font: 600 11px var(--sans, inherit); color: rgba(255,255,255,.4); }
-  .wside > div { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 7px; }
-  .wside > div.on { background: rgba(255,255,255,.12); color: #fff; }
-  .wside > div i { width: 15px; text-align: center; font-style: normal; color: var(--blue, #2D88FF); }
-  .wside > div small { margin-left: auto; font-size: 11.5px; color: rgba(255,255,255,.45); }
-  .wmain { flex: 1; min-width: 0; padding-top: 40px; }
-  .thead { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 16px; }
-  .thead b { font: 800 26px var(--display); letter-spacing: -.03em; }
-  .thead .again { font-size: 13px; color: rgba(255,255,255,.6); background: rgba(255,255,255,.08); padding: 5px 11px; border-radius: 8px; }
-  .seg { display: flex; padding: 3px; border-radius: 9px; background: rgba(255,255,255,.07); font-size: 13px; }
-  .seg span { flex: 1; text-align: center; padding: 6px 8px; border-radius: 7px; color: rgba(255,255,255,.7); }
-  .seg span.on { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
-  .feat .expl { font-size: 12.5px; color: rgba(255,255,255,.5); margin: 14px 0; line-height: 1.5; max-width: none; text-align: left; }
-  .tcard { background: rgba(255,255,255,.06); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; transition: opacity .4s, transform .4s var(--ease); }
-  .tcard.dim { opacity: .55; }
-  .tcard.gone { opacity: 0; transform: translateY(-8px); }
-  .th { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
-  .th b { font-size: 14.5px; } .th span { font-size: 13px; color: rgba(255,255,255,.55); }
-  .th em { margin-left: auto; font: 700 10.5px var(--sans); color: #ffb366; background: rgba(255,158,64,.16); padding: 3px 8px; border-radius: 999px; }
-  .th small { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.4); } .th b + span + small { margin-left: auto; }
-  .crow { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; }
-  .crow.on { background: rgba(45,136,255,.16); }
-  .crow i { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); flex: none; }
-  .crow.on i { box-shadow: inset 0 0 0 4.5px var(--blue); }
-  .crow b { display: block; font-size: 13.5px; font-weight: 600; } .crow span { font-size: 12px; color: rgba(255,255,255,.5); }
-  .crow small { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--blue-hi); }
-  .tf { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
-  .tf span { font-size: 11.5px; color: rgba(255,255,255,.45); line-height: 1.45; flex: 1; }
-  .tf .two { font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.14); padding: 7px 14px; border-radius: 9px; white-space: nowrap; transition: background .2s; }
-  .tf .two.sure { background: #ff453a; }
-  .tf .two.done { background: #1f9d55; }
+  /* The Playlisted window (editorial, like the app's 1.8 window) */
+  .win.ed { --ink: #141414; --sub: rgba(20,20,20,.58); --faint: rgba(20,20,20,.34); --rule: rgba(20,20,20,.12);
+            background: #F4F3EE; color: var(--ink); display: flex; }
+  .win.ed .tb { position: absolute; left: 0; top: 0; height: 40px; border: 0; background: none; padding: 0 16px; display: flex; align-items: center; }
+  .ed .eside { width: 200px; flex: none; padding: 58px 20px 0; border-right: 1px solid var(--rule); }
+  .ed .logo { display: flex; align-items: center; gap: 8px; font: 800 19px var(--display); letter-spacing: -.04em; margin-bottom: 24px; }
+  .ed .logo img { width: 20px; height: 20px; border-radius: 5px; }
+  .ed .eside h6, .ed .mono { font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 0; }
+  .ed .eside h6 { margin: 16px 0 6px; }
+  .ed .eside div { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--sub); padding: 5px 8px; margin: 0 -8px; border-radius: 6px; }
+  .ed .eside div b { font: 500 9.5px var(--mono); color: var(--faint); width: 16px; }
+  .ed .eside div small { margin-left: auto; font: 10px var(--mono); color: var(--faint); }
+  .ed .eside div.on { background: rgba(20,20,20,.07); color: var(--ink); font-weight: 600; } .ed .eside div.on b { color: var(--blue); }
+  .ed .emain { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+  .ed .hero { display: flex; align-items: center; height: 300px; }
+  .ed .vinyl { width: 300px; height: 300px; flex: none; margin-left: -150px; border-radius: 50%; position: relative;
+               background: repeating-radial-gradient(circle, #121212 0 2px, #1c1c1c 2px 3px); box-shadow: 0 18px 40px rgba(0,0,0,.28); }
+  .ed .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent, rgba(255,255,255,.1) 8%, transparent 18%, transparent 50%, rgba(255,255,255,.08) 58%, transparent 68%); }
+  .ed .vinyl .art { position: absolute; inset: 31%; border-radius: 50%; animation: spin 14s linear infinite; }
+  .ed .vinyl .art::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #F4F3EE; }
+  .ed .vinyl span { position: absolute; left: 71%; top: 48%; font: 500 8px var(--mono); color: #fff; letter-spacing: .04em; white-space: nowrap; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ed .vinyl .art { animation: none; } }
+  .ed .who { padding-left: 34px; }
+  .ed .who .mono.k { color: var(--blue); }
+  .ed .who h5 { font: 800 84px/0.9 var(--display); font-stretch: condensed; letter-spacing: -.045em; margin: 10px 0 14px; text-transform: uppercase; }
+  .ed .ink { display: inline-block; margin-top: 18px; font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+             background: var(--ink); color: #F4F3EE; border-radius: 999px; padding: 9px 16px; }
+  .ed .tabs { display: flex; gap: 22px; margin: 6px 34px 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  .ed .tabs .mono { color: var(--sub); } .ed .tabs .mono.on { color: var(--ink); font-weight: 600; text-decoration: underline 1.5px; text-underline-offset: 7px; }
+  .ed .pop { margin: 18px 34px 0; } .ed .pop > .mono { color: var(--blue); font-weight: 600; }
+  .ed .srow { display: flex; align-items: center; gap: 14px; padding: 8px 10px; margin: 0 -10px; border-radius: 7px; transition: background .25s; }
+  .ed .srow.hl { background: rgba(20,20,20,.05); }
+  .ed .srow > .mono:first-child { width: 20px; }
+  .ed .srow .art { width: 34px; height: 34px; border-radius: 4px; flex: none; }
+  .ed .srow b { display: block; font-size: 13.5px; } .ed .srow b i { color: #ff3b30; font-style: normal; font-size: 11px; }
+  .ed .srow .pl { width: 200px; color: var(--blue); } .ed .srow .n { width: 40px; text-align: right; }
 
   /* What else: a plain grid with black rules */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px solid var(--line); border-left: 1.5px solid var(--line); }
@@ -626,37 +625,46 @@
 
     <article class="feat">
       <span class="lbl">06 — The window</span>
-      <h3>One window for the rest</h3>
-      <p>The single and the album version, an album split in two, songs that won’t play: Tidy Library finds them, and the copy you keep takes the others’ places in your playlists. Plus every artist with search and favourites, playlist groups, what’s really downloaded, the songs you just played, and settings.</p>
+      <h3>One window for your library</h3>
+      <p>New in 1.8. Every artist on a record of their own, with search, favourites and their most played songs. Playlists as covers, in groups. Tidy Library for the single and the album version, albums split in two and songs that won’t play. Plus what’s really downloaded, what you just played, and settings. The notch keeps the controls; the window is for looking around.</p>
       <div class="crop" style="aspect-ratio:1100/560"><div class="fit" data-w="1100" data-h="560">
         <div class="scr" data-app="Playlisted">
-          <div class="win tidy" style="left:236px;top:96px;width:1000px;height:600px">
+          <div class="win ed" style="left:236px;top:96px;width:1000px;height:600px">
             <div class="tb"><div class="lights"><i></i><i></i><i></i></div></div>
-            <div class="wside" aria-hidden="true">
+            <div class="eside" aria-hidden="true">
+              <div class="logo"><img src="assets/icon.png?v=3" alt="">playlisted</div>
               <h6>Library</h6>
-              <div class="on"><i>⧉</i>Several copies<small>3</small></div>
-              <div><i>◫</i>Split albums<small>2</small></div>
-              <div><i>⚠</i>Won’t play<small>1</small></div>
-              <div><i>⇡</i>Removed songs<small>2</small></div>
-              <div><i>⟲</i>Changed by Music</div>
+              <div><b>01</b>Several copies<small>3</small></div>
+              <div><b>02</b>Split albums<small>2</small></div>
+              <div><b>03</b>Won’t play<small>1</small></div>
+              <div><b>04</b>Removed songs<small>2</small></div>
+              <div><b>05</b>Changed by Music</div>
               <h6>Browse</h6>
-              <div><i>♫</i>Artists</div>
-              <div><i>≡</i>Playlists</div>
-              <div><i>⤓</i>On this Mac</div>
-              <div><i>↺</i>History</div>
+              <div class="on"><b>06</b>Artists</div>
+              <div><b>07</b>Playlists</div>
+              <div><b>08</b>On this Mac</div>
+              <div><b>09</b>History</div>
               <h6>&nbsp;</h6>
-              <div><i>⚙</i>Settings</div>
+              <div><b>10</b>Settings</div>
             </div>
-            <div class="wmain tbody">
-              <div class="thead"><b>Several copies</b><span class="again">⟳ Check again</span></div>
-              <p class="expl">The same song on several albums, singles or editions. Keep one: it takes the others’ places in your playlists and their play counts, then the others are removed.</p>
-              <div class="tcard" id="tidyCard">
-                <div class="th"><b>Golden Hour Drive</b><span>Saltwater</span><em>Single + album</em><small>2 copies</small></div>
-                <div class="crow on"><i></i><div><b>Coastlines</b><span>48 plays · in 4 playlists</span></div><small>Suggested</small></div>
-                <div class="crow"><i></i><div><b>Golden Hour Drive - Single</b><span>12 plays · in 2 playlists</span></div></div>
-                <div class="tf"><span>Keeps the copy from “Coastlines”, adds 12 plays to it, puts it in 2 playlists in the others’ places, and removes 1 copy from your library.</span><b class="two">Keep this one</b></div>
+            <div class="emain" aria-hidden="true">
+              <div class="hero">
+                <div class="vinyl"><i class="art a3"></i><span>01.OCEAN DRIVE</span></div>
+                <div class="who">
+                  <span class="mono k">Artist · 2 albums</span>
+                  <h5>Saltwater</h5>
+                  <span class="mono">5 songs · 4 in your playlists · 1 favourite</span><br>
+                  <span class="ink">Shuffle albums</span>
+                </div>
               </div>
-              <div class="tcard dim"><div class="th"><b>Paper Lanterns</b><span>The Velvet Hours</span><small>3 copies</small></div></div>
+              <div class="tabs"><span class="mono on">All</span><span class="mono">Favourites</span><span class="mono">In playlists</span><span class="mono">On this Mac</span></div>
+              <div class="pop" id="edPop">
+                <span class="mono">Popular</span>
+                <div class="srow"><span class="mono">01</span><i class="art a3"></i><div style="flex:1"><b>Ocean Drive</b><span class="mono">Coastlines</span></div><span class="mono pl">road trip mix, gym</span><span class="mono n">48</span></div>
+                <div class="srow"><span class="mono">02</span><i class="art a1"></i><div style="flex:1"><b>Golden Hour Drive <i>♥</i></b><span class="mono">Coastlines</span></div><span class="mono pl">late night drives</span><span class="mono n">31</span></div>
+                <div class="srow"><span class="mono">03</span><i class="art a3"></i><div style="flex:1"><b>Glass Harbour</b><span class="mono">Coastlines</span></div><span class="mono pl">chill vibes only</span><span class="mono n">19</span></div>
+                <div class="srow"><span class="mono">04</span><i class="art a2"></i><div style="flex:1"><b>Low Tide</b><span class="mono">Low Tide - Single</span></div><span class="mono pl">—</span><span class="mono n">8</span></div>
+              </div>
             </div>
           </div>
           <div class="isl" id="islTidy"></div>
@@ -755,7 +763,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     <div><span class="lbl">FAQ</span><h2 style="margin-top:18px">Questions</h2></div>
     <div class="list">
       <details><summary>Is it free?</summary><p>Yes. It’s open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
-      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window with Tidy Library, removed songs, album changes, Artists, playlist groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
+      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window (new in 1.8) with Tidy Library, removed songs, album changes, Artists, playlist groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
       <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. On a MacBook it grows out of the notch. On a Mac without one, or with the lid closed on an external display, it draws a small notch of its own at the top of the screen (or you can keep it in the menu bar). It’s tested on macOS 26; reports from older versions are welcome.</p></details>
       <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source (see above).</p></details>
       <details><summary>Can’t Apple Music already show which playlists have a song?</summary><p>Only for songs in your library, and only from <strong>Songs</strong> view (right-click › Show in Playlist). Songs from radio, autoplay, Top 100 or a friend’s playlist aren’t covered. <a href="apple-music-check-song-in-playlist.html">How to check a song in Apple Music</a> walks through every case.</p></details>
@@ -1148,18 +1156,15 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     new Island(a).song(SONGS.ms3); new Island(b).song(SONGS.pl); new Island(c).song(SONGS.pl).mode('peek');
   }
 
-  // Tidy Library: the two-step button keeps one copy, then the card resets.
+  // The window: an island over it, and the Popular rows light up one by one.
   new Island(document.getElementById('islTidy')).song(SONGS.od);
-  const tidyCard = document.getElementById('tidyCard'), two = tidyCard.querySelector('.two');
+  const popRows = document.querySelectorAll('#edPop .srow');
   const T = runner();
   if (!still) {
-    T.start(async t => { for (;;) {
-      two.className = 'two'; two.textContent = 'Keep this one'; tidyCard.classList.remove('gone'); await T.wait(2200, t);
-      two.classList.add('sure'); two.textContent = 'Remove 1 copy'; await T.wait(1600, t);
-      two.className = 'two done'; two.textContent = '✓ Kept 1, removed 1'; await T.wait(1800, t);
-      tidyCard.classList.add('gone'); await T.wait(1400, t);
+    T.start(async t => { for (let i = 0; ; i = (i + 1) % (popRows.length + 1)) {
+      popRows.forEach((r, j) => r.classList.toggle('hl', j === i)); await T.wait(1300, t);
     } });
-    watch(tidyCard, T);
+    watch(document.getElementById('edPop'), T);
   }
 
   // Dark / light switch on the player shot.
