@@ -9,7 +9,8 @@
 <meta property="og:description" content="Is this song already in one of my playlists? A free macOS app for Apple Music that lives in the notch.">
 <meta property="og:image" content="https://isayushsingh.github.io/playlisted/assets/hero.png">
 <link rel="canonical" href="https://isayushsingh.github.io/playlisted/">
-<link rel="icon" href="assets/icon.png">
+<link rel="icon" type="image/png" href="assets/icon.png?v=3">
+<link rel="apple-touch-icon" href="assets/icon.png?v=3">
 <link rel="preload" href="assets/hills.jpg" as="image">
 <style>
   /* Inter only stands in where Apple's system font isn't available (Windows, Android, Linux). */
@@ -176,6 +177,27 @@
   .steps button.on .bar i { animation: fill var(--dur, 4s) linear forwards; }
   .steps.paused button.on .bar i { animation-play-state: paused; }
   @keyframes fill { to { width: 100%; } }
+  .try { text-align: center; font: 500 12.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--faint); margin: 6px auto 0; padding: 0 20px; }
+  .try b { color: var(--blue-ink); font-weight: 600; }
+  .steps.live button.on { background: transparent; color: var(--muted); } .steps.live button.on .bar { opacity: 0; }
+  /* The hero screen while a visitor drives it */
+  .scr.live .cursor { opacity: 0; }
+  .scr.live .isl[data-mode="expanded"] .exp { pointer-events: auto; }
+  .scr.live .isl .shape { cursor: pointer; }
+  .scr.live .isl[data-mode="expanded"] .shape { cursor: default; }
+  .scr.live .isl .addbtn, .scr.live .isl .list div, .scr.live .isl .ctl svg, .scr.live .isl .art.big, .scr.live .isl .btns i,
+  .scr.live .isl .rows > div, .scr.live .row, .scr.live .fs.on { cursor: pointer; }
+  .scr.live .isl .rows > div:hover { background: rgba(255,255,255,.08); }
+  .scr.live .isl .rows > div:hover small { display: none; } .scr.live .isl .rows > div:hover .acts { display: flex; }
+  .scr.live .isl .acts b:hover { background: rgba(255,255,255,.25); }
+  .scr.live .isl .rows .acts b.rm.sure { width: auto; padding: 0 8px; border-radius: 999px; background: #ff453a; color: #fff; font-size: 11px; }
+  .scr.live .isl .list div:hover:not(.sel) { background: rgba(255,255,255,.08); }
+  .scr.live .isl .ctl svg:hover, .scr.live .isl .art.big:hover { opacity: .8; }
+  .scr.live .row:hover:not(.on) { background: rgba(0,0,0,.05); }
+  .scr.live .fs.on { pointer-events: auto; }
+  .scr.stopped .row.on span:nth-child(1)::before { animation-play-state: paused; }
+  .isl .exp .btns i.on { background: var(--blue); color: #fff; }
+  .isl .exp .btns i.spin1 { animation: spin .7s linear; }
   .caption { text-align: center; color: var(--muted); font-size: 16.5px; margin: 16px auto 0; min-height: 26px; max-width: 640px; padding: 0 20px; }
 
   /* Featured on */
@@ -379,13 +401,22 @@
     .note { display: none; }
     section { padding-top: 110px; }
   }
+  /* Screenshot mode (?shot=…): transparent page, no motion, no floating nav */
+  .shot, .shot body { background: transparent; }
+  .shot nav { display: none; }
+  .shot *, .shot *::before, .shot *::after { transition: none !important; animation: none !important; }
+  .shot .mac { padding-bottom: 40px; }
+  #shotStates { width: 640px; display: grid; gap: 14px; padding: 4px; }
+  #shotStates .crop { margin: 0; aspect-ratio: 640 / 124; border-radius: 16px; }
+  #shotStates .menubar > :not(.r) { visibility: hidden; }
+  #shotStates .scr { left: -436px; }
   @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; animation-duration: 0s !important; } }
 </style>
 </head>
 <body>
 
 <nav aria-label="Main">
-  <a class="brand" href="#"><img src="assets/icon.png" alt="">Playlisted</a>
+  <a class="brand" href="#"><img src="assets/icon.png?v=3" alt="">Playlisted</a>
   <a class="lk" href="#features">Features</a>
   <a class="lk" href="#more">More</a>
   <a class="lk" href="#open-source">Open source</a>
@@ -395,7 +426,7 @@
 
 <header>
   <div class="wrap">
-    <div class="kicker"><img src="assets/icon.png" alt="">A notch app for Apple Music</div>
+    <div class="kicker"><img src="assets/icon.png?v=3" alt="">A notch app for Apple Music</div>
     <h1>Already saved it?<em>Now you’ll know.</em></h1>
     <p class="lede">See which of your playlists already have the song that’s playing. Even from radio, Top 100 or a friend’s playlist. Right in your Mac’s notch.</p>
     <div class="cta">
@@ -407,7 +438,7 @@
 
   <div class="mac" id="demo">
     <div class="lid"><div class="bezel"><div class="screen-box" id="screenBox">
-      <div class="scr" id="screen" data-app="Music" data-icons role="img" aria-label="A Mac playing music: the Playlisted island in the notch shows a song is in 3 playlists, peeks when a new song starts, opens on hover to add it to a playlist, shows lyrics, and opens a full-screen player">
+      <div class="scr" id="screen" data-app="Music" data-icons role="group" aria-label="A playable demo of a Mac playing music. The Playlisted island in the notch shows which playlists have the song; point at it to open it, add the song to a playlist, show lyrics or open the full-screen player">
         <div class="win" style="left:150px;top:118px;width:900px;height:610px">
           <div class="side">
             <div class="lights"><i></i><i></i><i></i></div>
@@ -449,6 +480,7 @@
     <button type="button" data-go="4"><span class="n">05</span>Full screen<span class="bar"><i></i></span></button>
   </div>
   <p class="caption" id="caption" aria-live="polite"></p>
+  <p class="try" id="try"><b>Try it yourself:</b> point at the screen.</p>
 </header>
 
 <div class="featured">
@@ -594,7 +626,7 @@
   <div class="wrap">
     <div class="get">
       <div>
-        <span class="lbl"><img src="assets/icon.png" alt="">Playlisted for Mac · Version 1.6</span>
+        <span class="lbl"><img src="assets/icon.png?v=3" alt="">Playlisted for Mac · Version 1.6</span>
         <h2>Free and<em>open source.</em></h2>
         <p>No account, no subscription, no ads. macOS 13 Ventura or later.</p>
       </div>
@@ -637,7 +669,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
 <footer>
   <div class="wrap">
     <div class="cols">
-      <a class="brand" href="#"><img src="assets/icon.png" alt="">playlisted</a>
+      <a class="brand" href="#"><img src="assets/icon.png?v=3" alt="">playlisted</a>
       <div class="links">
         <div><h6>Product</h6><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/isayushsingh/playlisted/releases/latest">Download</a></div>
         <div><h6>Project</h6><a href="https://github.com/isayushsingh/playlisted">Source code</a><a href="https://github.com/isayushsingh/playlisted/issues">Feedback and bugs</a><a href="https://github.com/isayushsingh/playlisted/releases">Release notes</a></div>
@@ -650,7 +682,15 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
 
 <script>
 (() => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ?shot=hero|states|island|add|lyrics|nonotch freezes one scene for scripts/render-screenshots.py (README and guide images).
+  const shotName = new URLSearchParams(location.search).get('shot');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !!shotName;
+  if (shotName) document.documentElement.classList.add('shot');
+  if (shotName === 'states') {
+    const box = document.createElement('div'); box.id = 'shotStates';
+    box.innerHTML = [0, 1, 2].map(() => '<div class="crop"><div class="fit" data-w="640" data-h="124"><div class="scr" data-app="Music"><div class="isl"></div></div></div></div>').join('');
+    document.body.prepend(box);
+  }
 
   // ---------- Desktop chrome shared by every screen: menu bar, notch, desktop icons, dock ----------
   const MENUS = { Music: 'File Edit Song View Controls Window Help', Finder: 'File Edit View Go Window Help', Draft: 'File Edit Format View Window Help' };
@@ -680,7 +720,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     ['#ff8a80,#ff3b5c', 'M13 9v12a3 3 0 1 1-2-2.8V11l10-2v10a3 3 0 1 1-2-2.8V9'], // music
     ['#b9a4ff,#6d4cf0', 'M8 10h16v13H8zM8 14h16M12 7v5M20 7v5'],              // calendar
   ].map(([g, d]) => `<i style="background:linear-gradient(${g})">${glyph(d)}</i>`).join('')
-    + '<img src="assets/icon.png" alt=""><i class="sep"></i><i style="background:linear-gradient(#a4a4aa,#6e6e74)">' + glyph('M9 10h14l-1.5 14h-11zM7 10h18M13 7h6') + '</i>';
+    + '<img src="assets/icon.png?v=3" alt=""><i class="sep"></i><i style="background:linear-gradient(#a4a4aa,#6e6e74)">' + glyph('M9 10h14l-1.5 14h-11zM7 10h18M13 7h6') + '</i>';
 
   // ---------- Made-up songs ----------
   const SONGS = {
@@ -708,7 +748,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
         <div class="peek"><div><b class="t"></b><span class="a"></span></div><span class="tag"></span></div>
         <div class="lyr"><span></span></div>
         <div class="exp">
-          <div class="top"><span class="tag"></span><span class="btns"><i>⟳</i><i>⋯</i></span></div>
+          <div class="top"><span class="tag"></span><span class="btns"><i class="ref" title="Check again">⟳</i><i class="lyb" title="Lyrics">♪</i></span></div>
           <div class="body">
             <div class="left"><span class="art big"></span>
               <div class="meta"><b class="t"></b><span class="a"></span><div class="prog"><i></i></div>
@@ -741,7 +781,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
       const lib = this.s.lib ?? n > 0, l = this.el.querySelector('.lib');
       l.textContent = lib ? '✓ In library' : '⊕ Not in library'; l.classList.toggle('no', !lib);
       this.el.querySelector('.rows').innerHTML = n
-        ? this.s.saved.map(([p, d]) => `<div><i></i>${p}<small>${d}</small><span class="acts"><b class="rm">⊖</b><b>↗</b></span></div>`).join('')
+        ? this.s.saved.map(([p, d]) => `<div data-p="${p}"><i></i>${p}<small>${d}</small><span class="acts"><b class="rm">⊖</b><b>↗</b></span></div>`).join('')
         : '<span class="none">Not in any of your playlists yet.</span>';
     }
     mode(m) { this.el.dataset.mode = m; return this; }
@@ -751,13 +791,14 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
       this.el.querySelector('.q').textContent = text;
       this.el.querySelector('.ph').style.display = text ? 'none' : '';
       let first = true;
+      const qs = text.toLowerCase().split(/\s+/).filter(Boolean), q0 = qs[0] || '';
       this.list.querySelectorAll('div').forEach(d => {
-        const p = d.dataset.p, hit = !text || p.split(' ').some(w => w.startsWith(text));
+        const p = d.dataset.p, words = p.split(' '), hit = qs.every(q => words.some(w => w.startsWith(q)));
         d.classList.toggle('hide', !hit);
-        d.classList.toggle('sel', hit && !!text && first);
-        if (hit && text) first = false;
-        const i = p.indexOf(text);
-        d.querySelector('.nm').innerHTML = text && i >= 0 ? p.slice(0, i) + '<em>' + text + '</em>' + p.slice(i + text.length) : p;
+        d.classList.toggle('sel', hit && qs.length > 0 && first);
+        if (hit && qs.length) first = false;
+        const i = q0 ? p.indexOf(q0) : -1;
+        d.querySelector('.nm').innerHTML = i >= 0 ? p.slice(0, i) + '<em>' + q0 + '</em>' + p.slice(i + q0.length) : p;
       });
     }
     busy(text) { this.el.querySelector('.bt').textContent = text; this.page('busy'); }
@@ -851,9 +892,118 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   function from(i) {
     R.start(async t => { for (let k = i; ; k = (k + 1) % scenes.length) { showStep(k); await scenes[k].run(t); } });
   }
-  steps.forEach(s => s.addEventListener('click', () => from(+s.dataset.go)));
-  if (still) { play(SONGS.ms); main.mode('expanded'); caption.textContent = scenes[0].label; }
-  else { from(0); watch(document.getElementById('demo'), R, on => stepsBox.classList.toggle('paused', !on)); }
+  steps.forEach(s => s.addEventListener('click', () => { if (live) leaveLive(false); from(+s.dataset.go); }));
+  if (still) { play(shotName ? SONGS.ms3 : SONGS.ms); main.mode('expanded'); caption.textContent = scenes[0].label; }
+  else { from(0); watch(document.getElementById('demo'), R, on => { stepsBox.classList.toggle('paused', !on); if (!on && live) leaveLive(); }); }
+
+  // ---------- Playable: point at the screen and the demo hands over ----------
+  // The story stops, the fake cursor hides, and the island answers the visitor's own pointer and keyboard.
+  // Move away for a few seconds (or scroll past it) and the story starts again.
+  const tryLine = document.getElementById('try');
+  const LIVE = rows.map((r, i) => { const c = r.children; return { t: c[1].textContent, a: c[2].textContent, art: ['a1', 'a2', 'a3'][i % 3], row: i }; });
+  const shelf = { 'Midnight Static': SONGS.ms.saved, 'Ocean Drive': SONGS.od.saved, 'Static Bloom': [['running 5k', '2 weeks ago']],
+                  'Golden Hour Drive': [['road trip mix', 'Aug 2025'], ['sunday reset', 'Yesterday']], 'Low Tide': [['chill vibes only', 'Mar 2025']] };
+  let live = false, cur = 0, lyricsOn = false, playing = true, lyricAt = 0, gen = 0;
+  const timers = {};
+  const later = (k, ms, fn) => { clearTimeout(timers[k]); const g = gen; timers[k] = setTimeout(() => { if (g === gen && live) fn(); }, ms); };
+  const cancel = k => clearTimeout(timers[k]);
+  const base = () => lyricsOn ? 'lyrics' : 'collapsed';
+  const expanded = () => main.el.dataset.mode === 'expanded';
+  const savedOf = t => (shelf[t] = shelf[t] || []);
+  const ppIcon = main.el.querySelector('.ctl svg.pp');
+  const PAUSE = ppIcon.innerHTML, PLAY = '<path d="M7 4.5v15l13-7.5z"/>';
+
+  function playRow(i, peek = true) {
+    cur = (i + LIVE.length) % LIVE.length;
+    const s = LIVE[cur];
+    main.song({ ...s, saved: savedOf(s.t) }); main.s.saved = savedOf(s.t);
+    rows.forEach((r, j) => r.classList.toggle('on', j === cur));
+    if (main.el.dataset.page !== 'main') { main.query(''); main.page('main'); }
+    if (lyricsOn) main.lyric(LYRICS[lyricAt = 0], true);
+    if (peek && !expanded()) { main.mode('peek'); later('peek', 2600, () => { if (!expanded()) main.mode(base()); }); }
+  }
+  function enterLive() {
+    if (live) return;
+    live = true; gen++;
+    R.start(async () => {});                       // stops the story
+    fs.classList.remove('on'); main.hover(-1); main.query(''); main.page('main'); main.mode('collapsed');
+    playing = true; ppIcon.innerHTML = PAUSE; lyricsOn = false; main.el.querySelector('.lyb').classList.remove('on');
+    screen.classList.add('live'); stepsBox.classList.add('live');
+    playRow(cur, false);
+    caption.textContent = 'Point at the notch to open it. Click Add and type a playlist, click a song, or click the artwork.';
+    tryLine.innerHTML = '<b>You’re driving.</b> Move away to replay the demo.';
+  }
+  function leaveLive(restart = true) {
+    if (!live) return;
+    live = false; gen++; Object.values(timers).forEach(clearTimeout);
+    screen.classList.remove('live'); stepsBox.classList.remove('live');
+    fs.classList.remove('on'); main.mode('collapsed').page('main'); main.query('');
+    ppIcon.innerHTML = PAUSE; main.el.querySelector('.lyb').classList.remove('on');
+    tryLine.innerHTML = '<b>Try it yourself:</b> point at the screen.';
+    if (!restart) return;
+    if (still) { play(SONGS.ms); main.mode('expanded'); caption.textContent = scenes[0].label; } else from(0);
+  }
+  function open() { cancel('close'); cancel('peek'); if (!expanded()) main.mode('expanded'); }
+  function close() { main.query(''); main.page('main'); main.mode(base()); }
+
+  screenBox.addEventListener('pointerenter', e => { cancel('leave'); clearTimeout(timers.leave); enterLive(); });
+  screenBox.addEventListener('pointerdown', () => enterLive());
+  screenBox.addEventListener('pointerleave', e => {
+    if (!live || e.pointerType !== 'mouse') return;
+    if (expanded()) later('close', 300, close);
+    clearTimeout(timers.leave); timers.leave = setTimeout(() => leaveLive(), 2500);
+  });
+  main.el.addEventListener('pointerenter', e => { if (!live) return; cancel('close'); if (e.pointerType === 'mouse') later('open', 120, open); });
+  main.el.addEventListener('pointerleave', e => { if (!live) return; cancel('open'); if (e.pointerType === 'mouse') later('close', 450, close); });
+
+  function addTo(name) {
+    const list = main.s.saved;
+    if (list.some(([p]) => p === name)) { main.busy(`Already in ${name}`); later('busy', 1100, () => { main.query(''); main.page('main'); }); return; }
+    main.busy(`Adding to ${name}…`);
+    later('busy', 1000, () => { list.unshift([name, 'Just now']); main.saved(); main.query(''); main.page('main'); });
+  }
+  function removeFrom(name) {
+    main.busy(`Removing from ${name}…`);
+    later('busy', 900, () => { const list = main.s.saved, i = list.findIndex(([p]) => p === name); if (i >= 0) list.splice(i, 1); main.saved(); main.page('main'); });
+  }
+  function reveal(name) {
+    const item = [...screen.querySelectorAll('.win .side > div')].find(d => d.textContent.trim() === name);
+    screen.querySelectorAll('.win .side > div.sel').forEach(d => d.classList.remove('sel'));
+    if (item) { item.classList.add('sel'); later('reveal', 1800, () => item.classList.remove('sel')); }
+  }
+  main.el.addEventListener('click', e => {
+    if (!live) return;
+    const el = e.target;
+    if (!expanded()) { open(); return; }
+    if (el.closest('.addbtn')) { main.query(''); main.page('add'); return; }
+    const pick = el.closest('.list > div'); if (pick) { addTo(pick.dataset.p); return; }
+    const rm = el.closest('.acts b.rm');
+    if (rm) { if (rm.classList.contains('sure')) removeFrom(rm.closest('[data-p]').dataset.p);
+              else { rm.classList.add('sure'); rm.textContent = 'Remove'; } return; }
+    const row = el.closest('.rows > div[data-p]'); if (row) { reveal(row.dataset.p); return; }
+    const ctl = el.closest('.ctl svg');
+    if (ctl) { const k = [...ctl.parentNode.children].indexOf(ctl);
+      if (k === 1) { playing = !playing; ppIcon.innerHTML = playing ? PAUSE : PLAY; screen.classList.toggle('stopped', !playing); }
+      else playRow(cur + (k === 0 ? -1 : 1), false);
+      return; }
+    if (el.closest('.art.big')) { fs.classList.add('on'); main.mode(base()); return; }
+    if (el.closest('.ref')) { const b = el.closest('.ref'); b.classList.remove('spin1'); void b.offsetWidth; b.classList.add('spin1');
+      main.busy('Checking 42 playlists…'); later('busy', 700, () => main.page('main')); return; }
+    if (el.closest('.lyb')) { lyricsOn = !lyricsOn; el.closest('.lyb').classList.toggle('on', lyricsOn); if (lyricsOn) main.lyric(LYRICS[lyricAt = 0], true); return; }
+  });
+  rows.forEach((r, i) => r.addEventListener('click', () => { if (live) playRow(i); }));
+  fs.addEventListener('click', () => { if (live) fs.classList.remove('on'); });
+  setInterval(() => { if (live && lyricsOn && playing && main.el.dataset.mode === 'lyrics') main.lyric(LYRICS[lyricAt = (lyricAt + 1) % LYRICS.length]); }, 2200);
+
+  addEventListener('keydown', e => {
+    if (!live || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') { if (fs.classList.contains('on')) fs.classList.remove('on'); else if (main.el.dataset.page === 'add') { main.query(''); main.page('main'); } else if (expanded()) close(); return; }
+    if (!expanded() || main.el.dataset.page !== 'add') return;
+    const q = main.el.querySelector('.q').textContent;
+    if (e.key === 'Enter') { const sel = main.list.querySelector('.sel'); if (sel) addTo(sel.dataset.p); e.preventDefault(); }
+    else if (e.key === 'Backspace') { main.query(q.slice(0, -1)); e.preventDefault(); }
+    else if (e.key.length === 1 && q.length < 24) { main.query(q + e.key.toLowerCase()); e.preventDefault(); }
+  });
 
   // ---------- Feature cards ----------
   const where = new Island(document.getElementById('islWhere')).song(SONGS.ms3).mode('expanded');
@@ -882,6 +1032,11 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   const M = runner();
   if (!still) { M.start(async t => { for (;;) { mon.mode('collapsed'); await M.wait(1800, t); mon.mode('peek'); await M.wait(2600, t); } }); watch(mon.el, M); }
   else mon.mode('peek');
+
+  if (shotName === 'states') {
+    const [a, b, c] = document.querySelectorAll('#shotStates .isl');
+    new Island(a).song(SONGS.ms3); new Island(b).song(SONGS.pl); new Island(c).song(SONGS.pl).mode('peek');
+  }
 
   // Dark / light switch on the player shot.
   const shot = document.getElementById('playerShot'), shotImg = shot.querySelector('img');

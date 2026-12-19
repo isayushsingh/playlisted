@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/hero.png" alt="Playlisted expanded in the MacBook notch: artwork and controls on the left, the playlists that have the song on the right">
+  <img src="docs/assets/hero.png" alt="A MacBook playing music: Playlisted open in the notch, artwork and controls on the left, the three playlists that have the song on the right">
 </p>
 
 ---
@@ -58,6 +58,10 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 
 On an external monitor with the lid closed, an iMac or a Mac mini, Playlisted draws a small notch of its own at the top centre of your main display (about the size of a real one) and the island works exactly the same around it. It follows the menu bar: in a full-screen app, or with the menu bar set to hide, the pretend notch hides too. Push the pointer to the top edge and it slides back with the menu bar. A MacBook's real notch always wins when there is one, and the island moves when you plug in or unplug a display.
 
+<p align="center">
+  <img src="docs/assets/nonotch.png" alt="On an external display without a notch: the pretend notch at the top of the screen peeks with the song and Saved">
+</p>
+
 ### Add to a playlist, with search
 
 Click **＋ Add**, start typing, and press Return. The search ignores capitals and accents, and every word you type just has to appear somewhere in the name. Playlists that already have the song are ticked. It works for streamed songs too: Playlisted adds the song to your library first, the same way Music does.
@@ -71,7 +75,7 @@ Click **＋ Add**, start typing, and press Return. The search ignores capitals a
 Tap the lyrics button next to the song title (or **⋯ › Show Lyrics**) and a slim strip under the notch shows the current lyric line in time with the song, just wide enough for the song's lines. Lyrics are time-synced and come from [LRCLIB](https://lrclib.net). The option is off by default.
 
 <p align="center">
-  <img src="docs/assets/lyrics.png" alt="Lyrics strip under the notch above a code editor">
+  <img src="docs/assets/lyrics.png" alt="Lyrics strip under the notch, above a text document">
 </p>
 
 ### Or keep it in the menu bar
@@ -248,7 +252,7 @@ No accounts, no analytics. It saves only two things on your Mac: a small file of
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are HTML mockups in `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html`, on a generated wallpaper (`docs/assets/wallpaper.svg`), and the guide pages share `docs/guides.css`. The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are rendered from the website itself (`docs/index.html?shot=…`, the same MacBook and desktop as the home page); the menu-bar panel and icon states come from `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html` (it plays itself, and visitors can take over by pointing at the screen), on a made-up wallpaper drawn by `scripts/render-wallpaper.py`, and the guide pages share `docs/guides.css`. The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
 
 ## License
 
