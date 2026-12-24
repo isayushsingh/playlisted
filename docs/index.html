@@ -667,7 +667,7 @@
     <article class="feat">
       <span class="lbl">06 — The window</span>
       <h3>One window for your library</h3>
-      <p>Every artist on a record of their own, with search, favourites and their most played songs. Playlists as covers, in groups, each with its size and length up top. Tidy up the single and the album version, albums split in two and songs that won’t play. Plus what’s really downloaded, what you just played, and settings. The notch keeps the controls; the window is for looking around.</p>
+      <p>Every artist on a record of their own, with search, favourites and their most played songs. Genres, artists and albums in columns that filter as you type. Playlists as covers, in groups, each with its size and length up top. Tidy up the single and the album version, albums split in two and songs that won’t play. Plus what’s really downloaded, what you just played, and settings. The notch keeps the controls; the window is for looking around.</p>
       <div class="crop" style="aspect-ratio:1100/560"><div class="fit" data-w="1100" data-h="560">
         <div class="scr" data-app="Playlisted">
           <div class="win ed" style="left:236px;top:96px;width:1000px;height:600px">
@@ -782,6 +782,12 @@
         <div class="viz"><div class="r">Double bass · <span style="color:var(--blue);text-decoration:underline">Milo Hart</span> <small>Opens in Music ↗</small></div></div></div>
       <div class="cell"><span class="lbl">30</span><h4>What you just played</h4><p>That song from the radio a minute ago? History has it, streamed or not, with the playlists that already have it.</p>
         <div class="viz"><div class="r">Harbour Lights <small>Streamed · 2 min ago</small></div></div></div>
+      <div class="cell"><span class="lbl">31</span><h4>Genres, like iTunes</h4><p>Genre, artist, album in three columns, and a search that filters them as you type. Pick a decade, play an album start to finish.</p>
+        <div class="viz"><div class="r"><b>Electronic</b> <small>› Saltwater › Coastlines</small></div><div class="r">’90s · ’00s · <b>’10s</b> · ’20s</div></div></div>
+      <div class="cell"><span class="lbl">32</span><h4>Favourite from the notch</h4><p>Favourite the song that’s playing without opening Music. Sort your playlists by size, length or the one you added to last.</p>
+        <div class="viz"><div class="r">Golden Hour Drive <small style="color:#ff455c">♥ Favourited</small></div></div></div>
+      <div class="cell"><span class="lbl">33</span><h4>A tour to start</h4><p>The first time it opens, a short tour lets you try the notch, pick notch or menu bar, and click through the window’s pages.</p>
+        <div class="viz"><div class="r"><b>01</b> Notch · <b>02</b> Menu bar · <b>03</b> Window <small>6 steps</small></div></div></div>
     </div>
   </div>
 </section>
@@ -813,7 +819,7 @@
       </div>
     </div>
     <div class="first">
-      The first time you open it, macOS asks you to approve it once: <strong>System Settings › Privacy &amp; Security › Open Anyway</strong>. Then click <strong>Allow</strong> so it can read your playlists in Music.
+      The first time you open it, macOS asks you to approve it once: <strong>System Settings › Privacy &amp; Security › Open Anyway</strong>. Then click <strong>Allow</strong> so it can read your playlists in Music. A short tour shows you around first: the notch, the menu bar and the window.
       <details><summary>Rather build it yourself? ›</summary>
 <pre>xcode-select --install
 curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/install.sh | bash</pre></details>
@@ -826,8 +832,9 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     <div><span class="lbl">FAQ</span><h2 style="margin-top:18px">Questions</h2></div>
     <div class="list">
       <details><summary>Is it free?</summary><p>Yes. It’s open source under the MIT license, with no account, ads or in-app purchases. The code is on <a href="https://github.com/isayushsingh/playlisted">GitHub</a>.</p></details>
-      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window with Tidy up (duplicates, split albums, songs that won’t play, removed songs, album changes), Artists, Playlists with their details and groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
+      <details><summary>Does it replace the Music app?</summary><p>No. Music still plays everything; Playlisted is a companion that sits in the notch and adds what Music doesn’t show or makes hard. When you want more room, ⋯ › Open Playlisted… opens a window with Tidy up (duplicates, split albums, songs that won’t play, removed songs, album changes), Artists, Genres, Playlists with their details and groups, what’s on this Mac, History and Settings (including a skip list). It shows in the Dock only while that window is open.</p></details>
       <details><summary>Is there an iPhone or Android version?</summary><p>Not yet; it’s Mac only. Playlisted reads your playlists through the Music app on the Mac, which iPhone apps aren’t allowed to do. An iPhone version could be built differently (without the always-there notch) if enough people ask. Android isn’t possible: Apple Music there doesn’t let other apps see your playlists or what’s playing. Your playlists sync, though, so songs you add on your iPhone show up on the Mac too.</p></details>
+      <details><summary>Where do I start?</summary><p>The first time you open Playlisted, a six-step tour shows you around. You try the notch (point at it, add the song to a playlist), choose notch or menu bar, see where <strong>⋯ › Open Playlisted…</strong> is, and click through a small copy of the window, page by page. Want it again? Settings › <strong>Show the tour</strong>.</p></details>
       <details><summary>Which Macs does it work on?</summary><p>macOS 13 or later. On a MacBook it grows out of the notch. On a Mac without one, or with the lid closed on an external display, it draws a small notch of its own at the top of the screen (or you can keep it in the menu bar). It’s tested on macOS 26; reports from older versions are welcome.</p></details>
       <details><summary>Why does macOS say it can’t verify Playlisted?</summary><p>Apple checks apps from paid developer accounts (“notarization”). Playlisted doesn’t have one yet, so macOS asks you to approve it once in Privacy &amp; Security. If you’d rather not, build it from source (see above).</p></details>
       <details><summary>Can’t Apple Music already show which playlists have a song?</summary><p>Only for songs in your library, and only from <strong>Songs</strong> view (right-click › Show in Playlist). Songs from radio, autoplay, Top 100 or a friend’s playlist aren’t covered. <a href="apple-music-check-song-in-playlist.html">How to check a song in Apple Music</a> walks through every case.</p></details>
