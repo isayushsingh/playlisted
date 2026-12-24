@@ -7,7 +7,7 @@
 //  numbered index, big condensed mastheads, covers on every row.
 //  - Library: several copies, split albums, won't play, removed songs, changed by Music
 //    (LibrarySection.swift)
-//  - Browse: artists, playlists and groups, on this Mac, history; Settings (BrowsePanes.swift)
+//  - Browse: artists, genres › artists › albums (GenreBrowser.swift), playlists and groups, on this Mac, history; Settings (BrowsePanes.swift)
 //  The app gets a Dock icon while the window is open and goes back to living in the notch when
 //  it closes.
 //
@@ -16,13 +16,15 @@ import AppKit
 import SwiftUI
 
 enum WindowSection: String, Hashable, CaseIterable {
-    case copies, splits, broken, removed, changed, artists, playlists, onMac, history, settings
+    case copies, splits, broken, removed, changed, artists, genres, playlists, onMac, history, settings
 }
 
 final class WindowNav: ObservableObject {
     @Published var section: WindowSection = .copies
     /// A playlist to open on the Playlists page (its details) when the page appears.
     var playlist: String?
+    /// Where the Genres page starts (a genre, artist or album picked).
+    var browse: BrowseFilter?
 }
 
 @MainActor
@@ -89,8 +91,12 @@ struct AppWindowView: View {
         HStack(spacing: 0) {
             Sidebar(m: m, nav: nav)
             Rectangle().fill(p.line).frame(width: 1)
-            detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+            detail
+                .id(nav.section)
+                .transition(.opacity.combined(with: .offset(y: 6)))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .animation(.easeOut(duration: 0.22), value: nav.section)
         .background(p.bg)
         .ignoresSafeArea()
         .environment(\.paper, p)
@@ -106,6 +112,7 @@ struct AppWindowView: View {
         case .removed: RemovedPane(m: m)
         case .changed: ChangedPane(m: m)
         case .artists: ArtistsPane(m: m)
+        case .genres: GenresPane(m: m, start: nav.browse)
         case .playlists: PlaylistsPane(m: m, open: nav.playlist)
         case .onMac: OnMacPane(m: m)
         case .history: HistoryPane(m: m, entries: history())
@@ -138,12 +145,13 @@ struct Sidebar: View {
 
             Mono("Browse", size: 9.5, color: p.faint).padding(.top, 24).padding(.bottom, 8)
             item(6, "Artists", .artists)
-            item(7, "Playlists", .playlists)
-            item(8, "On this Mac", .onMac)
-            item(9, "History", .history)
+            item(7, "Genres", .genres)
+            item(8, "Playlists", .playlists)
+            item(9, "On this Mac", .onMac)
+            item(10, "History", .history)
 
             Spacer(minLength: 20)
-            item(10, "Settings", .settings)
+            item(11, "Settings", .settings)
             NowPlayingNote(m: m).padding(.top, 18).padding(.bottom, 22)
         }
         .padding(.horizontal, 22)
@@ -189,17 +197,29 @@ struct NowPlayingNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Rule()
-            Mono(m.nowTitle == nil ? "Nothing playing" : (m.isPlaying ? "Now playing" : "Paused"), size: 9, color: m.isPlaying ? Paper.accent : p.faint)
+            HStack(spacing: 6) {
+                Mono(m.nowTitle == nil ? "Nothing playing" : (m.isPlaying ? "Now playing" : "Paused"), size: 9, color: m.isPlaying ? Paper.accent : p.faint)
+                if m.nowTitle != nil && m.isPlaying { Equalizer(playing: true, tint: Paper.accent).scaleEffect(0.8) }
+            }
             if let t = m.nowTitle {
                 HStack(spacing: 10) {
-                    Group {
-                        if let a = m.artwork {
-                            Image(nsImage: a).resizable().aspectRatio(contentMode: .fill)
-                        } else {
-                            Cover(key: "#now" + t, trackID: nil, size: 34, seed: t)
+                    // A tiny record: the cover as its label, turning while it plays.
+                    ZStack {
+                        Circle().fill(Color(white: 0.06))
+                        Spin(on: m.isPlaying, period: 5) {
+                            Group {
+                                if let a = m.artwork {
+                                    Image(nsImage: a).resizable().aspectRatio(contentMode: .fill)
+                                } else {
+                                    Cover(key: "#now" + t, trackID: nil, size: 22, seed: t)
+                                }
+                            }
+                            .frame(width: 22, height: 22).clipShape(Circle())
                         }
+                        Circle().fill(p.bg).frame(width: 3.5, height: 3.5)
                     }
-                    .frame(width: 34, height: 34).clipShape(RoundedRectangle(cornerRadius: 3))
+                    .frame(width: 34, height: 34)
+                    .shadow(color: .black.opacity(0.25), radius: 3, y: 1.5)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t).font(.system(size: 12, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
                         Mono(m.nowArtist, size: 9)

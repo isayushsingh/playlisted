@@ -6,9 +6,9 @@ cd "$(dirname "$0")/.."
 OUT=.build/render-window
 rm -rf "$OUT" && mkdir -p "$OUT"
 PLAYLISTED_RENDER="$PWD/$OUT" swift test --filter WindowRenderTests >/dev/null
-for s in artists playlists playlist copies; do
+for s in artists genres playlists playlist copies; do
   for m in light dark; do
     sips -Z 1600 "$OUT/$s-$m.png" --out "docs/assets/window-$s-$m.png" >/dev/null
   done
 done
-echo "wrote docs/assets/window-{artists,playlists,playlist,copies}-{light,dark}.png"
+echo "wrote docs/assets/window-{artists,genres,playlists,playlist,copies}-{light,dark}.png"

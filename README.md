@@ -52,6 +52,7 @@ On a MacBook with a notch, Playlisted grows out of it like a Dynamic Island.
 - **Pinned playlists:** right-click a playlist in the Add list and choose **Pin to Top** (up to 6, in your order). They come first in the Add list, and a ▶ on hover plays them. With nothing playing, the island lists them so you can start one.
 - **Back to where you were:** clicked a song by accident and lost your playlist? Until the next song starts (at most 30 seconds) the island offers **Back to** *that playlist*, starting again at the song you were on; ✕ dismisses it.
 - **Greyed-out song?** If your library copy won't play and you play the song from search, the island offers **Replace**: the working version goes into your library and into your playlists in the same places, and the broken copy goes. It syncs, so your iPhone is fixed too.
+- **Favourite it:** ♥ next to the title favourites the song in Music (the same as ♥ in Music), for songs in your library.
 - **Credits:** ⓘ next to the title shows who wrote the song (from Music). Turn on **Song credits** in Settings for producers, engineers and players from MusicBrainz. Click any name to open that person's artist page in Music (handy for following a session player through jazz records).
 - Click the title to **show the song in Music**.
 
@@ -85,7 +86,7 @@ Tap the lyrics button next to the song title (or **⋯ › Show Lyrics**) and a 
 
 ### Or keep it in the menu bar
 
-Prefer the menu bar? Pick **Menu Bar** on the welcome screen (or later in **⋯ › Settings…**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list.
+Prefer the menu bar? Pick **Menu Bar** in the first-run tour (or later in **⋯ › Settings…**). The panel has the same look: big artwork and controls in one row, then the playlists that have the song and the searchable add list.
 
 <p align="center">
   <img src="docs/assets/panel.png" alt="Menu-bar panel with artwork, controls and playlist chips" width="460">
@@ -110,7 +111,7 @@ The right-hand column shows the title, artist, album, which of your playlists al
 
 ### The Playlisted window
 
-The notch is for the song that's playing. For everything else there's a window: ⋯ › **Open Playlisted…** (or **Tidy Library…**, **Artists…**, **Settings…**). While it's open Playlisted shows in the Dock and the app switcher; close it and it goes back to being just the notch.
+The notch is for the song that's playing. For everything else there's a window: ⋯ › **Open Playlisted…** (or **Tidy Library…**, **Artists…**, **Genres…**, **Settings…**). While it's open Playlisted shows in the Dock and the app switcher; close it and it goes back to being just the notch.
 
 <p align="center">
   <picture>
@@ -120,12 +121,20 @@ The notch is for the song that's playing. For everything else there's a window: 
 </p>
 
 - **Artists:** every artist in your library, including the ones who are only *featured* (Music files "Drake feat. Rihanna" under Drake only). Pick one to see all their songs by album, **search within the artist** (handy for someone with 60 albums), or filter to their **favourites** (the songs you've hearted), the ones in your playlists, or the ones on this Mac. Play a song, add it to a playlist, or show it in Music.
-- **Playlists and groups:** every playlist as a card of its album covers, with its size and length. Click one for its details **up top** (Music only shows them at the very bottom of a long list): songs, total length, artists, when you last added to it, how many aren't in your library or on this Mac, then every song with when it was added and how long it is. Pin the ones you use most (they come first in the notch's Add list and play with one click). Too many playlists? Put them in **groups**: ⋯ › New Group on a playlist makes a playlist folder in Music, and a group plays or shuffles as one big mix. (Taking a playlist out of a group is a drag in Music's sidebar: Music doesn't let apps do that.)
+- **Genres:** the column browser iTunes had. Genres, artists and albums side by side, each column narrowed by the one to its left (pick Jazz, then a player, then a record), with the songs below. The search box filters every column **as you type** (Music's own column browser stopped doing that on Tahoe), and tabs narrow it to a decade. Pick an album to play it start to finish.
+- **Playlists and groups:** every playlist as a card of its album covers, with its size and length. Sort them by name, size, length or the one you added to last (Music can't reorder playlists, but this view can). Click one for its details **up top** (Music only shows them at the very bottom of a long list): songs, total length, artists, when you last added to it, how many aren't in your library or on this Mac, then every song with when it was added and how long it is. Pin the ones you use most (they come first in the notch's Add list and play with one click). Too many playlists? Put them in **groups**: ⋯ › New Group on a playlist makes a playlist folder in Music, and a group plays or shuffles as one big mix. (Taking a playlist out of a group is a drag in Music's sidebar: Music doesn't let apps do that.)
 - **Shuffle by album:** iTunes could, Apple Music can't. Shuffle albums on any playlist, group or artist, or ⋯ › **Shuffle Albums** for 25 random albums from your library: whole albums in random order, each one start to finish. Playlisted puts them in a playlist called *Shuffled by Album* (rewritten each time, left out of everything else) and plays it with Shuffle off.
 - **On this Mac:** the albums and playlists that really are downloaded and play offline, not Music's "recently downloaded" list (which keeps things you've since removed).
 - **History:** the last songs you played, including streamed ones. Play a library song again, see which playlists have it, or add it to one: handy when a song from radio was good and it's already gone.
 - **Settings:** where to show Playlisted (notch or menu bar), Open at Login, lyrics, smart playlists, song credits, the skip list, and a shortcut to Music's Automation permission.
 - **Skip list:** Music can't block an artist or a genre, and "Suggest less" barely helps. Add artists or genres (or ⋯ › **Never Play** *artist* while one is playing) and Playlisted skips their songs the moment they start, by default only songs that aren't in your library (radio, autoplay, recommendations). The notch says what it skipped, with **Undo**.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/window-genres-dark.png">
+    <img src="docs/assets/window-genres-light.png" alt="The Playlisted window, Genres: three columns, Electronic picked in Genres, Saltwater in Artists and the album Coastlines in Albums, with the album's cover, year, length and a Play Album button above its songs">
+  </picture>
+</p>
 
 <p align="center">
   <picture>
@@ -188,13 +197,15 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
 
 This builds the app on your Mac, copies it to `~/Applications`, and starts it. On first launch:
 
-1. Choose **Dynamic Island** or **Menu Bar**. You can switch later in Settings (⋯ › Settings…).
+1. A short tour shows the three places Playlisted lives: a notch you can try right there, the menu bar, and the Playlisted window (where ⋯ › Open Playlisted… is, and a small copy of the window whose sidebar you can click through). Along the way, choose **Dynamic Island** or **Menu Bar**; you can switch later in Settings. Settings › **Show the tour** plays it again.
 2. When macOS asks whether **Playlisted** may control **Music**, click **Allow**. That's how it reads your playlists and controls playback.
 3. Optional: turn on **Open at Login** in Settings and **⋯ › Show Lyrics**.
 
 ### Or download the app
 
 Don't want to build it? Download `Playlisted.zip` from the [latest release](https://github.com/isayushsingh/playlisted/releases/latest), unzip it and move **Playlisted** to your Applications folder.
+
+Each release also has `Playlisted.zip.sha256`, so you can check the zip is exactly what GitHub built (download both, then run `shasum -a 256 -c Playlisted.zip.sha256` in that folder; it should say `OK`).
 
 The app isn't notarized by Apple (that needs a paid developer account), so macOS blocks it the first time:
 
@@ -252,7 +263,7 @@ To update, pull the latest code and run `./install.sh` (or `make install`) again
 ```
 Sources/Playlisted
 ├── main.swift               entry point
-├── AppDelegate.swift        menu-bar item, panel, welcome screen, island/menu-bar switching
+├── AppDelegate.swift        menu-bar item, panel, first-run tour window, island/menu-bar switching
 ├── Notch/NotchController.swift   the island window: hover, peek, keyboard focus
 ├── Model.swift              state, playlist index, playback sync, lyrics loading
 ├── Model+Add.swift          add to / remove from a playlist + error messages
@@ -268,10 +279,10 @@ Sources/Playlisted
 ├── MusicBridge.swift        AppleScript bridge to Music
 ├── Artwork.swift            artwork lookup + colour extraction
 ├── Network.swift            the app's only HTTP helper (artwork, lyrics, credits)
-├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript), MoreLogic / MoreScripts (groups, album shuffle, removed songs, album changes, skip list), PlaylistDetails (playlist numbers, credits → artist pages)
-├── Window/                  the Playlisted window: AppWindow (sidebar, page), Editorial (its look), ArtStore (covers read from Music, cached), LibrarySection (Tidy up), BrowsePanes (Artists, Playlists, On This Mac, History, Settings)
+├── Library/                 LibraryLogic (copies, split albums, pins), LibraryScripts (AppleScript), BrowseLogic (the genre/artist/album columns), MoreLogic / MoreScripts (groups, album shuffle, removed songs, album changes, skip list), PlaylistDetails (playlist numbers, credits → artist pages)
+├── Window/                  the Playlisted window: AppWindow (sidebar, page), Editorial (its look), ArtStore (covers read from Music, cached), LibrarySection (Tidy up), BrowsePanes (Artists, Playlists, On This Mac, History, Settings), GenreBrowser (Genres › Artists › Albums)
 ├── Discs/                   full-screen player: DiscScene (the CDs, the row, song history), DiscController (the window)
-└── Views/                   NotchView, IslandWide, PanelPlayer, DiscScreen, PlaylistSearch, Liquid, RootView, WelcomeView, Groove (the logo), Components
+└── Views/                   NotchView, IslandWide, PanelPlayer, DiscScreen, PlaylistSearch, Liquid, RootView, WelcomeView (the first-run tour), Groove (the logo), Components
 ```
 
 ## Privacy

@@ -9,12 +9,27 @@ import AppKit
 
 /// Whether Music is open. AppleScript `tell` would otherwise launch it.
 func musicRunning() -> Bool {
-    !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music").isEmpty
+    NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music").contains { !$0.isTerminated }
+}
+
+/// A script that talks to Music, made safe to run in the background: it does nothing unless Music is
+/// already running (checked inside the script, right before Music is asked anything). Without this,
+/// a scan that started while Music was quitting started Music again. Scripts with handlers can't be
+/// wrapped in an `if`; they only run for something the user clicked, with Music open.
+func onlyIfMusicRunning(_ script: String) -> String {
+    guard script.contains("application \"Music\""), !script.hasPrefix("on "), !script.contains("\non ") else { return script }
+    return "if application id \"com.apple.Music\" is running then\n" + script + "\nend if"
 }
 
 /// Runs an AppleScript with /usr/bin/osascript. Blocking: call off the main thread.
+/// Scripts that talk to Music never start it, unless `launch` (an explicit Play, Show in Music…).
 @discardableResult
-func osa(_ script: String) -> (out: String, err: String, ok: Bool) {
+func osa(_ script: String, launch: Bool = false) -> (out: String, err: String, ok: Bool) {
+    var script = script
+    if !launch, script.contains("application \"Music\"") {
+        guard musicRunning() else { return ("", "Music isn't running", false) }
+        script = onlyIfMusicRunning(script)
+    }
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
     p.arguments = ["-e", script]
@@ -209,22 +224,62 @@ func removeTracksScript(playlistID: String, playlistName: String, trackIDs: [Str
 /// artist, or with the playing track's persistent ID (library playback). Read-only; ~0.2 s.
 func inLibraryScript(title: String, artist: String, id: String?) -> String {
     let byID = (id ?? "").isEmpty ? "" : """
-            if c = 0 then
+            if (count of found) = 0 then
                 try
-                    set c to count of (every track of library playlist 1 whose persistent ID is \(asLiteral(id!)))
+                    set found to (every track of library playlist 1 whose persistent ID is \(asLiteral(id!)))
                 end try
             end if
     """
     return """
     tell application "Music"
         with timeout of 10 seconds
-            set c to 0
+            set found to {}
             try
-                set c to count of (every track of library playlist 1 whose name is \(asLiteral(title)) and artist is \(asLiteral(artist)))
+                set found to (every track of library playlist 1 whose name is \(asLiteral(title)) and artist is \(asLiteral(artist)))
             end try
     \(byID)
-            if c > 0 then return "1"
-            return "0"
+            if (count of found) = 0 then return "0"
+            set fav to false
+            try
+                set fav to favorited of (item 1 of found)
+            end try
+            return "1" & tab & fav
+        end timeout
+    end tell
+    """
+}
+
+/// "1<TAB>true|false" from `inLibraryScript`: in the library, and favourited?
+func parseInLibrary(_ out: String) -> (inLibrary: Bool, favorited: Bool) {
+    let f = out.split(separator: "\t")
+    return (f.first == "1", f.count > 1 && f[1] == "true")
+}
+
+/// Favourites (or un-favourites) the library copies of a song, like ♥ in Music. Returns how many changed.
+func favoriteScript(title: String, artist: String, id: String?, on: Bool) -> String {
+    let byID = (id ?? "").isEmpty ? "" : """
+            if (count of found) = 0 then
+                try
+                    set found to (every track of library playlist 1 whose persistent ID is \(asLiteral(id!)))
+                end try
+            end if
+    """
+    return """
+    tell application "Music"
+        with timeout of 10 seconds
+            set found to {}
+            try
+                set found to (every track of library playlist 1 whose name is \(asLiteral(title)) and artist is \(asLiteral(artist)))
+            end try
+    \(byID)
+            set n to 0
+            repeat with t in found
+                -- Only this: favorited and disliked are one setting in Music, and writing
+                -- "disliked false" right after "favorited true" cleared the ♥ again.
+                set favorited of t to \(on)
+                set n to n + 1
+            end repeat
+            return n
         end timeout
     end tell
     """

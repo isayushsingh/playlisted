@@ -28,6 +28,11 @@ struct LibTrack: Equatable, Identifiable {
     var onMac = false
     var trackNo = 0
     var discNo = 0
+    var genre = ""
+    /// 0 = unknown.
+    var year = 0
+    /// Seconds.
+    var duration = 0
 
     /// Greyed out in Music: Apple no longer streams this copy. "error" counts too, except for
     /// your own files (an upload error doesn't stop a local file from playing).
@@ -38,23 +43,28 @@ struct LibTrack: Equatable, Identifiable {
 }
 
 /// Parses `libraryTracksScript` output.
-/// Lines: `L` + 10 fields (+ favourited, track and disc number), and `D\tid` for each song with a
+/// Lines: `L` + 10 fields (+ favourited, track and disc number, + genre, year and seconds), and `D\tid` for each song with a
 /// file on this Mac.
 func parseLibrary(_ out: String) -> [LibTrack] {
     let lines = out.split(separator: "\n", omittingEmptySubsequences: true)
     var local = Set<String>()
     for line in lines where line.hasPrefix("D\t") { local.insert(String(line.dropFirst(2))) }
     return lines.compactMap { line in
-        let f = line.split(separator: "\t", maxSplits: 13, omittingEmptySubsequences: false).map(String.init)
-        guard f.count == 11 || f.count == 14, f[0] == "L" else { return nil }
+        let f = line.split(separator: "\t", maxSplits: 16, omittingEmptySubsequences: false).map(String.init)
+        guard f.count == 11 || f.count == 14 || f.count == 17, f[0] == "L" else { return nil }
         var t = LibTrack(id: f[1], cls: f[2], cloud: f[3], plays: Int(f[4]) ?? 0,
                          lastPlayed: parseLocalISO(f[5]), added: parseLocalISO(f[6]),
                          title: f[7], artist: f[8], album: f[9], albumArtist: f[10],
                          tkey: titleKey(f[7]), akeys: artistKeys(f[8]))
-        if f.count == 14 {
+        if f.count >= 14 {
             t.favorited = f[11] == "true"
             t.trackNo = Int(f[12]) ?? 0
             t.discNo = Int(f[13]) ?? 0
+        }
+        if f.count == 17 {
+            t.genre = f[14].trimmingCharacters(in: .whitespaces)
+            t.year = Int(f[15]) ?? 0
+            t.duration = Int(f[16]) ?? 0
         }
         t.onMac = local.contains(f[1])
         return t

@@ -72,6 +72,8 @@ final class Model: ObservableObject {
     }
     /// Every library song (read with the playlists; used by the library tools and repair).
     @Published var library: [LibTrack] = []
+    /// IDs of every library song (for quick "is this the playing song?" checks).
+    var libraryIDs = Set<String>()
     /// Library songs that won't play (greyed out in Music).
     @Published var brokenTracks: [LibTrack] = []
     /// After the playing playlist changed: the one that was playing and where, to go back to.
@@ -96,6 +98,8 @@ final class Model: ObservableObject {
         didSet { saveJSON(skipRules, "skip-rules.json") }
     }
     @Published var nowGenre = ""
+    /// ♥ on the playing song (library songs only; nil = unknown or not in the library).
+    @Published var nowFavorited: Bool?
     /// "Skipped …" after the skip list skipped a song, with Undo.
     @Published var skipNote: SkipNote?
     var skippedFor: String?
@@ -127,6 +131,8 @@ final class Model: ObservableObject {
     var onFullScreen: (() -> Void)?
     /// Opens the Playlisted window, on a section if given (set by the app delegate).
     var onWindow: ((WindowSection?) -> Void)?
+    /// Plays the first-run tour again (Settings).
+    var onTour: (() -> Void)?
     var creditsFor: String?
     var creditsCache: [String: Credits] = [:]
     /// Where the previous song was playing from (for "back to where you were").
@@ -155,8 +161,13 @@ final class Model: ObservableObject {
             forName: NSWorkspace.didDeactivateApplicationNotification, object: nil, queue: .main
         ) { [weak self] n in
             let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            guard app?.bundleIdentifier == "com.apple.Music" else { return }
-            MainActor.assumeIsolated { self?.refresh(queueIfBusy: true) }
+            guard let app, app.bundleIdentifier == "com.apple.Music" else { return }
+            // Quitting Music also "leaves" it: wait a moment and skip the re-index if it's gone,
+            // or the scan would start Music again.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                guard !app.isTerminated, musicRunning() else { return }
+                MainActor.assumeIsolated { self?.refresh(queueIfBusy: true) }
+            }
         }
         // Music quit: it may not send a final "Stopped", so clear the song ourselves.
         quitObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -185,7 +196,7 @@ final class Model: ObservableObject {
                       composer: String? = nil, genre: String? = nil) {
         if state == "Stopped" {
             nowTitle = nil; nowArtist = ""; nowAlbum = ""; nowID = nil; inLibrary = nil; applyArt(nil)
-            nowComposer = ""; credits = nil; nowGenre = ""
+            nowComposer = ""; credits = nil; nowGenre = ""; nowFavorited = nil
             isPlaying = false; basePosition = 0; duration = 0
         } else {
             if let name {
@@ -197,7 +208,7 @@ final class Model: ObservableObject {
                 if let id { nowID = id } else if changed { nowID = nil; readCurrentID(expected: name) }
                 if let composer { nowComposer = composer } else if changed { nowComposer = "" }
                 if let genre { nowGenre = genre } else if changed { nowGenre = "" }
-                if changed { inLibrary = nil; checkLibrary(); credits = nil; readPlayContext() }
+                if changed { inLibrary = nil; nowFavorited = nil; checkLibrary(); credits = nil; readPlayContext() }
             }
             if let total, total > 0 { duration = total / 1000 }
             if let state { isPlaying = state == "Playing" }
@@ -466,7 +477,9 @@ final class Model: ObservableObject {
             let r = osa(inLibraryScript(title: title, artist: artist, id: id))
             DispatchQueue.main.async {
                 guard r.ok, self.nowTitle == title, self.nowArtist == artist else { return }
-                self.inLibrary = r.out == "1"
+                let a = parseInLibrary(r.out)
+                self.inLibrary = a.inLibrary
+                self.nowFavorited = a.inLibrary ? a.favorited : nil
                 self.maybeSkip()
             }
         }
@@ -539,7 +552,7 @@ final class Model: ObservableObject {
 
     func open(_ playlist: String) {
         DispatchQueue.global().async {
-            osa("tell application \"Music\"\nactivate\nreveal user playlist \(asLiteral(playlist))\nend tell")
+            osa("tell application \"Music\"\nactivate\nreveal user playlist \(asLiteral(playlist))\nend tell", launch: true)
         }
     }
 

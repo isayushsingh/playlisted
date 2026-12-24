@@ -364,7 +364,8 @@
   .winshots img { display: block; width: 100%; height: auto; filter: drop-shadow(0 24px 40px rgba(0,0,0,.18)); }
   .winshots .bar { display: flex; justify-content: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
   .winshots .sw { position: static; background: rgba(0,0,0,.07); }
-  .winshots .sw button { color: #111; }
+  .winshots .sw button { color: #111; white-space: nowrap; }
+  @media (max-width: 560px) { .winshots .sw { flex-wrap: wrap; justify-content: center; } .winshots .sw button { padding: 6px 10px; } }
   .winshots .sw button[aria-pressed="true"] { background: #111; color: #fff; }
 
   /* What else: a plain grid with black rules */
@@ -714,6 +715,7 @@
         <div class="bar">
           <div class="theme-sw sw" role="group" aria-label="Window page">
             <button type="button" aria-pressed="true" data-page="artists">Artists</button>
+            <button type="button" aria-pressed="false" data-page="genres">Genres</button>
             <button type="button" aria-pressed="false" data-page="playlists">Playlists</button>
             <button type="button" aria-pressed="false" data-page="playlist">A playlist</button>
             <button type="button" aria-pressed="false" data-page="copies">Tidy up</button>
@@ -1251,6 +1253,7 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
   // Window screenshots: page tabs and light / dark.
   const ws = document.getElementById('winShots'), wsImg = ws.querySelector('img');
   const wsAlt = { artists: 'Artists, with the artist’s name in big letters next to a record and their popular songs',
+                  genres: 'Genres, artists and albums in three columns that filter as you type, an album picked with its songs below',
                   playlists: 'Playlists as cards of album covers: a pinned one and a Workout group',
                   playlist: 'a playlist’s details up top: songs, total length, artists, last added, then every song',
                   copies: 'Tidy up: a song saved twice, the album copy suggested, and Keep this copy' };

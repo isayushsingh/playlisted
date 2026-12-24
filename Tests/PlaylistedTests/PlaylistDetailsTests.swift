@@ -51,4 +51,19 @@ final class PlaylistDetailsTests: XCTestCase {
         XCTAssertNil(pickArtistLink([["artistName": "X", "artistLinkUrl": "https://evil.example/x"]], name: "X", genre: ""))
         XCTAssertEqual(musicSearchURL("Bill Evans & Jim Hall")?.absoluteString, "music://music.apple.com/search?term=Bill%20Evans%20%26%20Jim%20Hall")
     }
+
+    func testSortPlaylists() {
+        let names = ["gym", "Chill", "road trip"]
+        let sizes = ["gym": 10, "Chill": 40, "road trip": 25]
+        let lengths: [String: Double] = ["gym": 9000, "Chill": 3000, "road trip": 5000]
+        let now = Date()
+        let songs = [song("A", "x", "y", 1, added: now.addingTimeInterval(-50)), song("B", "x", "y", 1, added: now)]
+            .enumerated().map { i, s in Song(id: s.id, title: s.title, artist: s.artist, playlist: i == 0 ? "gym" : "road trip", playlistID: "P",
+                                             added: s.added, tkey: s.tkey, akeys: s.akeys) }
+        XCTAssertEqual(sortPlaylists(names, by: .music, sizes: sizes, lengths: lengths, songs: songs), names)
+        XCTAssertEqual(sortPlaylists(names, by: .name, sizes: sizes, lengths: lengths, songs: songs), ["Chill", "gym", "road trip"])
+        XCTAssertEqual(sortPlaylists(names, by: .songs, sizes: sizes, lengths: lengths, songs: songs), ["Chill", "road trip", "gym"])
+        XCTAssertEqual(sortPlaylists(names, by: .length, sizes: sizes, lengths: lengths, songs: songs), ["gym", "road trip", "Chill"])
+        XCTAssertEqual(sortPlaylists(names, by: .recent, sizes: sizes, lengths: lengths, songs: songs), ["road trip", "gym", "Chill"])
+    }
 }

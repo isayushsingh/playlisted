@@ -10,6 +10,7 @@ import AppKit
 
 extension Model {
     func setLibrary(_ tracks: [LibTrack]) {
+        libraryIDs = Set(tracks.map(\.id))
         library = tracks
         brokenTracks = tracks.filter(\.broken)
     }

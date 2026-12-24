@@ -84,6 +84,10 @@ private struct PlayerSection: View {
                     Spacer(minLength: 0)
                     if m.nowTitle != nil {
                         HStack(spacing: 0) {
+                            if let fav = m.nowFavorited {
+                                SmallToggle(symbol: fav ? "heart.fill" : "heart", on: fav, tint: Color(red: 1, green: 0.27, blue: 0.36),
+                                            help: fav ? "Remove from Favourites" : "Favourite (like ♥ in Music)") { m.toggleFavorite() }
+                            }
                             if m.hasCredits || m.showCredits {
                                 SmallToggle(symbol: "info.circle.fill", on: vm.page == .credits, tint: m.accent,
                                             help: "Credits") { vm.page = vm.page == .credits ? .main : .credits }

@@ -102,8 +102,15 @@ struct ArtistDetail: View {
             VStack(alignment: .leading, spacing: 0) {
                 // The record, half off the page, with their most played song's cover as its label.
                 HStack(alignment: .center, spacing: 34) {
-                    Vinyl(label: top, size: 330, caption: top.map { "01." + $0.title } ?? "")
-                        .frame(width: 330).offset(x: -150).frame(width: 180, alignment: .leading)
+                    let live = m.isPlaying(artist: group.name)
+                    let playingTrack = live ? group.tracks.first { m.isNowPlaying($0) } : nil
+                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        Vinyl(label: playingTrack ?? top, size: 330,
+                              caption: live ? "▶ " + (m.nowTitle ?? "") : (top.map { "01." + $0.title } ?? ""),
+                              spinning: live && m.isPlaying,
+                              progress: live && m.duration > 0 ? m.currentPosition(at: ctx.date) / m.duration : nil)
+                    }
+                    .frame(width: 330).offset(x: -150).frame(width: 180, alignment: .leading)
                     VStack(alignment: .leading, spacing: 10) {
                         Mono("Artist · \(plural(Set(group.tracks.map(\.album)).count, "album"))", color: Paper.accent, weight: .medium)
                         Text(group.name.uppercased()).font(.display(68)).tracking(-2.4).foregroundStyle(p.ink)
@@ -171,6 +178,7 @@ struct PlaylistsPane: View {
     @State private var newGroupFor: String?
     @State private var groupName = ""
     @State private var open: String?
+    @AppStorage("playlistSort") private var sort = PlaylistSort.music.rawValue
 
     init(m: Model, open: String? = nil) {
         self.m = m
@@ -190,11 +198,22 @@ struct PlaylistsPane: View {
         let pins = m.livePins
         let art = playlistTracks()
         let matches = { (s: String) in query.isEmpty || fold(s).contains(fold(query)) }
-        let loose = m.allPlaylists.filter { m.playlistFolder[$0] == nil && matches($0) && (!query.isEmpty || !pins.contains($0)) }
-        Page(m: m, kicker: "Browse · 07", title: "Playlists",
+        let order = PlaylistSort(rawValue: sort) ?? .music
+        let sorted = { (names: [String]) in sortPlaylists(names, by: order, sizes: sizes, lengths: m.playlistDuration, songs: m.songs) }
+        let loose = sorted(m.allPlaylists.filter { m.playlistFolder[$0] == nil && matches($0) && (!query.isEmpty || !pins.contains($0)) })
+        Page(m: m, kicker: "Browse · 08", title: "Playlists",
              line: "\(plural(m.allPlaylists.count, "playlist")) · \(plural(m.folders.count, "group")) · \(pins.count) pinned") {
             HStack(spacing: 16) {
-                LineSearch(prompt: "Search playlists", text: $query).frame(width: 190)
+                LineSearch(prompt: "Search playlists", text: $query).frame(width: 150)
+                Menu {
+                    Picker("Sort", selection: $sort) {
+                        ForEach(PlaylistSort.allCases, id: \.rawValue) { Text($0.title).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.inline).labelsHidden()
+                } label: {
+                    Mono("↕ " + order.title, color: p.ink, weight: .medium)
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 InkButton(title: "Shuffle library by album", symbol: "square.stack", filled: false) { m.shuffleByAlbum(from: "your library") }
                     .fixedSize()
                     .disabled(m.tidyBusy != nil || m.library.isEmpty)
@@ -207,7 +226,7 @@ struct PlaylistsPane: View {
                               items: pins, sizes: sizes, art: art, pins: pins)
                     }
                     ForEach(m.folders) { f in
-                        let members = m.playlists(inGroup: f.id).filter(matches)
+                        let members = sorted(m.playlists(inGroup: f.id).filter(matches))
                         if query.isEmpty || !members.isEmpty {
                             VStack(alignment: .leading, spacing: 14) {
                                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -489,7 +508,7 @@ struct OnMacPane: View {
             Row(id: a.id, name: a.name, detail: a.artist, local: a.local, total: a.total, tracks: m.library.filter { albumKey($0) == a.id }.prefix(1).map { $0 })
         }
         let rows = (kind == 0 ? lists : albums).filter { showPartly || $0.local == $0.total }
-        Page(m: m, kicker: "Browse · 08", title: "On this Mac",
+        Page(m: m, kicker: "Browse · 09", title: "On this Mac",
              line: "What plays offline · \(plural(localSongs, "song")) with a file on this Mac") {
             VStack(alignment: .trailing, spacing: 10) {
                 TabStrip(items: [(0, "Playlists"), (1, "Albums")], selection: $kind)
@@ -541,7 +560,7 @@ struct HistoryPane: View {
     let entries: [DiscEntry]
 
     var body: some View {
-        Page(m: m, kicker: "Browse · 09", title: "History",
+        Page(m: m, kicker: "Browse · 10", title: "History",
              line: "The last \(DiscHistory.limit) songs you played, streamed ones too · double-click to play again") {
             if entries.isEmpty {
                 Blank(title: "Nothing played yet", text: "Songs you play show up here.")
@@ -615,6 +634,9 @@ struct SettingsPane: View {
                         }
                         SettingRow(title: "Open at Login") {
                             Toggle("", isOn: Binding(get: { m.loginEnabled }, set: { m.setLogin($0) })).toggleStyle(.switch).labelsHidden()
+                        }
+                        SettingRow(title: "Tour", detail: "The notch, the menu bar and this window, in six short steps.") {
+                            InkButton(title: "Show the tour", symbol: "sparkles", filled: false) { m.onTour?() }
                         }
                     }
                     group("In the notch") {

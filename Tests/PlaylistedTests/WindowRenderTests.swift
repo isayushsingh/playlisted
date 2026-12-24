@@ -17,6 +17,10 @@ final class WindowRenderTests: XCTestCase {
         ("Sea Glass", "Saltwater", "Coastlines", 3),
     ]
 
+    static let genres = ["Juniper Coast": "Indie Pop", "The Velvet Hours": "Alternative", "Saltwater": "Electronic", "Maple & Moth": "Folk"]
+    static let years = ["Static Bloom": 2019, "Midnight Static - Single": 2018, "Paper Lanterns": 2011, "Lanterns (Deluxe Edition)": 2012,
+                        "Live at the Roundhouse": 2014, "Coastlines": 2021, "Golden Hour Drive - Single": 2020, "Small Rooms": 2016]
+
     func model() -> Model {
         let m = Model()
         var lib: [LibTrack] = []
@@ -25,6 +29,9 @@ final class WindowRenderTests: XCTestCase {
                              plays: (i * 7) % 23, lastPlayed: Date().addingTimeInterval(Double(-i) * 86400 * 3), added: nil,
                              title: s.0, artist: s.1, album: s.2, albumArtist: "", tkey: titleKey(s.0), akeys: artistKeys(s.1))
             t.trackNo = s.3; t.discNo = 1; t.favorited = i % 3 == 0; t.onMac = i > 8
+            t.genre = Self.genres[s.1.components(separatedBy: " feat.")[0]] ?? ""
+            t.year = Self.years[s.2] ?? 0
+            t.duration = 150 + (i * 37) % 140
             lib.append(t)
         }
         m.setLibrary(lib)
@@ -50,6 +57,9 @@ final class WindowRenderTests: XCTestCase {
         m.removedSongs = [RemovedSong(id: "X1", title: "Harbour Lights", artist: "Saltwater", album: "Coastlines", playlists: ["gym", "late night drives"], when: Date().addingTimeInterval(-7200))]
         m.albumChanges = [AlbumChange(id: "ID06", title: "Golden Hour Drive", artist: "Saltwater", from: "Coastlines", to: "Coastlines (Deluxe)", when: Date().addingTimeInterval(-86400))]
         m.updated = Date()
+        // A made-up song playing, so the playing row, the turning record and its progress ring show.
+        m.nowTitle = "Low Tide"; m.nowArtist = "Saltwater"; m.nowID = "ID13"
+        m.isPlaying = true; m.duration = 210; m.basePosition = 84; m.stamp = Date()
         return m
     }
 
@@ -86,11 +96,12 @@ final class WindowRenderTests: XCTestCase {
         let history = { entries }
         // "playlist" = the Playlists page opened on one playlist (its details).
         let sections: [(WindowSection, String)] = [(.copies, "copies"), (.splits, "splits"), (.broken, "broken"), (.removed, "removed"),
-            (.changed, "changed"), (.artists, "artists"), (.playlists, "playlists"), (.playlists, "playlist"), (.onMac, "onMac"),
+            (.changed, "changed"), (.artists, "artists"), (.genres, "genres"), (.playlists, "playlists"), (.playlists, "playlist"), (.onMac, "onMac"),
             (.history, "history"), (.settings, "settings")]
         for dark in [true, false] {
             for (s, file) in sections {
                 let nav = WindowNav(); nav.section = s
+                if file == "genres" { nav.browse = BrowseFilter(genre: "electronic", artist: "saltwater", album: "saltwater|coastlines") }
                 if file == "playlist" { nav.playlist = "late night drives" }
                 let w = makeAppWindow(m: m, nav: nav, history: history)
                 w.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -109,6 +120,35 @@ final class WindowRenderTests: XCTestCase {
                     png = rep.representation(using: .png, properties: [:])
                 }
                 try png!.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(file)-\(dark ? "dark" : "light").png"))
+                w.orderOut(nil)
+            }
+        }
+    }
+
+    /// The first-run tour, every step, light and dark (tour-<step>-<mode>.png).
+    func testRenderTour() throws {
+        guard let dir = ProcessInfo.processInfo.environment["PLAYLISTED_RENDER"] else { throw XCTSkip("set PLAYLISTED_RENDER") }
+        _ = NSApplication.shared
+        for dark in [true, false] {
+            for step in 0...WelcomeView.titles.count {   // the extra one = step 2 with the notch open
+                var view = WelcomeView(notch: true, current: nil, step: step == WelcomeView.titles.count ? 1 : step, section: step == 4 ? .artists : nil) { _, _, _ in }
+                view.notchOpen = step == WelcomeView.titles.count
+                let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 580), styleMask: [.titled, .closable, .fullSizeContentView],
+                                 backing: .buffered, defer: false)
+                w.titlebarAppearsTransparent = true
+                w.titleVisibility = .hidden
+                w.isReleasedWhenClosed = false
+                let hc = NSHostingController(rootView: view)
+                hc.sizingOptions = []
+                w.contentViewController = hc
+                w.setContentSize(NSSize(width: 720, height: 580))
+                w.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                w.setFrameOrigin(NSPoint(x: -20000, y: -20000))
+                w.orderFront(nil)
+                for _ in 0..<6 { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
+                guard let cg = CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(w.windowNumber), [.boundsIgnoreFraming, .bestResolution]),
+                      let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) else { continue }
+                try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("tour-\(step + 1)-\(dark ? "dark" : "light").png"))
                 w.orderOut(nil)
             }
         }

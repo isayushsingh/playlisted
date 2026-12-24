@@ -157,7 +157,7 @@ extension Model {
 
     func playGroup(_ f: PlaylistFolder, shuffle: Bool) {
         DispatchQueue.global(qos: .userInitiated).async {
-            let r = osa(playGroupScript(folderID: f.id, shuffle: shuffle))
+            let r = osa(playGroupScript(folderID: f.id, shuffle: shuffle), launch: true)
             DispatchQueue.main.async {
                 if !r.ok { self.tidyMessage = "Music couldn’t play \(f.name)" }
                 self.syncPlayback()
@@ -166,7 +166,7 @@ extension Model {
     }
 
     func revealPlaylist(id: String) {
-        DispatchQueue.global(qos: .userInitiated).async { osa(revealPlaylistScript(id: id)) }
+        DispatchQueue.global(qos: .userInitiated).async { osa(revealPlaylistScript(id: id), launch: true) }
     }
 
     // MARK: Shuffle by album
@@ -183,7 +183,8 @@ extension Model {
         guard !order.isEmpty else { tidyMessage = "No songs to shuffle in \(source)"; return }
         let albums = Set(order.map(albumKey)).count
         runTidy("Shuffling \(albums) album\(albums == 1 ? "" : "s") from \(source)…", albumShuffleScript(trackIDs: order.map(\.id))) { out in
-            "Playing \(albums) album\(albums == 1 ? "" : "s") from \(source) in random order (\(out) songs, Shuffle off)"
+            albums == 1 ? "Playing \(source) (\(out) songs, Shuffle off)"
+                : "Playing \(albums) album\(albums == 1 ? "" : "s") from \(source) in random order (\(out) songs, Shuffle off)"
         }
     }
 

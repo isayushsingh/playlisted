@@ -47,6 +47,33 @@ func playlistStats(_ entries: [Song], library: [LibTrack], musicLength: Double? 
     return s
 }
 
+enum PlaylistSort: Int, CaseIterable {
+    case music, name, songs, length, recent
+    var title: String {
+        switch self {
+        case .music: return "As in Music"
+        case .name: return "Name"
+        case .songs: return "Most songs"
+        case .length: return "Longest"
+        case .recent: return "Recently added to"
+        }
+    }
+}
+
+/// Playlist names in the chosen order (Music itself can't reorder playlists; this view can).
+func sortPlaylists(_ names: [String], by order: PlaylistSort, sizes: [String: Int], lengths: [String: Double], songs: [Song]) -> [String] {
+    switch order {
+    case .music: return names
+    case .name: return names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    case .songs: return names.sorted { (sizes[$0] ?? 0, $1) > (sizes[$1] ?? 0, $0) }
+    case .length: return names.sorted { (lengths[$0] ?? 0, $1) > (lengths[$1] ?? 0, $0) }
+    case .recent:
+        var last: [String: Date] = [:]
+        for s in songs { if let d = s.added, d > (last[s.playlist] ?? .distantPast) { last[s.playlist] = d } }
+        return names.sorted { (last[$0] ?? .distantPast, $1) > (last[$1] ?? .distantPast, $0) }
+    }
+}
+
 // MARK: - Credits → artist pages
 
 /// The Apple Music page for a credited name, from an iTunes Search (entity=musicArtist) answer:

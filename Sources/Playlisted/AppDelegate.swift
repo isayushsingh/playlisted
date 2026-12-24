@@ -63,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self.notch.collapse()
             self.discs.open()
         }
+        model.onTour = { [weak self] in self?.showWelcome() }
         model.onWindow = { [weak self] section in
             guard let self else { return }
             if self.panel.isVisible { self.hide() }
@@ -136,16 +137,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // MARK: First run
 
+    /// The first-run tour (also Settings › Show the tour, with the mode already chosen).
     func showWelcome() {
-        let view = WelcomeView(notch: hasNotch()) { [weak self] choice in self?.finishWelcome(choice) }
-        let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView],
+        if let w = welcome { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        let view = WelcomeView(notch: hasNotch(), current: model.displayMode) { [weak self] choice, open, section in
+            self?.finishWelcome(choice, open: open, section: section)
+        }
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 580), styleMask: [.titled, .closable, .fullSizeContentView],
                          backing: .buffered, defer: false)
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
+        w.title = "Welcome to Playlisted"
         w.isMovableByWindowBackground = true
+        w.backgroundColor = Paper.nsBackground
         let hc = NSHostingController(rootView: view)
+        hc.sizingOptions = []
         w.contentViewController = hc
-        w.setContentSize(hc.view.fittingSize)
+        w.setContentSize(NSSize(width: 720, height: 580))
         w.isReleasedWhenClosed = false
         w.delegate = self
         w.center()
@@ -154,20 +162,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         w.makeKeyAndOrderFront(nil)
     }
 
-    func finishWelcome(_ choice: DisplayMode, closing: Bool = false) {
+    func finishWelcome(_ choice: DisplayMode, closing: Bool = false, open: Bool = false, section: WindowSection? = nil) {
         guard let w = welcome else { return }
         welcome = nil
         w.delegate = nil
         if !closing { w.close() }
+        let first = model.displayMode == nil
         model.displayMode = choice
         applyMode()
-        model.start()   // first Music access → the Automation prompt appears now
+        if first { model.start() }   // first Music access → the Automation prompt appears now
+        if open { window.show(section) }
     }
 
-    /// Closing the welcome window counts as accepting the default.
+    /// Closing the tour counts as accepting the default (or keeping the mode, when replayed).
     func windowWillClose(_ n: Notification) {
         if (n.object as? NSWindow) === welcome {
-            finishWelcome(.island, closing: true)
+            finishWelcome(model.displayMode ?? .island, closing: true)
         }
     }
 

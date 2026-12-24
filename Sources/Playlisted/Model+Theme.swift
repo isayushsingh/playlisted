@@ -56,6 +56,7 @@ extension Model {
         menu.addItem(ClosureItem("Open Playlisted…") { [weak self] in self?.onWindow?(nil) })
         menu.addItem(ClosureItem("Tidy Library…") { [weak self] in self?.onWindow?(.copies) })
         menu.addItem(ClosureItem("Artists…") { [weak self] in self?.onWindow?(.artists) })
+        menu.addItem(ClosureItem("Genres…") { [weak self] in self?.onWindow?(.genres) })
         menu.addItem(ClosureItem("Playlists & Groups…") { [weak self] in self?.onWindow?(.playlists) })
         menu.addItem(ClosureItem("Settings…") { [weak self] in self?.onWindow?(.settings) })
         menu.addItem(.separator())

@@ -14,7 +14,8 @@
 import Foundation
 
 /// Every library song, one line each:
-/// "L<TAB>id<TAB>class<TAB>cloud status<TAB>plays<TAB>last played<TAB>date added<TAB>title<TAB>artist<TAB>album<TAB>album artist".
+/// "L<TAB>id<TAB>class<TAB>cloud status<TAB>plays<TAB>last played<TAB>date added<TAB>title<TAB>artist<TAB>album<TAB>album artist
+/// <TAB>favourited<TAB>track no<TAB>disc no<TAB>genre<TAB>year<TAB>seconds".
 /// Read-only; about a second for 2,000 songs.
 let libraryTracksScript = """
 tell application "Music"
@@ -32,6 +33,9 @@ tell application "Music"
     set fv to favorited of every track of L
     set tn to track number of every track of L
     set dn to disc number of every track of L
+    set gn to genre of every track of L
+    set yr to year of every track of L
+    set du to duration of every track of L
     set fids to persistent ID of every file track of L
     set flocs to location of every file track of L
 end tell
@@ -48,7 +52,11 @@ repeat with i from 1 to count of ids
     try
         set d to (item i of da) as «class isot» as string
     end try
-    set end of acc to "L" & tab & (item i of ids) & tab & ((item i of cls) as text) & tab & ((item i of cs) as text) & tab & ((item i of pc) as text) & tab & p & tab & d & tab & (item i of nm) & tab & (item i of ar) & tab & (item i of al) & tab & (item i of aa) & tab & ((item i of fv) as text) & tab & ((item i of tn) as text) & tab & ((item i of dn) as text)
+    set len to 0
+    try
+        set len to (item i of du) as integer
+    end try
+    set end of acc to "L" & tab & (item i of ids) & tab & ((item i of cls) as text) & tab & ((item i of cs) as text) & tab & ((item i of pc) as text) & tab & p & tab & d & tab & (item i of nm) & tab & (item i of ar) & tab & (item i of al) & tab & (item i of aa) & tab & ((item i of fv) as text) & tab & ((item i of tn) as text) & tab & ((item i of dn) as text) & tab & (item i of gn) & tab & ((item i of yr) as text) & tab & (len as text)
 end repeat
 set AppleScript's text item delimiters to linefeed
 return acc as text

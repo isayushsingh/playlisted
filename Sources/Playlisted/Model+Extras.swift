@@ -71,7 +71,7 @@ extension Model {
 
     func play(playlist: String) {
         DispatchQueue.global(qos: .userInitiated).async {
-            let r = osa(playPlaylistScript(playlist))
+            let r = osa(playPlaylistScript(playlist), launch: true)
             DispatchQueue.main.async {
                 if !r.ok { self.addError = Self.addErrorText(r.err) }
                 self.syncPlayback()
@@ -84,14 +84,14 @@ extension Model {
     func playFromLibrary(title: String, artist: String, done: @escaping (Bool) -> Void) {
         guard musicRunning() else { done(false); return }
         DispatchQueue.global(qos: .userInitiated).async {
-            let r = osa(playLibrarySongScript(title: title, artist: artist))
+            let r = osa(playLibrarySongScript(title: title, artist: artist), launch: true)
             DispatchQueue.main.async { done(r.ok && r.out == "ok") }
         }
     }
 
     /// Brings Music forward with the playing song selected.
     func revealInMusic() {
-        DispatchQueue.global(qos: .userInitiated).async { osa(revealCurrentScript) }
+        DispatchQueue.global(qos: .userInitiated).async { osa(revealCurrentScript, launch: true) }
     }
 
     // MARK: Back to where you were
@@ -129,7 +129,7 @@ extension Model {
         resume = nil
         let c = o.context
         DispatchQueue.global(qos: .userInitiated).async {
-            let r = osa(resumeScript(playlistID: c.playlistID, index: c.index, title: c.title))
+            let r = osa(resumeScript(playlistID: c.playlistID, index: c.index, title: c.title), launch: true)
             DispatchQueue.main.async {
                 if !r.ok { self.addError = "Couldn’t go back to \(c.playlist)" }
                 self.syncPlayback()

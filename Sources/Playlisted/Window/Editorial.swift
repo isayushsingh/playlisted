@@ -329,6 +329,10 @@ struct Vinyl: View {
     let label: LibTrack?
     let size: CGFloat
     var caption: String = ""
+    /// Turns (33⅓ rpm feel, slowed down) while one of this record's songs plays.
+    var spinning = false
+    /// 0…1 of the playing song, drawn as a thin ring around the record (nil = no ring).
+    var progress: Double?
 
     var body: some View {
         ZStack {
@@ -337,14 +341,26 @@ struct Vinyl: View {
                 Circle().stroke(Color.white.opacity(i % 3 == 0 ? 0.05 : 0.025), lineWidth: 0.6)
                     .padding(size * 0.035 + CGFloat(i) * size * 0.0135)
             }
+            // The light stays put while the record turns under it.
             Circle().fill(AngularGradient(colors: [.clear, .white.opacity(0.10), .clear, .clear, .white.opacity(0.07), .clear],
                                           center: .center, angle: .degrees(20)))
-            if let label {
-                Cover(label, size: size * 0.36, radius: size * 0.18)
-            } else {
-                Circle().fill(p.bg).frame(width: size * 0.36, height: size * 0.36)
+            Spin(on: spinning, period: 7) {
+                ZStack {
+                    if let label {
+                        Cover(label, size: size * 0.36, radius: size * 0.18)
+                    } else {
+                        Circle().fill(p.bg).frame(width: size * 0.36, height: size * 0.36)
+                    }
+                    Circle().fill(p.bg).frame(width: size * 0.025, height: size * 0.025)
+                }
             }
-            Circle().fill(p.bg).frame(width: size * 0.025, height: size * 0.025)
+            if let progress {
+                Circle().trim(from: 0, to: max(0.002, min(1, progress)))
+                    .stroke(Paper.accent, style: StrokeStyle(lineWidth: max(2, size * 0.008), lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(-size * 0.025)
+                    .animation(.linear(duration: 1), value: progress)
+            }
             if !caption.isEmpty {
                 Text(caption.uppercased()).font(.mono(size * 0.03, .medium)).foregroundStyle(.white.opacity(0.85))
                     .lineLimit(1).frame(width: size * 0.26, alignment: .leading)
@@ -353,6 +369,19 @@ struct Vinyl: View {
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(p.dark ? 0.5 : 0.22), radius: 24, y: 12)
+    }
+}
+
+/// Rotates its content continuously while `on` (smoothly picks up from where it stopped).
+struct Spin<Content: View>: View {
+    let on: Bool
+    var period: Double = 6
+    @ViewBuilder var content: Content
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !on)) { ctx in
+            let a = on ? ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period * 360 : 0
+            content.rotationEffect(.degrees(a))
+        }
     }
 }
 
@@ -369,12 +398,17 @@ struct SongLine: View {
 
     var body: some View {
         let lists = m.playlists(of: t.id)
+        let now = m.isNowPlaying(t)
         HStack(spacing: 14) {
-            Text(String(format: "%02d", index)).font(.mono(10.5)).foregroundStyle(p.faint).frame(width: 22, alignment: .leading)
+            Group {
+                if now { Equalizer(playing: m.isPlaying, tint: Paper.accent) }
+                else { Text(String(format: "%02d", index)).font(.mono(10.5)).foregroundStyle(p.faint) }
+            }
+            .frame(width: 22, alignment: .leading)
             Cover(t)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(t.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
+                    Text(t.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(now ? Paper.accent : p.ink).lineLimit(1)
                     if t.favorited { Image(systemName: "heart.fill").font(.system(size: 9)).foregroundStyle(Paper.alert) }
                     if t.broken { Mono("Won’t play", size: 9, color: .orange, weight: .semibold) }
                 }
@@ -394,7 +428,7 @@ struct SongLine: View {
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 6).fill(hover ? p.ink.opacity(0.05) : Color.clear))
+        .background(RoundedRectangle(cornerRadius: 6).fill(now ? Paper.accent.opacity(0.08) : (hover ? p.ink.opacity(0.05) : Color.clear)))
         .contentShape(Rectangle())
         .onHover { hover = $0 }
         .onTapGesture(count: 2) { if !t.broken { m.play(t) } }

@@ -36,6 +36,29 @@ final class AppleScriptCompileTests: XCTestCase {
         try assertCompiles(libraryScript(), "libraryScript")
         try assertCompiles(libraryScript(includeSmart: true), "libraryScript (smart)")
     }
+    /// Background scripts must never start Music (it came back after the owner quit it, 24 Dec 2026).
+    func testBackgroundScriptsOnlyRunWhileMusicIsOpen() throws {
+        for (name, src) in [("libraryScript", libraryScript()), ("libraryTracksScript", libraryTracksScript),
+                            ("signature", playlistsSignatureScript), ("inLibrary", inLibraryScript(title: "A", artist: "B", id: "C"))] {
+            let wrapped = onlyIfMusicRunning(src)
+            XCTAssertTrue(wrapped.hasPrefix("if application id \"com.apple.Music\" is running then"), name)
+            try assertCompiles(wrapped, name + " (guarded)")
+        }
+        // Not about Music, or has handlers (can't sit inside an if): left as is.
+        XCTAssertEqual(onlyIfMusicRunning("return 1"), "return 1")
+        let handler = "on f()\nreturn 1\nend f\ntell application \"Music\" to f()"
+        XCTAssertEqual(onlyIfMusicRunning(handler), handler)
+    }
+
+    func testFavoriteScript() throws {
+        try assertCompiles(favoriteScript(title: "It’s \"x\"", artist: "A & B", id: "AAA", on: true), "favoriteScript on")
+        try assertCompiles(favoriteScript(title: "x", artist: "y", id: nil, on: false), "favoriteScript off")
+        XCTAssertTrue(parseInLibrary("1\ttrue") == (true, true))
+        XCTAssertTrue(parseInLibrary("1\tfalse") == (true, false))
+        XCTAssertTrue(parseInLibrary("0") == (false, false))
+        XCTAssertTrue(parseInLibrary("") == (false, false))
+    }
+
     func testSignatureScript() throws { try assertCompiles(playlistsSignatureScript, "playlistsSignatureScript") }
 
     func testLibraryToolScripts() throws {
@@ -139,6 +162,33 @@ final class LiveMusicTests: XCTestCase {
             XCTAssertEqual(f.count, 5, String(p))
             XCTAssertNotNil(Double(f[4]), "length: " + String(p))
         }
+    }
+
+    /// The library scan gives 17 fields (genre, year, seconds at the end) and stays quick.
+    func testLibraryTracksScanHasGenreYearLength() {
+        let start = Date()
+        let r = osa(libraryTracksScript)
+        XCTAssertTrue(r.ok, r.err)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+        let lines = r.out.split(separator: "\n").filter { $0.hasPrefix("L\t") }
+        XCTAssertFalse(lines.isEmpty)
+        for l in lines.prefix(50) {
+            XCTAssertEqual(l.split(separator: "\t", omittingEmptySubsequences: false).count, 17, String(l))
+        }
+        let lib = parseLibrary(r.out)
+        XCTAssertEqual(lib.count, lines.count)
+        XCTAssertTrue(lib.contains { !$0.genre.isEmpty && $0.year > 0 && $0.duration > 0 })
+    }
+
+    /// Reads the ♥ of the first favourited song, then sets it to favourited again (no change).
+    func testFavoriteReadAndNoOpWrite() throws {
+        let q = osa("tell application \"Music\"\nset t to (first track of library playlist 1 whose favorited is true)\nreturn (name of t) & tab & (artist of t) & tab & (persistent ID of t)\nend tell")
+        guard q.ok, case let f = q.out.split(separator: "\t").map(String.init), f.count == 3 else { throw XCTSkip("no favourited song") }
+        XCTAssertTrue(parseInLibrary(osa(inLibraryScript(title: f[0], artist: f[1], id: f[2])).out) == (true, true))
+        let w = osa(favoriteScript(title: f[0], artist: f[1], id: f[2], on: true))
+        XCTAssertTrue(w.ok, w.err)
+        XCTAssertGreaterThan(Int(w.out) ?? 0, 0)
+        XCTAssertTrue(parseInLibrary(osa(inLibraryScript(title: f[0], artist: f[1], id: f[2])).out) == (true, true))
     }
 
     func testSignatureIsStableBetweenReads() {

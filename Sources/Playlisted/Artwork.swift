@@ -36,9 +36,11 @@ func localArt() -> Data? {
     tell application "Music"
         set d to raw data of artwork 1 of current track
     end tell
-    set f to open for access (POSIX file "\(path)") with write permission
-    set eof f to 0
-    write d to f
+    set f to open for access (POSIX file \(asLiteral(path))) with write permission
+    try
+        set eof f to 0
+        write d to f
+    end try
     close access f
     return "ok"
     """
