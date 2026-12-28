@@ -51,6 +51,37 @@ final class LibraryToolsTests: XCTestCase {
         XCTAssertTrue(groups[0].singleOnAlbum)
     }
 
+    func testVersionsAreNotCopies() {
+        func len(_ x: LibTrack, _ d: Int) -> LibTrack { var x = x; x.duration = d; return x }
+        let lib = [
+            t("r1", "Midnight Static (Tide Remix)", "Juniper Coast"),
+            t("r2", "Midnight Static (Harbour Remix)", "Juniper Coast"),
+            t("l1", "Midnight Static (Live at the Roundhouse)", "Juniper Coast"),
+            t("l2", "Midnight Static (Live) - Glasgow", "Juniper Coast"),
+            t("alt", "Midnight Static - Alternate Version", "Juniper Coast"),
+            t("ext", "Midnight Static (Extended Mix)", "Juniper Coast"),
+            len(t("a", "Midnight Static", "Juniper Coast"), 214),
+            len(t("b", "Midnight Static (feat. Saltwater) [Remastered 2019]", "Juniper Coast"), 215),
+            len(t("edit", "Midnight Static", "Juniper Coast", album: "Radio Hits"), 182),   // a shorter edit, same title
+        ]
+        let g = duplicateGroups(lib) { _ in 0 }
+        XCTAssertEqual(g.count, 1)
+        XCTAssertEqual(Set(g[0].tracks.map(\.id)), ["a", "b"])
+        XCTAssertNotEqual(copyKey("Song (Tide Remix)"), copyKey("Song (Harbour Remix)"))
+        XCTAssertEqual(copyKey("Song (feat. X) - Remastered 2011"), copyKey("Song"))
+        XCTAssertEqual(copyKey("Song (From “A Film”)"), copyKey("Song"))
+        XCTAssertNotEqual(copyKey("Song (Without You)"), copyKey("Song"))
+        XCTAssertNotEqual(copyKey("Song – Live"), copyKey("Song"))
+    }
+
+    @MainActor func testTidyMessages() {
+        let err = "execution error: Couldn’t update “stoopid”: Music got an error: Can’t make some data into the expected type. (-1700) (9011)"
+        XCTAssertEqual(Model.tidyErrorText(err),
+                       "Couldn’t update “stoopid”: Music got an error: Can’t make some data into the expected type. (-1700). No songs were deleted from your library.")
+        XCTAssertTrue(Model.tidyCountsOf("3\t2\t1\n") == (3, 1))
+        XCTAssertTrue(Model.tidyCountsOf("3\t2") == (3, 0))   // older two-field answer
+    }
+
     func testKeepPrefersPlayableThenAlbumThenPlays() {
         let lib = [
             t("broken", "Pasoori", "Ali Sethi", album: "Pasoori", plays: 99, cloud: "no longer available"),

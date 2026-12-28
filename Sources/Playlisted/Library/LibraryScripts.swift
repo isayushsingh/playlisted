@@ -69,7 +69,12 @@ func asList(_ items: [String]) -> String {
 
 /// Handler: in playlist `p`, puts `keepT` where the first entry whose persistent ID is in `olds`
 /// was (or nowhere, if the playlist already has it) and drops every entry in `olds`; the order of
-/// everything else stays. Returns true if the playlist had any of `olds`.
+/// everything else stays. Music can't move entries, so every later entry is added again at the end
+/// and then the old tail is deleted.
+/// If Music refuses to add one of them, what was added is taken off again and the simple way is
+/// used: `keepT` at the end, the old entries removed (so nothing is lost, only the place).
+/// Returns 0 if the playlist had none of `olds`, 1 if it was rebuilt in place, 2 if `keepT` went
+/// to the end.
 let rebuildHandler = """
 on rebuildPlaylist(p, olds, keepT, keepID)
     tell application "Music"
@@ -81,31 +86,49 @@ on rebuildPlaylist(p, olds, keepT, keepID)
                 exit repeat
             end if
         end repeat
-        if k = 0 then return false
-        set hasKeep to (pids contains keepID)
+        if k = 0 then return 0
+        set hadKeep to (pids contains keepID)
         set n0 to count of pids
-        repeat with i from k to n0
-            if olds contains (item i of pids) then
-                if not hasKeep then
-                    duplicate keepT to p
-                    set hasKeep to true
+        set adding to true
+        try
+            set hasKeep to hadKeep
+            repeat with i from k to n0
+                if olds contains (item i of pids) then
+                    if not hasKeep then
+                        duplicate keepT to p
+                        set hasKeep to true
+                    end if
+                else
+                    duplicate (track i of p) to p
                 end if
-            else
-                duplicate (track i of p) to p
-            end if
+            end repeat
+            set adding to false
+            repeat with i from n0 to k by -1
+                delete track i of p
+            end repeat
+            return 1
+        on error errText number errNum
+            -- Only the adding can be undone cleanly: the first n0 entries are still untouched.
+            if not adding then error errText number errNum
+            repeat with i from (count of tracks of p) to (n0 + 1) by -1
+                delete track i of p
+            end repeat
+        end try
+        if not hadKeep then duplicate keepT to p
+        set pids to persistent ID of every track of p
+        repeat with i from (count of pids) to 1 by -1
+            if olds contains (item i of pids) then delete track i of p
         end repeat
-        repeat with i from n0 to k by -1
-            delete track i of p
-        end repeat
-        return true
+        return 2
     end tell
 end rebuildPlaylist
 """
 
-/// The rebuild over every editable playlist; stops with 9011 (naming the playlist) before anything
-/// is deleted from the library if one can't be changed.
+/// The rebuild over every editable playlist; stops with 9011 (naming the playlist and Music's
+/// reason) before anything is deleted from the library if one can't be changed.
 private let rebuildAllPlaylists = """
         set nfix to 0
+        set nend to 0
         repeat with p in (get every user playlist)
             set ok to false
             try
@@ -113,9 +136,11 @@ private let rebuildAllPlaylists = """
             end try
             if ok then
                 try
-                    if my rebuildPlaylist(p, olds, keepT, keepID) then set nfix to nfix + 1
-                on error
-                    error "Couldn’t update “" & (name of p) & "”" number 9011
+                    set r to my rebuildPlaylist(p, olds, keepT, keepID)
+                    if r > 0 then set nfix to nfix + 1
+                    if r = 2 then set nend to nend + 1
+                on error errText number errNum
+                    error "Couldn’t update “" & (name of p) & "”: " & errText & " (" & errNum & ")" number 9011
                 end try
             end if
         end repeat
@@ -135,7 +160,7 @@ private let deleteOlds = """
 
 /// Keeps one copy of a song: puts it in place of the other copies in every playlist, adds their
 /// play counts to it (and keeps the latest "last played"), then deletes the other copies.
-/// Returns "<playlists updated><TAB><copies deleted>".
+/// Returns "<playlists updated><TAB><copies deleted><TAB><playlists where it went to the end>".
 func keepOneScript(keep: String, others: [String]) -> String {
     """
     \(rebuildHandler)
@@ -165,7 +190,7 @@ func keepOneScript(keep: String, others: [String]) -> String {
             set played count of keepT to total
             if latest is not missing value then set played date of keepT to latest
     \(deleteOlds)
-            return (nfix as text) & tab & (gone as text)
+            return (nfix as text) & tab & (gone as text) & tab & (nend as text)
         end timeout
     end tell
     """
@@ -174,7 +199,7 @@ func keepOneScript(keep: String, others: [String]) -> String {
 /// Replaces library copies that won't play (`broken`) with the version that's playing now:
 /// uses a working library copy if there is one, else adds the playing song to the library, then
 /// swaps it into every playlist in the same place and deletes the broken copies.
-/// Returns "<playlists updated><TAB><copies deleted>".
+/// Returns "<playlists updated><TAB><copies deleted><TAB><playlists where it went to the end>".
 func replaceBrokenScript(expected title: String, broken: [String]) -> String {
     """
     \(rebuildHandler)
@@ -210,7 +235,7 @@ func replaceBrokenScript(expected title: String, broken: [String]) -> String {
             set keepID to persistent ID of keepT
     \(rebuildAllPlaylists)
     \(deleteOlds)
-            return (nfix as text) & tab & (gone as text)
+            return (nfix as text) & tab & (gone as text) & tab & (nend as text)
         end timeout
     end tell
     """

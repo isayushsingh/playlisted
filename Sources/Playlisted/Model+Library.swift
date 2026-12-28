@@ -37,9 +37,9 @@ extension Model {
         let others = group.tracks.filter { $0.id != keep.id }.map(\.id)
         guard !others.isEmpty else { return }
         runTidy("Keeping one copy of “\(keep.title)”…", keepOneScript(keep: keep.id, others: others)) { out in
-            let f = out.split(separator: "\t").map(String.init)
-            let n = f.count == 2 ? Int(f[0]) ?? 0 : 0
+            let (n, atEnd) = Self.tidyCountsOf(out)
             return "Kept one copy of “\(keep.title)”" + (n > 0 ? ", \(n) playlist\(n == 1 ? "" : "s") updated" : "")
+                + (atEnd > 0 ? " (in \(atEnd) it went to the end: Music wouldn’t keep its place)" : "")
         }
     }
 
@@ -57,9 +57,9 @@ extension Model {
         let broken = brokenCopies.map(\.id)
         guard !broken.isEmpty else { return }
         runTidy("Replacing “\(title)”…", replaceBrokenScript(expected: title, broken: broken)) { out in
-            let f = out.split(separator: "\t").map(String.init)
-            let n = f.count == 2 ? Int(f[0]) ?? 0 : 0
+            let (n, atEnd) = Self.tidyCountsOf(out)
             return "Replaced “\(title)”" + (n > 0 ? " in \(n) playlist\(n == 1 ? "" : "s")" : "")
+                + (atEnd > 0 ? " (in \(atEnd) it went to the end: Music wouldn’t keep its place)" : "")
         }
     }
 
@@ -85,9 +85,18 @@ extension Model {
         }
     }
 
+    /// "<playlists updated><TAB><copies deleted>[<TAB><went to the end>]" → (updated, at end).
+    nonisolated static func tidyCountsOf(_ out: String) -> (Int, Int) {
+        let f = out.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "\t").map { Int($0) ?? 0 }
+        return (f.count >= 2 ? f[0] : 0, f.count >= 3 ? f[2] : 0)
+    }
+
     static func tidyErrorText(_ err: String) -> String {
-        if err.contains("9011"), let a = err.range(of: "Couldn’t update"), let b = err[a.lowerBound...].range(of: "”") {
-            return String(err[a.lowerBound..<b.upperBound]) + ". Nothing was deleted."
+        if err.contains("9011"), let a = err.range(of: "Couldn’t update") {
+            // "Couldn’t update “name”: Music's reason (-10006)", without osascript's trailing " (9011)".
+            var s = err[a.lowerBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            if let e = s.range(of: " (9011)", options: .backwards) { s = String(s[..<e.lowerBound]) }
+            return s + ". No songs were deleted from your library."
         }
         if err.contains("9010") { return "That copy is gone. The list was refreshed." }
         if err.contains("9012") { return "Music didn’t add a working copy. Is Sync Library on?" }

@@ -94,11 +94,12 @@ struct DupGroup: Identifiable, Equatable {
 /// the most played, then the oldest.
 func duplicateGroups(_ tracks: [LibTrack], playlistCount: (String) -> Int) -> [DupGroup] {
     var groups: [DupGroup] = []
-    for (key, same) in Dictionary(grouping: tracks, by: \.tkey) where !key.isEmpty && same.count > 1 {
-        // Cluster by shared artists (the same title by different artists isn't a copy).
+    for (key, same) in Dictionary(grouping: tracks, by: { copyKey($0.title) }) where !key.isEmpty && same.count > 1 {
+        // Cluster by shared artists and length (the same title by different artists, or a
+        // recording of another length, isn't a copy).
         var clusters: [[LibTrack]] = []
         for t in same {
-            if let i = clusters.firstIndex(where: { $0.contains { sameSong($0, t) } }) {
+            if let i = clusters.firstIndex(where: { $0.contains { sameCopy($0, t) } }) {
                 clusters[i].append(t)
             } else {
                 clusters.append([t])
@@ -111,6 +112,49 @@ func duplicateGroups(_ tracks: [LibTrack], playlistCount: (String) -> Int) -> [D
     return groups.sorted {
         $0.suggested.title.localizedStandardCompare($1.suggested.title) == .orderedAscending
     }
+}
+
+/// Notes in a title that don't make it another recording: "feat. X", "Remastered 2011",
+/// "Explicit", "From …" (a soundtrack), "Bonus Track". Anything else in brackets or after " - "
+/// ("Tiësto Remix", "Live at Wembley", "Alternate Version", "Extended Mix") stays part of the key.
+private let sameRecordingNote = try! NSRegularExpression(pattern:
+    "^\\s*(feat\\.?|ft\\.?|featuring|with|prod\\.?|from\\b.*|bonus track|explicit|clean|"
+    + "(\\d{4} )?remaster(ed)?( \\d{4})?( version)?|(\\d{4} )?(digital )?remaster(ed)?.*)(\\s.*)?$")
+
+/// Stricter than `titleKey`, for "Several copies": the title plus every note that names a version.
+/// "Song (X Remix)" and "Song (Y Remix)", or two different live recordings, get different keys
+/// (`titleKey` reduces both to "song#remix", which is right for matching a streamed song, not for
+/// deleting one).
+func copyKey(_ title: String) -> String {
+    var t = fold(title)
+    var notes: [String] = []
+    let bracket = try! NSRegularExpression(pattern: "[\\(\\[]([^\\)\\]]*)[\\)\\]]")
+    let ns = t as NSString
+    notes += bracket.matches(in: t, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range(at: 1)) }
+    t = bracket.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: ns.length), withTemplate: " ")
+    for sep in [" - ", " – ", " — "] {
+        if let r = t.range(of: sep) {
+            notes.append(String(t[r.upperBound...]))
+            t = String(t[..<r.lowerBound])
+        }
+    }
+    let base = alnum(t)
+    if base.isEmpty { return alnum(fold(title)) }
+    let kept = notes.filter { n in
+        sameRecordingNote.firstMatch(in: n, range: NSRange(location: 0, length: (n as NSString).length)) == nil
+    }.map(alnum).filter { !$0.isEmpty }.sorted()
+    return kept.isEmpty ? base : base + "#" + kept.joined(separator: "+")
+}
+
+/// Two library songs that are copies of one recording: same `copyKey`, an artist in common and,
+/// when Music knows both lengths, within 3 seconds (or 2.5 %) of each other.
+func sameCopy(_ a: LibTrack, _ b: LibTrack) -> Bool {
+    guard a.akeys.isEmpty || b.akeys.isEmpty || !a.akeys.isDisjoint(with: b.akeys) else { return false }
+    if a.duration > 0 && b.duration > 0 {
+        let gap = abs(a.duration - b.duration)
+        if Double(gap) > max(3, 0.025 * Double(max(a.duration, b.duration))) { return false }
+    }
+    return true
 }
 
 private func better(_ a: LibTrack, than b: LibTrack, _ playlistCount: (String) -> Int) -> Bool {

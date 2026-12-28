@@ -164,6 +164,46 @@ final class LiveMusicTests: XCTestCase {
         }
     }
 
+    /// Keep one's playlist rebuild on a throwaway playlist "Playlisted test" (deleted after):
+    /// [A, B, C] with B replaced by D gives [A, D, C]; when Music refuses to add an entry again,
+    /// what was added is taken off and D goes to the end: [A, C, D]. Never touches the library.
+    func testRebuildInPlaceAndFallback() throws {
+        func run(_ handler: String) -> String {
+            let r = osa("""
+            \(handler)
+            tell application "Music"
+                set src to (every track of library playlist 1 whose cloud status is subscription)
+                if (count of src) < 4 then error "need 4 songs" number 9999
+                set {a, b, c, d} to {item 1 of src, item 2 of src, item 3 of src, item 4 of src}
+                set p to make new user playlist with properties {name:"Playlisted test"}
+                try
+                    duplicate a to p
+                    duplicate b to p
+                    duplicate c to p
+                    set r to my rebuildPlaylist(p, {persistent ID of b}, d, persistent ID of d)
+                    set ids to persistent ID of every track of p
+                    set want to {persistent ID of a, persistent ID of d, persistent ID of c}
+                    set wantEnd to {persistent ID of a, persistent ID of c, persistent ID of d}
+                    delete p
+                on error m number n
+                    delete p
+                    error m number n
+                end try
+                if ids is want then return (r as text) & " in place"
+                if ids is wantEnd then return (r as text) & " at end"
+                return (r as text) & " wrong order"
+            end tell
+            """)
+            return r.ok ? r.out : "error: " + r.err
+        }
+        XCTAssertEqual(run(rebuildHandler), "1 in place")
+        let refusing = rebuildHandler.replacingOccurrences(of: "duplicate (track i of p) to p",
+                                                           with: "error \"refused\" number -10006")
+        XCTAssertNotEqual(refusing, rebuildHandler)
+        XCTAssertEqual(run(refusing), "2 at end")
+        XCTAssertEqual(osa("tell application \"Music\" to count (every user playlist whose name is \"Playlisted test\")").out, "0")
+    }
+
     /// The library scan gives 17 fields (genre, year, seconds at the end) and stays quick.
     func testLibraryTracksScanHasGenreYearLength() {
         let start = Date()
