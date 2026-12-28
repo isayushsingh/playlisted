@@ -1,6 +1,6 @@
 APP := build/Playlisted.app
 
-.PHONY: build run install uninstall clean test test-live downloads
+.PHONY: build run install uninstall clean test test-live downloads release
 
 build:
 	./scripts/build-app.sh
@@ -26,6 +26,11 @@ test-live:
 # How many times the release zips were downloaded, and recent git clones (needs the gh CLI).
 downloads:
 	./scripts/downloads.sh
+
+# Build the zip here and attach it to the release (when CI's Mac runners are busy).
+#   make release VERSION=1.10.1 NOTES=notes.md TITLE="v1.10.1: …"
+release:
+	./scripts/release.sh "$(VERSION)" "$(NOTES)" "$(TITLE)"
 
 clean:
 	rm -rf .build build
