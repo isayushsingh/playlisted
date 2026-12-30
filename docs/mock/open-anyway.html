@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Anyway: drawn for the website and README</title>
+<!-- A drawing of macOS's own screens (not a screenshot), rendered by scripts/render-screenshots.py
+     to docs/assets/open-anyway-1.png and open-anyway-2.png. ?shot=1 or ?shot=2 shows one alone. -->
+<style>
+  :root { --blue: #0a84ff; --ring: #2d88ff; --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--sans); background: #e9e9ee; padding: 40px; display: flex; gap: 40px; align-items: flex-start; -webkit-font-smoothing: antialiased; }
+  body.shot { background: transparent; padding: 0; }
+  body.shot .stage:not(.on) { display: none; }
+  .stage { padding: 56px; }
+
+  /* 1 · the alert */
+  .alert { width: 300px; background: rgba(246,246,248,.98); border-radius: 26px; padding: 22px 20px 18px;
+           box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 22px 50px rgba(0,0,0,.22), 0 4px 12px rgba(0,0,0,.1); }
+  .alert img { width: 56px; height: 56px; display: block; margin-bottom: 12px; }
+  .alert h3 { font-size: 14.5px; font-weight: 700; color: #1d1d1f; margin-bottom: 7px; letter-spacing: -.01em; }
+  .alert p { font-size: 12px; line-height: 1.42; color: #3a3a3c; }
+  .alert .btns { display: flex; gap: 8px; margin-top: 18px; }
+  .alert .b { flex: 1; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 13px; font-weight: 500;
+              background: rgba(0,0,0,.07); color: #1d1d1f; position: relative; }
+  .alert .b.def { background: var(--blue); color: #fff; }
+
+  /* 2 · System Settings › Privacy & Security */
+  .win { width: 500px; background: #fff; border-radius: 18px; overflow: hidden;
+         box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 22px 50px rgba(0,0,0,.18), 0 4px 12px rgba(0,0,0,.08); }
+  .bar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 18px; }
+  .dots { display: flex; gap: 8px; margin-right: 10px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+  .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
+  .chev { color: #b0b0b5; font-size: 17px; font-weight: 500; padding: 0 3px; }
+  .bar b { font-size: 14px; font-weight: 700; color: #1d1d1f; margin-left: 6px; }
+  .body { padding: 6px 22px 24px; }
+  .dim { opacity: .45; }
+  .sec { font-size: 13px; font-weight: 700; color: #1d1d1f; margin: 16px 4px 8px; }
+  .group { background: #f5f5f7; border-radius: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; font-size: 13px; color: #1d1d1f; }
+  .row + .row { border-top: 1px solid rgba(0,0,0,.08); }
+  .row small { color: #6e6e73; font-size: 13px; }
+  .pop { font-size: 12.5px; color: #1d1d1f; background: #fff; border-radius: 7px; padding: 3px 9px; box-shadow: 0 0 0 .5px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.08); white-space: nowrap; }
+  .pop::after { content: " ⌃"; font-size: 10px; color: #6e6e73; display: inline-block; transform: rotate(180deg) translateY(1px); }
+  .row .open { position: relative; font-size: 13px; font-weight: 500; padding: 5px 13px; border-radius: 8px; background: #fff; white-space: nowrap;
+               box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.1); }
+  .bars span { display: block; height: 9px; border-radius: 5px; background: #e4e4e8; }
+  .bars span + span { margin-top: 8px; }
+
+  /* the hint ring + number */
+  .hit::before { content: ""; position: absolute; inset: -6px; border: 2.5px solid var(--ring); border-radius: 22px; }
+  .row .open.hit::before { border-radius: 13px; }
+  .hit::after { content: attr(data-n); position: absolute; top: -17px; right: -15px; width: 24px; height: 24px; border-radius: 50%;
+                background: var(--ring); color: #fff; font: 700 13px/24px var(--sans); text-align: center; box-shadow: 0 2px 6px rgba(45,136,255,.4); }
+</style>
+</head>
+<body>
+  <div class="stage" id="s1">
+    <div class="alert">
+      <img src="../assets/icon.png?v=3" alt="">
+      <h3>“Playlisted” Not Opened</h3>
+      <p>Apple could not verify “Playlisted” is free of malware that may harm your Mac or compromise your privacy.</p>
+      <div class="btns"><span class="b">Move to Bin</span><span class="b def hit" data-n="1">Done</span></div>
+    </div>
+  </div>
+
+  <div class="stage" id="s2">
+    <div class="win">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="chev">‹</span><span class="chev dim">›</span><b>Privacy &amp; Security</b></div>
+      <div class="body">
+        <div class="sec" style="margin-top:4px">Security</div>
+        <div class="group">
+          <div class="row"><span>Allow applications from</span><span class="pop">App Store &amp; Known Developers</span></div>
+          <div class="row"><span>“Playlisted” was blocked to protect your Mac.</span><span class="open hit" data-n="2">Open Anyway</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+  const s = new URLSearchParams(location.search).get('shot');
+  if (s) { document.body.classList.add('shot'); document.getElementById('s' + s).classList.add('on'); }
+</script>
+</body>
+</html>
