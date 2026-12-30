@@ -49,3 +49,11 @@ else
   gh release create "$TAG" build/Playlisted.zip build/Playlisted.zip.sha256 "${ARGS[@]}"
 fi
 echo "Done: $(cat build/Playlisted.zip.sha256)"
+
+# Point the Homebrew cask at this release (if the tap is checked out next to this repo).
+CASK="../homebrew-tap/Casks/playlisted.rb"
+if [ -f "$CASK" ]; then
+  SHA=$(cut -d' ' -f1 build/Playlisted.zip.sha256)
+  sed -i '' -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$SHA\"/" "$CASK"
+  echo "Updated $CASK → commit and push it: cd ../homebrew-tap && git commit -am \"playlisted $VERSION\" && git push"
+fi

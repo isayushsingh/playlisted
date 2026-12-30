@@ -181,6 +181,16 @@ Every change says what it will do and asks twice.
 
 ## Install
 
+### With Homebrew (easiest)
+
+```bash
+brew install --cask isayushsingh/tap/playlisted
+```
+
+Opens without the "can't verify" warning (the cask removes the download flag; it says so when it installs). Needs an Apple Silicon Mac. Update with `brew upgrade --cask playlisted`.
+
+### Or build it yourself
+
 **Requirements:** macOS 13 Ventura or later, the Music app, and Apple's free command line tools (`xcode-select --install`). On Macs without a notch, the island sits under a notch Playlisted draws itself.
 
 ```bash
@@ -209,9 +219,16 @@ Each release also has `Playlisted.zip.sha256`, so you can check the zip is exact
 
 The app isn't notarized by Apple (that needs a paid developer account), so macOS blocks it the first time:
 
+<p>
+  <img src="docs/assets/open-anyway-1.png" width="300" alt="The alert “Playlisted Not Opened”, with Done circled">
+  <img src="docs/assets/open-anyway-2.png" width="440" alt="System Settings › Privacy &amp; Security, with Open Anyway circled">
+</p>
+
 1. Open **Playlisted**. When macOS says it can't verify the app, click **Done** (on older macOS, **OK**). Don't move it to the Bin.
 2. Go to **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to the message about Playlisted.
 3. Click **Open Anyway** again and enter your password. macOS remembers this, so you only do it once.
+
+Or skip these steps: [install with Homebrew](#with-homebrew-easiest).
 
 If macOS says the app is damaged instead, remove the download flag in Terminal and open it again:
 
@@ -223,7 +240,7 @@ The source is all in this repository, and building it yourself (above) avoids th
 
 > **Tip:** to keep just one music player at the top of your screen, hide Apple's: **System Settings → Control Center → Now Playing → Don't Show in Menu Bar**.
 
-To update, pull the latest code and run `./install.sh` (or `make install`) again, or download the new release and replace the app. Your settings are kept. Because the app isn't notarized, macOS may ask for the Music permission again after an update.
+To update, run `brew upgrade --cask playlisted`, or pull the latest code and run `./install.sh` (or `make install`) again, or download the new release and replace the app. Your settings are kept. Because the app isn't notarized, macOS may ask for the Music permission again after an update.
 
 ### Other commands
 
