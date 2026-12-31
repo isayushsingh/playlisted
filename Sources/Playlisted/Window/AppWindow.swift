@@ -5,9 +5,11 @@
 //  The Playlisted window: the notch stays the everyday part (and the only player); this window
 //  holds what doesn't fit in a glance. Editorial look (Editorial.swift): a paper sidebar with a
 //  numbered index, big condensed mastheads, covers on every row.
-//  - Library: several copies, split albums, won't play, removed songs, changed by Music
-//    (LibrarySection.swift)
-//  - Browse: artists, genres › artists › albums (GenreBrowser.swift), playlists and groups, on this Mac, history; Settings (BrowsePanes.swift)
+//  - Tidy up: at a glance, several copies, repeats in a playlist, split albums, won't play (greyed out
+//    or file missing), fix details, removed songs, changed by Music (LibrarySection.swift,
+//    CompanionPanes.swift)
+//  - Browse: artists, genres › artists › albums (GenreBrowser.swift), collections, playlists and
+//    groups, compare two playlists, on this Mac, history; Settings (BrowsePanes.swift, CompanionPanes.swift)
 //  The app gets a Dock icon while the window is open and goes back to living in the notch when
 //  it closes.
 //
@@ -16,15 +18,59 @@ import AppKit
 import SwiftUI
 
 enum WindowSection: String, Hashable, CaseIterable {
-    case copies, splits, broken, removed, changed, artists, genres, playlists, onMac, history, settings
+    case overview, copies, repeats, splits, broken, details, removed, changed
+    case artists, genres, collections, playlists, compare, onMac, history
+    case settings
+
+    /// Its number in the sidebar (01…16).
+    var number: Int { (Self.allCases.firstIndex(of: self) ?? 0) + 1 }
+    var group: String { self == .settings ? "Settings" : (number <= WindowSection.changed.number ? "Tidy up" : "Browse") }
+    /// "Tidy up · 03", over each page's title.
+    var kicker: String { group + " · " + String(format: "%02d", number) }
+
+    var title: String {
+        switch self {
+        case .overview: return "At a glance"
+        case .copies: return "Several copies"
+        case .repeats: return "Repeats"
+        case .splits: return "Split albums"
+        case .broken: return "Won’t play"
+        case .details: return "Fix details"
+        case .removed: return "Removed songs"
+        case .changed: return "Changed by Music"
+        case .artists: return "Artists"
+        case .genres: return "Genres"
+        case .collections: return "Collections"
+        case .playlists: return "Playlists"
+        case .compare: return "Compare"
+        case .onMac: return "On this Mac"
+        case .history: return "History"
+        case .settings: return "Settings"
+        }
+    }
 }
 
 final class WindowNav: ObservableObject {
-    @Published var section: WindowSection = .copies
+    @Published var section: WindowSection = .overview
     /// A playlist to open on the Playlists page (its details) when the page appears.
     var playlist: String?
     /// Where the Genres page starts (a genre, artist or album picked).
     var browse: BrowseFilter?
+    /// The collection the Collections page opens on.
+    var collection: SongCollection?
+    /// The two playlists the Compare page starts with.
+    var compare: (String?, String?) = (nil, nil)
+    /// Open Won’t play on its “File missing” tab.
+    var missingFirst = false
+    /// History opens on Changes instead of Plays.
+    var changesFirst = false
+
+    /// Goes to a section (from an overview tile).
+    func go(_ s: WindowSection, collection: SongCollection? = nil, missing: Bool = false) {
+        self.collection = collection
+        missingFirst = missing
+        section = s
+    }
 }
 
 @MainActor
@@ -98,6 +144,9 @@ struct AppWindowView: View {
         }
         .animation(.easeOut(duration: 0.22), value: nav.section)
         .background(p.bg)
+        .sheet(item: $m.editingTrack) { t in
+            EditDetailsSheet(m: m, t: t).environment(\.paper, p)
+        }
         .ignoresSafeArea()
         .environment(\.paper, p)
         .tint(Paper.accent)
@@ -106,16 +155,21 @@ struct AppWindowView: View {
 
     @ViewBuilder var detail: some View {
         switch nav.section {
+        case .overview: OverviewPane(m: m, nav: nav)
         case .copies: CopiesPane(m: m)
+        case .repeats: RepeatsPane(m: m)
         case .splits: SplitsPane(m: m)
-        case .broken: BrokenPane(m: m)
+        case .broken: BrokenPane(m: m, missing: nav.missingFirst)
+        case .details: DetailsPane(m: m)
         case .removed: RemovedPane(m: m)
         case .changed: ChangedPane(m: m)
         case .artists: ArtistsPane(m: m)
         case .genres: GenresPane(m: m, start: nav.browse)
+        case .collections: CollectionsPane(m: m, start: nav.collection)
         case .playlists: PlaylistsPane(m: m, open: nav.playlist)
+        case .compare: ComparePane(m: m, a: nav.compare.0, b: nav.compare.1)
         case .onMac: OnMacPane(m: m)
-        case .history: HistoryPane(m: m, entries: history())
+        case .history: HistoryPane(m: m, entries: history(), changes: nav.changesFirst)
         case .settings: SettingsPane(m: m)
         }
     }
@@ -134,32 +188,34 @@ struct Sidebar: View {
                 GrooveMark(color: p.ink).frame(width: 20, height: 20)
                 Text("playlisted").font(.system(size: 21, weight: .heavy)).tracking(-1).foregroundStyle(p.ink)
             }
-            .padding(.top, 52).padding(.bottom, 30)
+            .padding(.top, 52).padding(.bottom, 22)
 
-            Mono("Tidy up", size: 9.5, color: p.faint).padding(.bottom, 8)
-            item(1, "Several copies", .copies, m.duplicates.count)
-            item(2, "Split albums", .splits, m.splits.count)
-            item(3, "Won’t play", .broken, m.brokenTracks.count)
-            item(4, "Removed songs", .removed, m.removedSongs.count)
-            item(5, "Changed by Music", .changed, m.albumChanges.count)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Mono("Tidy up", size: 9.5, color: p.faint).padding(.bottom, 6)
+                    item(.overview)
+                    item(.copies, m.duplicates.count)
+                    item(.repeats, m.repeats.count)
+                    item(.splits, m.splits.count)
+                    item(.broken, m.stats.broken + m.stats.fileMissing)
+                    item(.details)
+                    item(.removed, m.removedSongs.count)
+                    item(.changed, m.albumChanges.count)
 
-            Mono("Browse", size: 9.5, color: p.faint).padding(.top, 24).padding(.bottom, 8)
-            item(6, "Artists", .artists)
-            item(7, "Genres", .genres)
-            item(8, "Playlists", .playlists)
-            item(9, "On this Mac", .onMac)
-            item(10, "History", .history)
-
-            Spacer(minLength: 20)
-            item(11, "Settings", .settings)
-            NowPlayingNote(m: m).padding(.top, 18).padding(.bottom, 22)
+                    Mono("Browse", size: 9.5, color: p.faint).padding(.top, 18).padding(.bottom, 6)
+                    ForEach([WindowSection.artists, .genres, .collections, .playlists, .compare, .onMac, .history], id: \.self) { item($0) }
+                }
+            }
+            Spacer(minLength: 12)
+            item(.settings)
+            NowPlayingNote(m: m).padding(.top, 14).padding(.bottom, 22)
         }
         .padding(.horizontal, 22)
         .frame(width: 230)
     }
 
-    func item(_ n: Int, _ title: String, _ s: WindowSection, _ count: Int = 0) -> some View {
-        SidebarItem(n: n, title: title, count: count, on: nav.section == s) { nav.section = s }
+    func item(_ s: WindowSection, _ count: Int = 0) -> some View {
+        SidebarItem(n: s.number, title: s.title, count: count, on: nav.section == s) { nav.go(s) }
     }
 }
 
@@ -180,7 +236,7 @@ struct SidebarItem: View {
                 Spacer()
                 if count > 0 { Text("\(count)").font(.mono(10)).foregroundStyle(on ? p.ink : p.faint) }
             }
-            .padding(.vertical, 6).padding(.horizontal, 8)
+            .padding(.vertical, 5).padding(.horizontal, 8)
             .background(RoundedRectangle(cornerRadius: 6).fill(on ? p.ink.opacity(0.07) : (hover ? p.ink.opacity(0.035) : Color.clear)))
             .contentShape(Rectangle())
         }

@@ -65,26 +65,5 @@ func revealPlaylistScript(id: String) -> String {
 /// (Re)makes the shuffle-by-album playlist with these library songs in this order, then plays it
 /// with Shuffle off (so the order holds). Returns how many songs went in.
 func albumShuffleScript(trackIDs: [String], name: String = albumShuffleName, play: Bool = true) -> String {
-    """
-    tell application "Music"
-        with timeout of 300 seconds
-            set L to library playlist 1
-            repeat with x in (get every user playlist whose name is \(asLiteral(name)))
-                if description of x is \(asLiteral(albumShuffleNote)) then delete x
-            end repeat
-            set p to make new user playlist with properties {name:\(asLiteral(name)), description:\(asLiteral(albumShuffleNote))}
-            repeat with i in \(asList(trackIDs))
-                try
-                    duplicate (first track of L whose persistent ID is (contents of i)) to p
-                end try
-            end repeat
-            set n to count of tracks of p
-            if n > 0 and \(play) then
-                set shuffle enabled to false
-                play p
-            end if
-            return n as text
-        end timeout
-    end tell
-    """
+    helperPlaylistScript(trackIDs: trackIDs, name: name, note: albumShuffleNote, play: play)
 }

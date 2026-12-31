@@ -100,6 +100,23 @@ final class Model: ObservableObject {
     @Published var nowGenre = ""
     /// ♥ on the playing song (library songs only; nil = unknown or not in the library).
     @Published var nowFavorited: Bool?
+    /// Library counts for the overview and the window's footer (worked out when the library is read).
+    @Published var stats = LibraryStats()
+    /// Songs repeated inside a playlist, for every playlist (worked out when the playlists are read).
+    @Published var repeats: [PlaylistRepeat] = []
+    /// What Playlisted changed in the library, newest first (History › Changes).
+    @Published var changeLog: [ChangeRecord] = loadJSON("changes-log.json") ?? []
+    /// The song whose details the window is editing (the Edit Details sheet).
+    @Published var editingTrack: LibTrack?
+    /// The last details edit, to undo it.
+    @Published var lastEdit: DetailsUndo?
+    /// Your own songs without a cover (nil until checked: it asks Music about every file).
+    @Published var missingArtwork: Set<String>?
+    /// Details found on the iTunes Search API, by library song ID, waiting to be saved.
+    @Published var foundDetails: [String: FoundDetails] = [:]
+    /// "Looking up 3 of 40" while details are being looked up.
+    @Published var lookupProgress: String?
+    var lookupFlag: CancelFlag?
     /// "Skipped …" after the skip list skipped a song, with Undo.
     @Published var skipNote: SkipNote?
     var skippedFor: String?
@@ -180,6 +197,7 @@ final class Model: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
+        restoreIndex()
         readCurrentTrack()
         refresh()
         updateLyricsTimer()
@@ -409,7 +427,7 @@ final class Model: ObservableObject {
                     } else if f.count >= 3, f[0] == "S" {
                         nameOf[f[1]] = f[2]
                         smart.insert(f[2])
-                    } else if f.count >= 3, f[0] == "P", f[2] != albumShuffleName {
+                    } else if f.count >= 3, f[0] == "P", !helperPlaylistNames.contains(f[2]) {
                         nameOf[f[1]] = f[2]
                         ids[f[2]] = f[1]
                         if f.count >= 4, !f[3].isEmpty { inFolder[f[2]] = f[3] }
@@ -448,10 +466,12 @@ final class Model: ObservableObject {
                     if let tracks { self.afterScan(oldSongs: oldSongs, oldLibrary: oldLibrary, tracks: tracks, playlists: names) }
                     self.allPlaylists = names
                     self.smartPlaylists = smart.subtracting(names)
+                    self.repeats = playlistRepeats(self.songs, skip: self.smartPlaylists)
                     self.uniqueCount = unique
                     self.lastSignature = sig.ok ? sig.out : nil
                     self.lastFullScan = Date()
                     self.lastError = nil
+                    if tracks != nil { self.saveIndex() }
                 } else {
                     self.lastError = r.err.contains("-1743") ? "Not allowed to read Music"
                         : clip(r.err.trimmingCharacters(in: .whitespacesAndNewlines), 40)
@@ -490,6 +510,7 @@ final class Model: ObservableObject {
         songs = list
         byTitle = Dictionary(grouping: list, by: { $0.tkey })
         byID = Dictionary(grouping: list, by: { $0.id })
+        repeats = playlistRepeats(list, skip: smartPlaylists)
     }
 
     // Album art: Apple's public iTunes Search API (best match by title+artist,

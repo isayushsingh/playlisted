@@ -13,6 +13,7 @@ extension Model {
         libraryIDs = Set(tracks.map(\.id))
         library = tracks
         brokenTracks = tracks.filter(\.broken)
+        stats = libraryStats(tracks)
     }
 
     /// The user's (non-smart) playlists that have library song `id`.
@@ -64,7 +65,7 @@ extension Model {
     }
 
     /// Runs a library script off the main thread, then re-reads the playlists and library.
-    func runTidy(_ busyText: String, _ script: String, done: @escaping (String) -> String) {
+    func runTidy(_ busyText: String, _ script: String, log: Bool = true, done: @escaping (String) -> String) {
         guard tidyBusy == nil else { return }
         guard musicRunning() else { tidyMessage = "Open Music first"; return }
         tidyBusy = busyText
@@ -74,7 +75,9 @@ extension Model {
             DispatchQueue.main.async {
                 self.tidyBusy = nil
                 if r.ok {
-                    self.tidyMessage = done(r.out)
+                    let text = done(r.out)
+                    self.tidyMessage = text
+                    if log { self.logChange(text) }
                 } else {
                     let msg = Self.tidyErrorText(r.err)
                     self.tidyMessage = msg

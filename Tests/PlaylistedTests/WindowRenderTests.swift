@@ -31,10 +31,20 @@ final class WindowRenderTests: XCTestCase {
             t.trackNo = s.3; t.discNo = 1; t.favorited = i % 3 == 0; t.onMac = i > 8
             t.genre = Self.genres[s.1.components(separatedBy: " feat.")[0]] ?? ""
             t.year = Self.years[s.2] ?? 0
-            t.duration = 150 + (i * 37) % 140
+            t.duration = 150 + Int(fnv(s.0) % 140)   // the same song is the same length on every album (Several copies)
             lib.append(t)
         }
+        // One of your own files that has gone missing, with no year or genre (File missing, Details).
+        var own = LibTrack(id: "OWN1", cls: "file track", cloud: "ineligible", plays: 0, lastPlayed: nil, added: Date().addingTimeInterval(-86400 * 3),
+                           title: "Harbour Demo", artist: "Saltwater", album: "Basement Tapes", albumArtist: "", tkey: titleKey("Harbour Demo"), akeys: artistKeys("Saltwater"))
+        own.duration = 188
+        lib.append(own)
         m.setLibrary(lib)
+        m.foundDetails = ["OWN1": FoundDetails(year: 2019, genre: "Electronic", artworkURL: nil)]
+        m.missingArtwork = ["OWN1"]
+        m.changeLog = [ChangeRecord(id: "C1", text: "Kept one copy of “Golden Hour Drive”", when: Date().addingTimeInterval(-3600 * 3)),
+                       ChangeRecord(id: "C2", text: "Added 3 songs to “gym”", when: Date().addingTimeInterval(-86400 * 2))]
+        m.lastEdit = DetailsUndo(label: "Year of “Harbour Demo”", edits: [])
         let lists = ["late night drives", "chill vibes only", "running 5k", "gym", "sunday morning"]
         var entries: [Song] = []
         for (i, t) in lib.enumerated() where i % 2 == 0 || i > 8 {
@@ -47,6 +57,8 @@ final class WindowRenderTests: XCTestCase {
         // A friend's song in a collaborative playlist: not in the library.
         entries.append(Song(id: "F1", title: "Harbour Lights", artist: "Saltwater", playlist: "late night drives", playlistID: "Plate night drives",
                             added: Date().addingTimeInterval(-3600 * 5), tkey: titleKey("Harbour Lights"), akeys: artistKeys("Saltwater"), duration: 214))
+        // The same song twice in "gym" (Repeats).
+        if let g = entries.first(where: { $0.playlist == "gym" }) { entries.append(g) }
         m.index(entries)
         m.playlistDuration = Dictionary(grouping: entries, by: \.playlist).mapValues { $0.reduce(0) { $0 + $1.duration } }
         m.allPlaylists = lists
@@ -62,6 +74,8 @@ final class WindowRenderTests: XCTestCase {
         m.isPlaying = true; m.duration = 210; m.basePosition = 84; m.stamp = Date()
         return m
     }
+
+    func fnv(_ s: String) -> UInt32 { var h: UInt32 = 2166136261; for b in s.utf8 { h = (h ^ UInt32(b)) &* 16777619 }; return h }
 
     /// A made-up cover: a gradient, a sun and a horizon, coloured from the album name. Never real art.
     static func cover(_ seed: String) -> NSImage {
@@ -95,7 +109,8 @@ final class WindowRenderTests: XCTestCase {
         let entries = played.enumerated().map { DiscEntry(id: $0.offset, key: $0.element.0 + $0.element.1, title: $0.element.0, artist: $0.element.1, art: nil) }
         let history = { entries }
         // "playlist" = the Playlists page opened on one playlist (its details).
-        let sections: [(WindowSection, String)] = [(.copies, "copies"), (.splits, "splits"), (.broken, "broken"), (.removed, "removed"),
+        let sections: [(WindowSection, String)] = [(.overview, "overview"), (.repeats, "repeats"), (.details, "details"),
+            (.broken, "missing"), (.collections, "collections"), (.compare, "compare"), (.history, "changes"), (.copies, "copies"), (.splits, "splits"), (.broken, "broken"), (.removed, "removed"),
             (.changed, "changed"), (.artists, "artists"), (.genres, "genres"), (.playlists, "playlists"), (.playlists, "playlist"), (.onMac, "onMac"),
             (.history, "history"), (.settings, "settings")]
         for dark in [true, false] {
@@ -103,6 +118,10 @@ final class WindowRenderTests: XCTestCase {
                 let nav = WindowNav(); nav.section = s
                 if file == "genres" { nav.browse = BrowseFilter(genre: "electronic", artist: "saltwater", album: "saltwater|coastlines") }
                 if file == "playlist" { nav.playlist = "late night drives" }
+                if file == "missing" { nav.missingFirst = true }
+                if file == "changes" { nav.changesFirst = true }
+                if file == "collections" { nav.collection = .live }
+                if file == "compare" { nav.compare = ("late night drives", "gym") }
                 let w = makeAppWindow(m: m, nav: nav, history: history)
                 w.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 w.setFrameOrigin(NSPoint(x: -20000, y: -20000))   // off every screen: never flashes up

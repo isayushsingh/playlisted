@@ -10,6 +10,7 @@
 
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Small mono caps text button.
 struct TextAction: View {
@@ -123,7 +124,7 @@ struct CopiesPane: View {
         let groups = m.duplicates
         let singles = groups.filter(\.singleOnAlbum)
         let shown = singlesOnly ? singles : groups
-        Page(m: m, kicker: "Tidy up · 01", title: "Several copies",
+        Page(m: m, kicker: WindowSection.copies.kicker, title: "Several copies",
              line: "\(plural(groups.count, "song")) saved more than once · keep one, your playlists stay as they are") {
             TabStrip(items: [(false, "All \(groups.count)"), (true, "Singles on an album \(singles.count)")], selection: $singlesOnly)
         } content: {
@@ -191,13 +192,16 @@ struct CopyCard: View {
     }
 
     var card: some View {
-        HStack(spacing: 16) {
+        // Keep / Remove cards: the one that stays is green, the ones that go are red.
+        let tone = chosen ? Paper.keep : Paper.alert
+        return HStack(spacing: 16) {
             ZStack {
-                Circle().strokeBorder(chosen ? Paper.accent : p.faint, lineWidth: 1.5).frame(width: 18, height: 18)
-                if chosen { Circle().fill(Paper.accent).frame(width: 9, height: 9) }
+                Circle().strokeBorder(chosen ? Paper.keep : p.faint, lineWidth: 1.5).frame(width: 18, height: 18)
+                if chosen { Circle().fill(Paper.keep).frame(width: 9, height: 9) }
             }
             Cover(t, size: 56, radius: 4)
             VStack(alignment: .leading, spacing: 5) {
+                Mono(chosen ? "Keep" : "Remove", size: 9, color: tone, weight: .bold)
                 HStack(spacing: 8) {
                     Text(t.album.isEmpty ? "No album" : t.album).font(.system(size: 15, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
                     if suggested { Mono("Suggested", size: 9, color: Paper.accent, weight: .semibold) }
@@ -208,8 +212,8 @@ struct CopyCard: View {
             Spacer(minLength: 0)
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 10).fill(chosen ? p.card : Color.clear))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(chosen ? p.ink : p.line, lineWidth: chosen ? 1.5 : 1))
+        .background(RoundedRectangle(cornerRadius: 10).fill(tone.opacity(p.dark ? 0.12 : 0.07)))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(tone.opacity(chosen ? 0.8 : 0.35), lineWidth: chosen ? 1.5 : 1))
     }
 
     var meta: String {
@@ -229,7 +233,7 @@ struct SplitsPane: View {
 
     var body: some View {
         let splits = m.splits
-        Page(m: m, kicker: "Tidy up · 02", title: "Split albums",
+        Page(m: m, kicker: WindowSection.splits.kicker, title: "Split albums",
              line: "One album filed under two editions · merge renames the smaller part") {
             libraryGate(m) {
                 if splits.isEmpty {
@@ -271,18 +275,147 @@ struct SplitsPane: View {
 // MARK: - Won't play
 
 struct BrokenPane: View {
+    @Environment(\.paper) var p
     @ObservedObject var m: Model
+    @State private var missingTab: Bool
+    /// From "Look in a folder": the file found for each missing song (by ID).
+    @State private var found: [String: String] = [:]
+    @State private var searched: String?
+    @State private var searching = false
+
+    init(m: Model, missing: Bool = false) {
+        self.m = m
+        _missingTab = State(initialValue: missing)
+    }
+
     var body: some View {
-        Page(m: m, kicker: "Tidy up · 03", title: "Won’t play",
-             line: "Greyed out in Music · play the song from search and the notch offers Replace") {
+        let missing = m.missingFiles
+        Page(m: m, kicker: WindowSection.broken.kicker, title: "Won’t play",
+             line: missingTab ? "Your own files Music can’t find · point it at the file again"
+                              : "Greyed out in Music · play the song from search and the notch offers Replace") {
+            VStack(alignment: .trailing, spacing: 10) {
+                TabStrip(items: [(false, "Greyed out \(m.brokenTracks.count)"), (true, "File missing \(missing.count)")], selection: $missingTab)
+                if missingTab && !missing.isEmpty {
+                    HStack(spacing: 10) {
+                        if searching { ProgressView().controlSize(.small) }
+                        InkButton(title: "Look in a folder…", symbol: "folder", filled: false) { lookInFolder(missing) }.disabled(searching)
+                    }
+                }
+            }
+        } content: {
             libraryGate(m) {
-                if m.brokenTracks.isEmpty {
+                if missingTab {
+                    missingList(missing)
+                } else if m.brokenTracks.isEmpty {
                     Blank(title: "Everything plays")
                 } else {
                     SongList(m: m, tracks: m.brokenTracks)
                 }
             }
         }
+        .disabled(m.tidyBusy != nil)
+    }
+
+    @ViewBuilder func missingList(_ missing: [LibTrack]) -> some View {
+        if missing.isEmpty {
+            Blank(title: "No files missing", text: "If one of your own songs (not from Apple Music) is moved or deleted in Finder, Music shows “!” and it shows up here.")
+        } else {
+            let ready = missing.compactMap { t in found[t.id].map { (t, $0) } }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let searched {
+                        HStack(spacing: 14) {
+                            Mono(ready.isEmpty ? "Nothing found in \(searched)" : "Found \(plural(ready.count, "file")) in \(searched)", color: p.ink)
+                            Spacer()
+                            if !ready.isEmpty {
+                                ConfirmButton(title: "Use \(plural(ready.count, "file"))", confirm: "Point \(plural(ready.count, "song")) at them") {
+                                    m.relinkAll(ready)
+                                    found = [:]
+                                }
+                            }
+                        }
+                        .padding(.vertical, 12)
+                        .overlay(alignment: .bottom) { Rule() }
+                    }
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(missing.enumerated()), id: \.element.id) { i, t in
+                            MissingRow(m: m, n: i + 1, t: t, found: found[t.id]) { path in m.relink(t, to: path) }
+                        }
+                    }
+                }
+                .padding(.horizontal, 26).padding(.vertical, 16)
+            }
+        }
+    }
+
+    /// Picks a folder, then looks through it (and its folders) for each missing song's file.
+    func lookInFolder(_ missing: [LibTrack]) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Look Here"
+        panel.message = "Choose the folder where your music files are now."
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        searching = true
+        let songs = missing.map { ($0.id, $0.title, $0.artist) }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let files = audioFiles(under: url)
+            var hits: [String: String] = [:]
+            for (id, title, artist) in songs {
+                if let f = bestRelink(title: title, artist: artist, paths: files) { hits[id] = f }
+            }
+            DispatchQueue.main.async {
+                found = hits
+                searched = url.lastPathComponent
+                searching = false
+            }
+        }
+    }
+}
+
+/// A song whose file is missing: what it is, the file found for it, and Choose file….
+struct MissingRow: View {
+    @Environment(\.paper) var p
+    @ObservedObject var m: Model
+    let n: Int
+    let t: LibTrack
+    let found: String?
+    let relink: (String) -> Void
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Text(String(format: "%02d", n)).font(.mono(10.5)).foregroundStyle(p.faint).frame(width: 22, alignment: .leading)
+            Cover(t)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(t.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(p.ink).lineLimit(1)
+                    Mono("File missing", size: 9, color: .orange, weight: .semibold)
+                }
+                Mono([t.artist, t.album].filter { !$0.isEmpty }.joined(separator: " · "), size: 9.5)
+            }
+            .frame(minWidth: 160, alignment: .leading)
+            Spacer(minLength: 10)
+            if let found {
+                Mono("Found: " + URL(fileURLWithPath: found).lastPathComponent, size: 9.5, color: Paper.keep)
+                    .frame(maxWidth: 260, alignment: .trailing).help(found)
+                TextAction(title: "Use it", color: Paper.accent) { relink(found) }
+            }
+            TextAction(title: "Choose file…") { choose() }
+            TextAction(title: "Show in Music", color: p.sub) { m.reveal(t) }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Rule() }
+        .contextMenu { SongMenu(m: m, tracks: [t]) }
+    }
+
+    func choose() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [.audio]
+        panel.prompt = "Use This File"
+        panel.message = "Where is “\(t.title)” now?"
+        if panel.runModal() == .OK, let url = panel.url { relink(url.path) }
     }
 }
 
@@ -294,7 +427,7 @@ struct RemovedPane: View {
 
     var body: some View {
         let playing = m.removedPlaying
-        Page(m: m, kicker: "Tidy up · 04", title: "Removed songs",
+        Page(m: m, kicker: WindowSection.removed.kicker, title: "Removed songs",
              line: "Deleting a song from your library takes it out of every playlist · play it again to put it back") {
             if let r = playing { InkButton(title: "Put back “\(r.title)”", symbol: "arrow.uturn.backward", color: Paper.accent) { m.putBack(r) } }
         } content: {
@@ -363,7 +496,7 @@ struct ChangedPane: View {
     @ObservedObject var m: Model
 
     var body: some View {
-        Page(m: m, kicker: "Tidy up · 05", title: "Changed by Music",
+        Page(m: m, kicker: WindowSection.changed.kicker, title: "Changed by Music",
              line: "Songs Music moved to another release on its own · undo puts the album name back") {
             if !m.albumChanges.isEmpty { InkButton(title: "Keep all", filled: false) { m.dismissAlbumChanges(m.albumChanges.map(\.id)) } }
         } content: {

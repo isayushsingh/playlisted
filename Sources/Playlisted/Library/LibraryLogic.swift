@@ -9,7 +9,7 @@
 import Foundation
 
 /// One song in the library.
-struct LibTrack: Equatable, Identifiable {
+struct LibTrack: Equatable, Identifiable, Codable {
     let id: String          // persistent ID
     let cls: String         // AppleScript class: "file track", "shared track", "URL track"
     let cloud: String       // cloud status as text: "subscription", "matched", "no longer available", …

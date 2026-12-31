@@ -10,7 +10,7 @@
 import Foundation
 
 /// One track in one of the user's playlists.
-struct Song {
+struct Song: Equatable, Codable {
     let id: String            // Music's persistent ID (shared by the library copy and every playlist)
     let title: String
     let artist: String

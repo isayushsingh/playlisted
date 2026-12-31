@@ -575,7 +575,7 @@ private struct MockMenu: View {
     @State private var hover: String?
     @State private var pulse = false
     let quick = ["Show Lyrics", "Show Song in Music", "Full Screen Player", "Shuffle Albums"]
-    let window: [(String, WindowSection?)] = [("Open Playlisted…", nil), ("Tidy Library…", .copies), ("Artists…", .artists),
+    let window: [(String, WindowSection?)] = [("Open Playlisted…", nil), ("Tidy Library…", .overview), ("Artists…", .artists),
                                               ("Genres…", .genres), ("Playlists & Groups…", .playlists), ("Settings…", .settings)]
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -614,46 +614,45 @@ private struct MockMenu: View {
 
 struct TourSection {
     let s: WindowSection
-    let n: Int
-    let title: String
-    let kicker: String
     let text: String
     let rows: [(String, String, Double)]
+    var n: Int { s.number }
+    var title: String { s.title }
+    var kicker: String { s.kicker }
 }
 
 let tourSections: [TourSection] = [
-    TourSection(s: .copies, n: 1, title: "Several copies", kicker: "Tidy up · 01",
-                text: "The same song saved twice: on the album and as a single, or an old upload. Keep one, and its playlists, plays and place in every playlist carry over.",
-                rows: [("Golden Hour Drive", "Coastlines · keep this one", 0.58), ("Golden Hour Drive", "Golden Hour Drive - Single", 0.12)]),
-    TourSection(s: .splits, n: 2, title: "Split albums", kicker: "Tidy up · 02",
-                text: "One album broken in two by a deluxe edition or a remaster. Put it back together.",
+    TourSection(s: .overview, text: "Your library counted: songs, hours, artists, albums. Tiles show what needs a look; click one to go there.",
+                rows: [("2,068 songs", "5.6 days · 412 artists", 0.58), ("3 split albums", "Merge →", 0.05)]),
+    TourSection(s: .copies, text: "The same song saved twice: on the album and as a single, or an old upload. Keep one, and its playlists, plays and place in every playlist carry over.",
+                rows: [("Golden Hour Drive", "Coastlines · keep", 0.38), ("Golden Hour Drive", "Golden Hour Drive - Single · remove", 0.0)]),
+    TourSection(s: .repeats, text: "A song that’s in the same playlist twice. The first one stays, the extras go. Every playlist, in one list.",
+                rows: [("Sea Glass", "late night drives · No. 4 and No. 31", 0.58)]),
+    TourSection(s: .splits, text: "One album broken in two by a deluxe edition or a remaster. Put it back together.",
                 rows: [("Paper Lanterns", "8 songs", 0.05), ("Lanterns (Deluxe Edition)", "3 songs", 0.05)]),
-    TourSection(s: .broken, n: 3, title: "Won’t play", kicker: "Tidy up · 03",
-                text: "Greyed-out songs Apple stopped streaming. Swap in a copy that plays, in every playlist.",
-                rows: [("Midnight Static", "No longer available", 0.75)]),
-    TourSection(s: .removed, n: 4, title: "Removed songs", kicker: "Tidy up · 04",
-                text: "Songs that disappeared from your playlists when Apple pulled them. See what went, and put it back.",
+    TourSection(s: .broken, text: "Greyed-out songs Apple stopped streaming, and your own files Music can’t find any more. Swap in a copy, or point it at the file.",
+                rows: [("Midnight Static", "No longer available", 0.75), ("Demo 2", "File missing · found in Music/Old", 0.32)]),
+    TourSection(s: .details, text: "Songs with no year, genre or cover. Look them up and fill the blanks; anything you set yourself stays.",
+                rows: [("Night Swim", "No year → 2016", 0.32), ("Sunday Reset", "No genre → Folk", 0.15)]),
+    TourSection(s: .removed, text: "Songs that disappeared from your playlists when Apple pulled them. See what went, and put it back.",
                 rows: [("Sea Glass", "was in road trip mix", 0.5)]),
-    TourSection(s: .changed, n: 5, title: "Changed by Music", kicker: "Tidy up · 05",
-                text: "Albums Music renamed or re-matched without asking. Undo with a click.",
+    TourSection(s: .changed, text: "Albums Music renamed or re-matched without asking. Undo with a click.",
                 rows: [("Small Rooms", "was “Small Rooms (2016)”", 0.32)]),
-    TourSection(s: .artists, n: 6, title: "Artists", kicker: "Browse · 06",
-                text: "Every artist, featured ones too, with their songs by album, their most played, your favourites and a search.",
+    TourSection(s: .artists, text: "Every artist, featured ones too, with their songs by album, their most played, your favourites and a search.",
                 rows: [("Saltwater", "14 songs · 3 albums", 0.58), ("Maple & Moth", "6 songs", 0.32), ("The Velvet Hours", "9 songs", 0.05)]),
-    TourSection(s: .genres, n: 7, title: "Genres", kicker: "Browse · 07",
-                text: "Genre, artist, album in columns, like iTunes had. The search filters as you type.",
+    TourSection(s: .genres, text: "Genre, artist, album in columns, like iTunes had. The search filters as you type.",
                 rows: [("Electronic", "Saltwater · Coastlines", 0.62), ("Folk", "Maple & Moth · Small Rooms", 0.3)]),
-    TourSection(s: .playlists, n: 8, title: "Playlists", kicker: "Browse · 08",
-                text: "Every playlist with its size and length up top. Sort them, pin them, group them, shuffle by album.",
+    TourSection(s: .collections, text: "Every live, acoustic and remixed song in one place, plus your loved, newest and never-played songs. Play a random album.",
+                rows: [("Live", "12 songs", 0.05), ("Never played", "48 songs", 0.62)]),
+    TourSection(s: .playlists, text: "Every playlist with its size and length up top. Sort, pin, group, shuffle by album or with artists kept apart.",
                 rows: [("late night drives", "48 songs · 3 hr 2 min", 0.66), ("gym", "31 songs · 1 hr 50 min", 0.0)]),
-    TourSection(s: .onMac, n: 9, title: "On this Mac", kicker: "Browse · 09",
-                text: "What really plays offline: the albums and playlists with files on this Mac.",
+    TourSection(s: .compare, text: "Two playlists side by side: what they share and what each one is missing. Add the missing songs in one go.",
+                rows: [("Only in gym", "9 songs · add to running 5k", 0.0)]),
+    TourSection(s: .onMac, text: "What really plays offline: the albums and playlists with files on this Mac.",
                 rows: [("Coastlines", "8 of 8 songs", 0.58)]),
-    TourSection(s: .history, n: 10, title: "History", kicker: "Browse · 10",
-                text: "The songs you just played, streamed ones too. Heard something good on the radio? Add it from here.",
-                rows: [("Harbour Lights", "Streamed · 2 min ago", 0.55), ("Night Swim", "12 min ago", 0.3)]),
-    TourSection(s: .settings, n: 11, title: "Settings", kicker: "Settings · 11",
-                text: "Notch or menu bar, Open at Login, lyrics, credits, the skip list. Show this tour again from here.",
+    TourSection(s: .history, text: "The songs you just played, streamed ones too, and every change made to your library, by you or by Music.",
+                rows: [("Harbour Lights", "Streamed · 2 min ago", 0.55), ("Kept one copy", "By you · yesterday", 0.3)]),
+    TourSection(s: .settings, text: "Notch or menu bar, Open at Login, lyrics, credits, the skip list. Show this tour again from here.",
                 rows: [("Show in", "Notch", 0.6), ("Show lyrics", "Off", 0.6)]),
 ]
 
@@ -662,7 +661,7 @@ private struct TourWindow: View {
     @Binding var section: WindowSection?
     @State private var seen: Set<Int> = []
 
-    var current: TourSection { tourSections.first { $0.s == (section ?? .copies) } ?? tourSections[0] }
+    var current: TourSection { tourSections.first { $0.s == (section ?? .overview) } ?? tourSections[0] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -689,12 +688,12 @@ private struct TourWindow: View {
                         Text("playlisted").font(.system(size: 12.5, weight: .heavy)).tracking(-0.6).foregroundStyle(p.ink)
                     }
                     .padding(.bottom, 10)
-                    Mono("Tidy up", size: 8, color: p.faint).padding(.bottom, 3)
-                    ForEach(tourSections.prefix(5), id: \.n) { item($0) }
-                    Mono("Browse", size: 8, color: p.faint).padding(.top, 8).padding(.bottom, 3)
-                    ForEach(tourSections[5..<10], id: \.n) { item($0) }
-                    Spacer(minLength: 6)
-                    item(tourSections[10])
+                    Mono("Tidy up", size: 8, color: p.faint).padding(.bottom, 2)
+                    ForEach(tourSections.filter { $0.s.group == "Tidy up" }, id: \.n) { item($0) }
+                    Mono("Browse", size: 8, color: p.faint).padding(.top, 6).padding(.bottom, 2)
+                    ForEach(tourSections.filter { $0.s.group == "Browse" }, id: \.n) { item($0) }
+                    Spacer(minLength: 4)
+                    ForEach(tourSections.filter { $0.s == .settings }, id: \.n) { item($0) }
                 }
                 .padding(12)
                 .frame(width: 168)
@@ -723,7 +722,7 @@ private struct TourWindow: View {
                 Spacer(minLength: 2)
                 if seen.contains(t.n) && !on { Circle().fill(Paper.accent.opacity(0.6)).frame(width: 4, height: 4) }
             }
-            .padding(.vertical, 3).padding(.horizontal, 6)
+            .padding(.vertical, 1.5).padding(.horizontal, 6)
             .background(RoundedRectangle(cornerRadius: 5).fill(on ? p.ink.opacity(0.07) : .clear))
             .contentShape(Rectangle())
         }

@@ -84,6 +84,36 @@ final class AppleScriptCompileTests: XCTestCase {
     }
     func testNextTrackScript() throws { try assertCompiles(nextTrackScript, "nextTrackScript") }
 
+    /// The 1.11 scripts, with awkward names and every kind of field.
+    func testCompanionScripts() throws {
+        let odd = "Don't \"Stop\" \\ me"
+        try assertCompiles(helperPlaylistScript(trackIDs: ["AAA", "BBB"], name: spreadShuffleName, note: spreadShuffleNote), "helperPlaylistScript")
+        try assertCompiles(helperPlaylistScript(trackIDs: [], name: odd, note: odd, play: false), "helperPlaylistScript (empty)")
+        try assertCompiles(addTracksScript(trackIDs: ["AAA", "BBB"], playlistID: "0123ABCD", playlistName: "Ayush’s \"mix\""), "addTracksScript")
+        try assertCompiles(addTracksScript(trackIDs: [], playlistID: "", playlistName: odd), "addTracksScript (no id)")
+        try assertCompiles(relinkScript(trackID: "AAA", path: "/Users/x/Music/it's \"a\" song.m4a"), "relinkScript")
+        let every = TrackField.allCases.map { FieldChange(field: $0, value: $0 == .year ? "2016" : odd) }
+        try assertCompiles(editTracksScript([TrackChanges(id: "AAA", changes: every), TrackChanges(id: "BBB", changes: [FieldChange(field: .year, value: "0")])]),
+                           "editTracksScript")
+        try assertCompiles(editTracksScript([]), "editTracksScript (nothing)")
+        try assertCompiles(missingArtworkScript, "missingArtworkScript")
+        try assertCompiles(setArtworkScript(trackID: "AAA", path: "/tmp/it's \"a\".jpg"), "setArtworkScript")
+        // Read-only background checks stay safe when Music is closed.
+        try assertCompiles(onlyIfMusicRunning(missingArtworkScript), "missingArtworkScript (guarded)")
+        XCTAssertTrue(onlyIfMusicRunning(missingArtworkScript).hasPrefix("if application id"))
+    }
+
+    /// Year is written as a number, everything else as a quoted string, to the right property.
+    func testEditScriptWritesTheRightProperties() {
+        let s = editTracksScript([TrackChanges(id: "AAA", changes: [FieldChange(field: .year, value: "2016"), FieldChange(field: .albumArtist, value: "A \"B\""),
+                                                                   FieldChange(field: .title, value: "x")])])
+        XCTAssertTrue(s.contains("set year of t to 2016\n"))
+        XCTAssertTrue(s.contains("set album artist of t to \"A \\\"B\\\"\""))
+        XCTAssertTrue(s.contains("set name of t to \"x\""))
+        XCTAssertTrue(s.contains("persistent ID is \"AAA\""))
+        XCTAssertTrue(editTracksScript([TrackChanges(id: "A", changes: [FieldChange(field: .year, value: "abc")])]).contains("set year of t to 0"))
+    }
+
     func testAddScriptWithAwkwardNames() throws {
         try assertCompiles(addCurrentTrackScript(to: "Ayush’s \"best\" \\ mix", expected: "Don't \"Stop\""), "addCurrentTrackScript")
     }
@@ -229,6 +259,49 @@ final class LiveMusicTests: XCTestCase {
         XCTAssertTrue(w.ok, w.err)
         XCTAssertGreaterThan(Int(w.out) ?? 0, 0)
         XCTAssertTrue(parseInLibrary(osa(inLibraryScript(title: f[0], artist: f[1], id: f[2])).out) == (true, true))
+    }
+
+    /// Covers check: read-only; every ID it gives is one of your own files in the library.
+    func testMissingArtworkCheck() {
+        let r = osa(missingArtworkScript)
+        XCTAssertTrue(r.ok, r.err)
+        let ids = Set(r.out.split(separator: "\n").map(String.init))
+        let files = Set(parseLibrary(osa(libraryTracksScript).out).filter { $0.cls == "file track" }.map(\.id))
+        XCTAssertTrue(ids.isSubset(of: files), "\(ids.subtracting(files))")
+    }
+
+    /// Writes a song's genre back unchanged (no change to the library) and checks Music took it.
+    func testEditNoOpWrite() throws {
+        let q = osa("tell application \"Music\"\nset t to (first track of library playlist 1 whose cloud status is subscription)\nreturn (persistent ID of t) & tab & (genre of t)\nend tell")
+        guard q.ok, case let f = q.out.components(separatedBy: "\t"), f.count == 2 else { throw XCTSkip("no Apple Music song") }
+        let w = osa(editTracksScript([TrackChanges(id: f[0], changes: [FieldChange(field: .genre, value: f[1])])]))
+        XCTAssertTrue(w.ok, w.err)
+        XCTAssertEqual(w.out, "1")
+        let again = osa("tell application \"Music\" to get genre of (first track of library playlist 1 whose persistent ID is \(asLiteral(f[0])))")
+        XCTAssertEqual(again.out, f[1])
+    }
+
+    /// Adding what a playlist is missing, and Playlisted's own shuffle playlist, on a throwaway
+    /// playlist "Playlisted test" (deleted after). Never plays, never touches the library.
+    func testAddTracksAndHelperPlaylist() throws {
+        let src = osa("tell application \"Music\"\nset s to (every track of library playlist 1 whose cloud status is subscription)\nif (count of s) < 2 then return \"\"\nreturn (persistent ID of item 1 of s) & tab & (persistent ID of item 2 of s)\nend tell")
+        let ids = src.out.components(separatedBy: "\t")
+        guard src.ok, ids.count == 2 else { throw XCTSkip("need 2 Apple Music songs") }
+        let name = "Playlisted test"
+        // The helper playlist: made with the songs in order, not played.
+        let made = osa(helperPlaylistScript(trackIDs: ids, name: name, note: "Playlisted test note", play: false))
+        XCTAssertTrue(made.ok, made.err)
+        XCTAssertEqual(made.out, "2")
+        let order = osa("tell application \"Music\" to get persistent ID of every track of (first user playlist whose name is \"\(name)\")")
+        XCTAssertEqual(order.out, ids.joined(separator: ", "))
+        // Made again: the old one (same note) is replaced, not kept.
+        XCTAssertTrue(osa(helperPlaylistScript(trackIDs: [ids[0]], name: name, note: "Playlisted test note", play: false)).ok)
+        XCTAssertEqual(osa("tell application \"Music\" to count (every user playlist whose name is \"\(name)\")").out, "1")
+        // Adding: the one it has is skipped, the other goes in; a second time, both are skipped.
+        XCTAssertEqual(osa(addTracksScript(trackIDs: ids, playlistID: "", playlistName: name)).out, "1\t1")
+        XCTAssertEqual(osa(addTracksScript(trackIDs: ids, playlistID: "", playlistName: name)).out, "0\t2")
+        _ = osa("tell application \"Music\" to delete (every user playlist whose name is \"\(name)\")")
+        XCTAssertEqual(osa("tell application \"Music\" to count (every user playlist whose name is \"\(name)\")").out, "0")
     }
 
     func testSignatureIsStableBetweenReads() {

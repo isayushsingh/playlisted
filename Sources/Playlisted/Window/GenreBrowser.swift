@@ -21,7 +21,7 @@ struct GenresPane: View {
     }
 
     var body: some View {
-        Page(m: m, kicker: "Browse · 07", title: "Genres",
+        Page(m: m, kicker: WindowSection.genres.kicker, title: "Genres",
              line: "Genre › artist › album · \(plural(r.songs.count, "song"))\(r.songs.isEmpty ? "" : " · " + fmtLength(Double(r.songs.reduce(0) { $0 + $1.duration })))") {
             VStack(alignment: .trailing, spacing: 12) {
                 LineSearch(prompt: "Filter as you type", text: $f.query).frame(width: 220)

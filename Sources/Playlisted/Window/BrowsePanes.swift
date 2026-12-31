@@ -23,7 +23,7 @@ struct ArtistsPane: View {
         let shown = query.isEmpty ? groups : groups.filter { fold($0.name).contains(fold(query)) }
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Mono("Browse · 06", color: Paper.accent, weight: .medium).padding(.top, 46)
+                Mono(WindowSection.artists.kicker, color: Paper.accent, weight: .medium).padding(.top, 46)
                 Text("ARTISTS").font(.display(34)).tracking(-1).foregroundStyle(p.ink).padding(.top, 6)
                 LineSearch(prompt: "Search \(groups.count) artists", text: $query).padding(.top, 14).padding(.bottom, 10)
                 ScrollView {
@@ -201,7 +201,7 @@ struct PlaylistsPane: View {
         let order = PlaylistSort(rawValue: sort) ?? .music
         let sorted = { (names: [String]) in sortPlaylists(names, by: order, sizes: sizes, lengths: m.playlistDuration, songs: m.songs) }
         let loose = sorted(m.allPlaylists.filter { m.playlistFolder[$0] == nil && matches($0) && (!query.isEmpty || !pins.contains($0)) })
-        Page(m: m, kicker: "Browse · 08", title: "Playlists",
+        Page(m: m, kicker: WindowSection.playlists.kicker, title: "Playlists",
              line: "\(plural(m.allPlaylists.count, "playlist")) · \(plural(m.folders.count, "group")) · \(pins.count) pinned") {
             HStack(spacing: 16) {
                 LineSearch(prompt: "Search playlists", text: $query).frame(width: 150)
@@ -214,9 +214,14 @@ struct PlaylistsPane: View {
                     Mono("↕ " + order.title, color: p.ink, weight: .medium)
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                InkButton(title: "Shuffle library by album", symbol: "square.stack", filled: false) { m.shuffleByAlbum(from: "your library") }
-                    .fixedSize()
-                    .disabled(m.tidyBusy != nil || m.library.isEmpty)
+                Menu {
+                    Button("Whole albums in random order") { m.shuffleByAlbum(from: "your library") }
+                    Button("Songs, with artists kept apart") { m.spreadShuffle(from: "your library") }
+                } label: {
+                    Mono("⤨ Shuffle library", color: p.ink, weight: .medium)
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .disabled(m.tidyBusy != nil || m.library.isEmpty)
             }
         } content: {
             ScrollView {
@@ -239,6 +244,7 @@ struct PlaylistsPane: View {
                                         var seen = Set<String>()
                                         m.shuffleByAlbum(members.flatMap { art[$0] ?? [] }.filter { seen.insert($0.id).inserted }, from: f.name)
                                     }
+                                    TextAction(title: "Artists apart") { m.spreadShuffle(members.flatMap { art[$0] ?? [] }, from: f.name) }
                                 }
                                 Rule()
                                 grid(members, sizes: sizes, art: art, pins: pins)
@@ -324,6 +330,9 @@ struct PlaylistDetail: View {
                             InkButton(title: "Play", symbol: "play.fill") { m.play(playlist: name) }
                             InkButton(title: "Shuffle by album", symbol: "square.stack", filled: false) { m.shuffleByAlbum(tracks, from: name) }
                                 .disabled(m.tidyBusy != nil || tracks.isEmpty)
+                            InkButton(title: "Artists apart", symbol: "shuffle", filled: false) { m.spreadShuffle(tracks, from: name) }
+                                .disabled(m.tidyBusy != nil || tracks.isEmpty)
+                                .help("Shuffle with the same artist never back to back")
                             if let id = m.playlistIDs[name] { TextAction(title: "Show in Music") { m.revealPlaylist(id: id) } }
                         }
                         .padding(.top, 4)
@@ -508,7 +517,7 @@ struct OnMacPane: View {
             Row(id: a.id, name: a.name, detail: a.artist, local: a.local, total: a.total, tracks: m.library.filter { albumKey($0) == a.id }.prefix(1).map { $0 })
         }
         let rows = (kind == 0 ? lists : albums).filter { showPartly || $0.local == $0.total }
-        Page(m: m, kicker: "Browse · 09", title: "On this Mac",
+        Page(m: m, kicker: WindowSection.onMac.kicker, title: "On this Mac",
              line: "What plays offline · \(plural(localSongs, "song")) with a file on this Mac") {
             VStack(alignment: .trailing, spacing: 10) {
                 TabStrip(items: [(0, "Playlists"), (1, "Albums")], selection: $kind)
@@ -558,11 +567,44 @@ struct HistoryPane: View {
     @Environment(\.paper) var p
     @ObservedObject var m: Model
     let entries: [DiscEntry]
+    @State private var changes: Bool
+
+    init(m: Model, entries: [DiscEntry], changes: Bool = false) {
+        self.m = m
+        self.entries = entries
+        _changes = State(initialValue: changes)
+    }
 
     var body: some View {
-        Page(m: m, kicker: "Browse · 10", title: "History",
-             line: "The last \(DiscHistory.limit) songs you played, streamed ones too · double-click to play again") {
-            if entries.isEmpty {
+        let lines = m.changeLines
+        Page(m: m, kicker: WindowSection.history.kicker, title: "History",
+             line: changes ? "What changed in your library: by you through Playlisted, and by Music on its own"
+                           : "The last \(DiscHistory.limit) songs you played, streamed ones too · double-click to play again") {
+            TabStrip(items: [(false, "Plays \(entries.count)"), (true, "Changes \(lines.count)")], selection: $changes)
+        } content: {
+            if changes {
+                if lines.isEmpty {
+                    Blank(title: "No changes yet", text: "Keeping one copy, merging an album, edits and adds made here are listed, with album names Music changed on its own.")
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(lines.enumerated()), id: \.element.id) { i, c in
+                                HStack(spacing: 14) {
+                                    Text(String(format: "%02d", i + 1)).font(.mono(10.5)).foregroundStyle(p.faint).frame(width: 22, alignment: .leading)
+                                    Mono(c.byMusic ? "By Music" : "By you", size: 9, color: c.byMusic ? .orange : Paper.accent, weight: .semibold)
+                                        .frame(width: 70, alignment: .leading)
+                                    Text(c.text).font(.system(size: 12.5)).foregroundStyle(p.ink).lineLimit(2)
+                                    Spacer(minLength: 10)
+                                    Mono(addedLabel(c.when) ?? "", size: 9.5, color: p.faint).frame(width: 100, alignment: .trailing)
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 10)
+                                .overlay(alignment: .bottom) { Rule() }
+                            }
+                        }
+                        .padding(.horizontal, 26).padding(.vertical, 16)
+                    }
+                }
+            } else if entries.isEmpty {
                 Blank(title: "Nothing played yet", text: "Songs you play show up here.")
             } else {
                 ScrollView {
@@ -622,7 +664,7 @@ struct SettingsPane: View {
     @ObservedObject var m: Model
 
     var body: some View {
-        Page(m: m, kicker: "Playlisted " + version, title: "Settings", line: "Where it lives, what it shows, what it skips", footer: false) {
+        Page(m: m, kicker: WindowSection.settings.kicker + " · Playlisted " + version, title: "Settings", line: "Where it lives, what it shows, what it skips", footer: false) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 34) {
                     group("Where it lives") {

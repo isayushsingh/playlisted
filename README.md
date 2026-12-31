@@ -124,8 +124,11 @@ The notch is for the song that's playing. For everything else there's a window: 
 - **Genres:** the column browser iTunes had. Genres, artists and albums side by side, each column narrowed by the one to its left (pick Jazz, then a player, then a record), with the songs below. The search box filters every column **as you type** (Music's own column browser stopped doing that on Tahoe), and tabs narrow it to a decade. Pick an album to play it start to finish.
 - **Playlists and groups:** every playlist as a card of its album covers, with its size and length. Sort them by name, size, length or the one you added to last (Music can't reorder playlists, but this view can). Click one for its details **up top** (Music only shows them at the very bottom of a long list): songs, total length, artists, when you last added to it, how many aren't in your library or on this Mac, then every song with when it was added and how long it is. Pin the ones you use most (they come first in the notch's Add list and play with one click). Too many playlists? Put them in **groups**: ⋯ › New Group on a playlist makes a playlist folder in Music, and a group plays or shuffles as one big mix. (Taking a playlist out of a group is a drag in Music's sidebar: Music doesn't let apps do that.)
 - **Shuffle by album:** iTunes could, Apple Music can't. Shuffle albums on any playlist, group or artist, or ⋯ › **Shuffle Albums** for 25 random albums from your library: whole albums in random order, each one start to finish. Playlisted puts them in a playlist called *Shuffled by Album* (rewritten each time, left out of everything else) and plays it with Shuffle off.
+- **Collections:** the lists Music doesn't make. Every live version (by title or live album), acoustic take, remix, instrumental, a cappella, demo and sped-up or slowed edit, plus loved, recently added (last 30 days) and **never played** (songs you saved and forgot, oldest first). **Random album** picks a whole album from your library and plays it start to finish.
+- **Compare:** two playlists side by side: what's in both, what's only in one, what's only in the other. **Add** copies the missing songs across (songs from a friend's shared playlist that aren't in your library can't be copied).
+- **Shuffle with artists apart:** Music's shuffle happily plays three songs by one artist in a row. **Artists apart** (on a playlist, a group, or the whole library) keeps the same artist at least three songs apart and the same album at least five, as far as the songs allow. It plays from a playlist called *Shuffled by Playlisted*, rewritten each time.
 - **On this Mac:** the albums and playlists that really are downloaded and play offline, not Music's "recently downloaded" list (which keeps things you've since removed).
-- **History:** the last songs you played, including streamed ones. Play a library song again, see which playlists have it, or add it to one: handy when a song from radio was good and it's already gone.
+- **History:** **Plays** are the last songs you played, including streamed ones. Play a library song again, see which playlists have it, or add it to one: handy when a song from radio was good and it's already gone.
 - **Settings:** where to show Playlisted (notch or menu bar), Open at Login, lyrics, smart playlists, song credits, the skip list, and a shortcut to Music's Automation permission.
 - **Skip list:** Music can't block an artist or a genre, and "Suggest less" barely helps. Add artists or genres (or ⋯ › **Never Play** *artist* while one is playing) and Playlisted skips their songs the moment they start, by default only songs that aren't in your library (radio, autoplay, recommendations). The notch says what it skipped, with **Undo**.
 
@@ -154,13 +157,23 @@ The notch is for the song that's playing. For everything else there's a window: 
 
 The window's **Tidy up** section (⋯ › **Tidy Library…** goes straight there) is for the things Music makes hard to clean up:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/window-overview-dark.png">
+    <img src="docs/assets/window-overview-light.png" alt="Tidy up, At a glance: the library in big numbers, then tiles for what needs a look (repeats, greyed-out songs, missing files, blank years) and where the songs come from">
+  </picture>
+</p>
+
+- **At a glance:** your library in numbers (songs, total length, artists, albums, playlists) and everything that needs a look, as tiles: click one to go there. Below, where your songs come from (Apple Music, bought, your own files); click a number to list those songs.
 - **Same song, several copies:** the same song on an album, a single, a deluxe edition… Pick the copy to keep (it suggests one: the copy in your playlists, an album copy over a single, the most played). It takes the other copies' places in your playlists, gets their play counts and last-played date (so smart playlists like "not played in a month" keep working), and the others are removed. Only copies of the same recording count: remixes, live and alternate versions, radio edits, re-recordings like *(Taylor's Version)* and songs of a clearly different length are left alone. If Music won't let a song keep its place in a playlist, the kept copy goes to the end of that playlist instead. A filter shows just the **singles that are now on an album**.
+- **Repeats:** every song that's in a playlist more than once, across all your playlists, shown as a green **Keep** card (the first one) and red **Remove** cards. One click takes out the extras; the song stays in your library and your other playlists.
 - **Split albums:** an album whose songs ended up under two editions (*1989* and *1989 (Deluxe Edition)*). Merge renames the album on the smaller part so they sit together.
-- **Won't play:** songs greyed out in Music, with the playlists they're in and how to replace them.
+- **Won't play:** songs greyed out in Music, with the playlists they're in and how to replace them. A second tab lists **missing files**: your own songs Music shows with a "!" because the file moved. **Look in a folder…** finds each one by its name, artist and folders (you check before anything changes), or choose a file by hand.
+- **Fix details:** songs with no year, no genre or no cover. **Look up** asks the iTunes Store for each song (same title and artist, the same album if it can), shows what it found in green, and **Save** fills only what's empty. Covers can be added to your own files (Music doesn't let apps change the artwork of Apple Music songs). Any song can also be edited by hand (right-click › **Edit Details…**: title, artist, album, album artist, genre, year), and **Undo** in the window's footer puts the last change back.
 - **Removed songs:** deleting a song from your library silently takes it out of every playlist too. Playlisted notes which playlists it was in; play the song again and **Put back** (in the window or the notch) adds it back to all of them.
 - **Changed by Music:** Music sometimes re-matches a song to another release, and your album ends up split again. Playlisted compares album names with the last check, lists what Music changed, and **Undo** puts the old album name back. (Music can't be told to stop re-matching, and the audio stays the version it picked.)
 
-Every change says what it will do and asks twice.
+Every change says what it will do and asks twice, and **History › Changes** lists every change made through Playlisted next to the ones Music made on its own.
 
 <p align="center">
   <picture>
@@ -310,8 +323,9 @@ Everything runs locally, and your library and playlists never leave your Mac. Th
 - **Lyrics (only if you turn them on):** title and artist to [LRCLIB](https://lrclib.net).
 - **Song credits (only if you turn them on):** title and artist to [MusicBrainz](https://musicbrainz.org).
 - **Artist pages:** when you click a name in the credits, that name to Apple's iTunes Search API to find their page.
+- **Fix details (only when you click Look up):** each song's title and artist to Apple's iTunes Search API, one every 3 seconds, at most 40 at a time; covers you choose to save are downloaded from Apple.
 
-No accounts, no analytics. What it keeps stays on your Mac: small files in `~/Library/Application Support/Playlisted` (when songs appeared in your playlists, songs that left your library, album names to spot Music's changes, your skip list), small album covers read from Music in `~/Library/Caches/Playlisted`, and the titles and artists of your last 12 songs (in the app's preferences).
+No accounts, no analytics. What it keeps stays on your Mac: small files in `~/Library/Application Support/Playlisted` (when songs appeared in your playlists, songs that left your library, album names to spot Music's changes, your skip list, a log of the changes you made), small album covers read from Music and a copy of your playlist index (so the window opens at once) in `~/Library/Caches/Playlisted`, and the titles and artists of your last 12 songs (in the app's preferences).
 
 ## iPhone or Android?
 
@@ -329,6 +343,8 @@ Not yet; Playlisted is Mac only. It reads your playlists through the Music app o
 - Lyrics are community-sourced; some songs are missing or slightly out of time.
 - Credits from MusicBrainz are good for popular music and patchy for regional music; some songs only show who wrote them.
 - Music's scripting can't move a song within a playlist, so swapping a copy into a playlist (Keep one, Replace) re-adds the songs after it, in the same order, so every position is kept.
+- Music doesn't let apps change the artwork of Apple Music songs, so Fix details adds covers to your own files only. Covers aren't part of Undo.
+- Finding missing files matches file names, so a file renamed to something unrelated has to be chosen by hand.
 - Merging a split album renames it in your library; Apple may undo that if it re-matches the album.
 - The app is ad-hoc signed, not notarized, so a downloaded copy needs **Open Anyway** once (see [Install](#install)).
 

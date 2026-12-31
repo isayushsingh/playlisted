@@ -182,7 +182,7 @@ extension Model {
         let order = tracks.map { albumShuffleOrder($0) } ?? albumShuffleOrder(library, maxAlbums: 25)
         guard !order.isEmpty else { tidyMessage = "No songs to shuffle in \(source)"; return }
         let albums = Set(order.map(albumKey)).count
-        runTidy("Shuffling \(albums) album\(albums == 1 ? "" : "s") from \(source)…", albumShuffleScript(trackIDs: order.map(\.id))) { out in
+        runTidy("Shuffling \(albums) album\(albums == 1 ? "" : "s") from \(source)…", albumShuffleScript(trackIDs: order.map(\.id)), log: false) { out in
             albums == 1 ? "Playing \(source) (\(out) songs, Shuffle off)"
                 : "Playing \(albums) album\(albums == 1 ? "" : "s") from \(source) in random order (\(out) songs, Shuffle off)"
         }

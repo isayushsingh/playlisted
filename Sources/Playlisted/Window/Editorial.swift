@@ -39,6 +39,8 @@ struct Paper {
 
     static let accent = Color.brand
     static let alert = Color(red: 0.86, green: 0.2, blue: 0.2)
+    /// The copy that stays (Keep / Remove cards).
+    static let keep = Color(red: 0.17, green: 0.62, blue: 0.36)
 
     /// The window background for AppKit (changes with the appearance).
     static let nsBackground = NSColor(name: nil) { a in
@@ -245,9 +247,15 @@ struct Footer: View {
                     ProgressView().controlSize(.mini)
                     Mono("Reading your library")
                 } else {
-                    Mono(m.library.isEmpty ? "" : "\(m.library.count.formatted()) songs · \(m.allPlaylists.count) playlists · nothing changes until you confirm", color: p.faint)
+                    // Like a library app's status bar: how big the library is.
+                    Mono(m.library.isEmpty ? "" : librarySummary(m.stats) + " · " + plural(m.allPlaylists.count, "playlist"), color: p.faint)
+                        .help("Nothing in your library changes until you confirm")
                 }
                 Spacer()
+                if let u = m.lastEdit, m.tidyBusy == nil {
+                    TextAction(title: "Undo", color: Paper.accent) { m.undoLastEdit() }
+                        .help("Put back: " + u.label)
+                }
                 Button { m.refresh(queueIfBusy: true, force: true) } label: {
                     Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold)).foregroundStyle(p.sub)
                 }
@@ -465,6 +473,7 @@ struct SongMenu: View {
                 }
             }
             .disabled(m.tidyBusy != nil)
+            Button("Edit Details…") { m.editingTrack = t }.disabled(m.tidyBusy != nil)
             Button("Show in Music") { m.reveal(t) }
         }
     }

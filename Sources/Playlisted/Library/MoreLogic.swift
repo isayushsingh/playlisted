@@ -11,7 +11,7 @@ import Foundation
 
 // MARK: Groups (Music's playlist folders)
 
-struct PlaylistFolder: Identifiable, Equatable, Hashable {
+struct PlaylistFolder: Identifiable, Equatable, Hashable, Codable {
     let id: String          // persistent ID
     let name: String
     let parentID: String    // "" at the top level
