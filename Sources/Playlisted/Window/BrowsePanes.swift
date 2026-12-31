@@ -700,6 +700,13 @@ struct SettingsPane: View {
                             InkButton(title: "Open settings", filled: false) { m.openPrivacy() }
                         }
                     }
+                    group("Like Playlisted?") {
+                        SettingRow(title: "Star it on GitHub", detail: "It’s free and made by one person. A star helps other Apple Music listeners find it.") {
+                            InkButton(title: "Star on GitHub", symbol: "star", filled: false) {
+                                NSWorkspace.shared.open(URL(string: "https://github.com/isayushsingh/playlisted")!)
+                            }
+                        }
+                    }
                     HStack(spacing: 22) {
                         Link(destination: URL(string: "https://isayushsingh.github.io/playlisted/")!) { Mono("Website ↗", color: p.ink) }
                         Link(destination: URL(string: "https://github.com/isayushsingh/playlisted")!) { Mono("Source code ↗", color: p.ink) }

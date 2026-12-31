@@ -8,25 +8,34 @@
 <h1 align="center">Playlisted</h1>
 
 <p align="center">
-  <b>The Apple Music companion for your Mac: everything Music forgot to do.</b><br>
-  Know instantly which of <i>your</i> playlists already have the song that's playing, even when it's streaming from Top 100, radio or someone else's playlist. Add or remove it in one click, sing along with live lyrics, watch your songs line up as CDs in a full-screen player, and open its window for the rest: clean up duplicate copies, split albums and greyed-out songs, group your playlists, shuffle by album, browse every artist, and put back songs Music removed. No notch? It brings its own, or lives in the menu bar.
+  <b>Is this song already in your playlists?</b><br>
+  Playlisted shows you instantly, right in your Mac's notch, even for songs you're streaming.
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#privacy">Privacy</a> ·
-  <a href="https://isayushsingh.github.io/playlisted/">Website</a>
-</p>
-
-<p align="center">
+  <a href="https://github.com/isayushsingh/playlisted/stargazers"><img src="https://img.shields.io/github/stars/isayushsingh/playlisted?style=flat&color=2D88FF" alt="GitHub stars"></a>
   <a href="https://github.com/isayushsingh/playlisted/releases/latest"><img src="https://img.shields.io/github/downloads/isayushsingh/playlisted/total?label=downloads&color=2D88FF" alt="Downloads"></a>
   <a href="https://github.com/isayushsingh/playlisted/releases/latest"><img src="https://img.shields.io/github/v/release/isayushsingh/playlisted?label=version&color=111111" alt="Latest version"></a>
 </p>
 
 <p align="center">
-  <img src="docs/assets/hero.png" alt="A MacBook playing music: Playlisted open in the notch with the three playlists that have the song, and the Playlisted window behind Music showing an artist page">
+  <img src="docs/assets/demo.gif" width="800" alt="A song starts in Music; the notch says Saved and opens to the two playlists that have it. Then a new song shows Not saved: click Add, type 'chi', press Return, and it's in 'chill vibes only'.">
+</p>
+
+<p align="center">
+  <b>Install</b> (Apple Silicon, macOS 13 or later):
+</p>
+
+```bash
+brew install --cask isayushsingh/tap/playlisted
+```
+
+<p align="center">
+  Or <a href="https://github.com/isayushsingh/playlisted/releases/latest">download the app</a> · <a href="#install">all the ways to install</a> · <a href="#features">features</a> · <a href="#privacy">privacy</a> · <a href="https://isayushsingh.github.io/playlisted/">website</a>
+</p>
+
+<p align="center">
+  Free and open source. If it saves you a click, a ⭐ helps other Apple Music listeners find it.
 </p>
 
 ---
@@ -38,6 +47,12 @@ You're listening to a public playlist, you hear a song you love, and you can't r
 Playlisted answers that question from the top of your screen, all the time. And because it's already there, it fixes the other small things Music gets wrong: songs saved twice, albums split in two, songs that went grey, a playlist lost to an accidental click.
 
 ## Features
+
+It started as one question and grew into the Apple Music companion for your Mac: add or remove a song in one click, sing along with live lyrics, watch your songs line up as CDs in a full-screen player, and open its window for the rest: clean up duplicate copies, split albums and greyed-out songs, group your playlists, shuffle by album, browse every artist, and put back songs Music removed. No notch? It brings its own, or lives in the menu bar.
+
+<p align="center">
+  <img src="docs/assets/hero.png" alt="A MacBook playing music: Playlisted open in the notch with the three playlists that have the song, and the Playlisted window behind Music showing an artist page">
+</p>
 
 ### Lives in the notch
 
@@ -350,7 +365,15 @@ Not yet; Playlisted is Mac only. It reads your playlists through the Music app o
 
 ## Contributing
 
-Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are rendered from the website itself (`docs/index.html?shot=…`, the same MacBook and desktop as the home page); the menu-bar panel and icon states come from `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html` (it plays itself, and visitors can take over by pointing at the screen), on a made-up wallpaper drawn by `scripts/render-wallpaper.py`, and the guide pages share `docs/guides.css`. The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The window shots are the app's own window with made-up songs and generated covers: `scripts/render-window.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
+Issues and pull requests are welcome. Open the folder in Xcode (`open Package.swift`) or build with `swift build`, and run `make test` before sending a change (CI runs it too). The screenshots are rendered from the website itself (`docs/index.html?shot=…`, the same MacBook and desktop as the home page); the menu-bar panel and icon states come from `docs/mock/mock.html`. Re-render them with `python3 scripts/render-screenshots.py` (needs Playwright). The website is plain HTML in `docs/` (GitHub Pages): the MacBook demo on the home page is live HTML driven by a small script in `docs/index.html` (it plays itself, and visitors can take over by pointing at the screen), on a made-up wallpaper drawn by `scripts/render-wallpaper.py`, and the guide pages share `docs/guides.css`. The demo GIF at the top is the website's notch demo, recorded off-screen: `python3 scripts/render-gif.py` (needs Playwright and ffmpeg). The full-screen player shots come from the app's own disc scene with made-up songs: `scripts/render-player.sh`. The window shots are the app's own window with made-up songs and generated covers: `scripts/render-window.sh`. The small mark (menu bar, record label) is `Resources/Logo.svg`. The app icon, a record tucked into a sleeve, is `Resources/AppIcon.svg` and `AppIcon-Dark.svg`; `python3 scripts/render-icons.py` turns them into `Resources/AppIcon.icon` (macOS 26, light + dark), the classic icon sets and the website images.
+
+## Like it?
+
+Playlisted is free, made by one person, and grows by word of mouth. If it's useful to you:
+
+- **[Star it on GitHub](https://github.com/isayushsingh/playlisted)** so other Apple Music listeners can find it.
+- Tell a friend who keeps adding the same song twice.
+- [Open an issue](https://github.com/isayushsingh/playlisted/issues) with the thing Apple Music still gets wrong for you.
 
 ## License
 
