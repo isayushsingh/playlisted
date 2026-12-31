@@ -13,8 +13,8 @@ ASSETS = ROOT / "docs/assets"
 SITE = {
     "hero": ".mac",
     "states": "#shotStates",
-    "island": ".crop:has(#islWhere)",
-    "add": ".crop:has(#islAdd)",
+    "island": ".pshot:has(#islPairWhere)",
+    "add": ".pshot:has(#islPairAdd)",
     "lyrics": ".crop:has(#islLyrics)",
     "nonotch": ".crop:has(#islMonitor)",
 }

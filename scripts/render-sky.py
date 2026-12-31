@@ -2,7 +2,7 @@
 """Render the website hero's background, drawn from scratch (no photo), in the app icon's blues:
   docs/assets/sky.jpg     a soft blue-hour sky with faint light streaks and grain
   docs/assets/record.webp a big vinyl record (grooves + the Groove mark as its label) that the page
-                          turns slowly at the bottom of the hero; its glow and shine are CSS.
+                          turns at the bottom of the hero; its glow and shine are CSS.
 Requires: pip install pillow numpy."""
 import pathlib
 import numpy as np
@@ -60,6 +60,23 @@ band = smooth(R * 0.33, R * 0.36, r) * smooth(R - 2, R - 26, r)
 light = 0.09 * grooves * drift * band
 rec = vinyl + light[..., None] * np.array([175, 215, 255], np.float32)
 rec += (np.exp(-((r - R * 0.36) / 5) ** 2) * 18)[..., None]   # smooth lead-in ring
+
+# Only the top edge of the record shows on the page, and round grooves look the same at any angle,
+# so the turning needs marks that aren't round: two soft light wedges caught in the grooves
+# (painted on, so they travel with the record), a couple of faint scuffs and some dust.
+def wedge(center, width):
+    d = np.angle(np.exp(1j * (ang - center)))
+    return np.exp(-(d / width) ** 2)
+sheen = 0.55 * wedge(-1.15, 0.22) + 0.35 * wedge(1.95, 0.3) + 0.18 * wedge(0.45, 0.12)
+rec += ((0.35 + 0.65 * grooves) * sheen * band * 100)[..., None] * np.array([0.8, 0.92, 1.0], np.float32)
+scuff = np.zeros_like(r)
+for _ in range(9):
+    rc, a0 = rng.uniform(R * 0.45, R * 0.97), rng.uniform(-np.pi, np.pi)
+    span, w = rng.uniform(0.05, 0.22), rng.uniform(1.0, 2.2)
+    scuff += rng.uniform(0.4, 1.0) * np.exp(-((r - rc) / w) ** 2) * wedge(a0, span)
+dust = (rng.random(r.shape) > 0.99985).astype(np.float32)
+dust = np.asarray(Image.fromarray((dust * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1)), np.float32) / 255 * 4
+rec += (np.clip(scuff * 26 + dust * 90, 0, 60) * band)[..., None] * np.array([0.85, 0.93, 1.0], np.float32)
 
 # Label: the Groove mark (blue disc cut into rows, centre hole), as in the app icon.
 LR = R * 0.31
