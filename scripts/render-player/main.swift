@@ -73,58 +73,49 @@ func drawCentered(_ img: NSImage, at c: CGPoint) {
              from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
 }
 
-/// The app's hand-drawn loop (same maths as LoopShape in DiscScreen.swift).
-func loop(_ points: [CGPoint]) -> NSBezierPath {
-    let p = NSBezierPath()
-    let n = points.count
-    let cx = points.map(\.x).reduce(0, +) / CGFloat(n), cy = points.map(\.y).reduce(0, +) / CGFloat(n)
-    let turns: CGFloat = 1.13, steps = 220, start = CGFloat(n) * 0.62
-    for s in 0...steps {
-        let u = CGFloat(s) / CGFloat(steps) * turns
-        let f = start + u * CGFloat(n)
-        let i = Int(floor(f)) % n, j = (i + 1) % n, t = f - floor(f)
-        let q = CGPoint(x: points[i].x + (points[j].x - points[i].x) * t, y: points[i].y + (points[j].y - points[i].y) * t)
-        let a = u * 2 * .pi
-        let k = 1.07 + 0.018 * sin(a * 2 + 1.3) + 0.012 * sin(a * 5 + 0.4) + 0.045 * u
-        let pt = CGPoint(x: cx + (q.x - cx) * k, y: cy + (q.y - cy) * k)
-        if s == 0 { p.move(to: pt) } else { p.line(to: pt) }
-    }
-    return p
-}
-
 // MARK: Render
 
 @MainActor
 func render(dark: Bool, to path: String) {
-    let W: CGFloat = 1440, H: CGFloat = 900, scale: CGFloat = 2
+    // RENDER_W / RENDER_H try other screen shapes (default: a 16:10 MacBook screen).
+    let env = ProcessInfo.processInfo.environment
+    let W = CGFloat(Double(env["RENDER_W"] ?? "") ?? 1440), H = CGFloat(Double(env["RENDER_H"] ?? "") ?? 900), scale: CGFloat = 2
     let ink = dark ? NSColor.white : NSColor(white: 0.07, alpha: 1)
 
     let stage = DiscStage(dark: dark)
-    let row = DiscRow()
+    let row = DiscRow(dark: dark)
+    row.fit(width: W, height: H)
     stage.scene.rootNode.addChildNode(row.root)
     var h = DiscHistory()
     h.defaults = UserDefaults(suiteName: "playlisted-render")!
     for (t, a, p, top) in songs { _ = h.show(title: t, artist: a, art: cover(t, a, p, textOnTop: top)) }
     row.sync(h, dir: 0, animated: false)
-    // A pleasing turn for each disc (they spin in the app).
-    for (i, n) in row.root.childNodes.enumerated() {
-        n.childNodes.first?.childNodes.first?.eulerAngles.y = [0.4, 2.2, 1.1, 2.9, 0.15][i % 5]
-    }
 
     let r = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
     r.scene = stage.scene
     r.pointOfView = stage.camera
     let shot = r.snapshot(atTime: 0, with: CGSize(width: W * scale, height: H * scale), antialiasingMode: .multisampling4X)
-    // Disc outline in screen points (the renderer's viewport is the snapshot size, in pixels).
-    let ring = row.currentOutline().map { p -> CGPoint in
-        let q = r.projectPoint(p)
-        return CGPoint(x: q.x / scale, y: H - q.y / scale)
-    }
+    // Where the "Now playing" tag hangs, in screen points (the renderer's viewport is the snapshot size, in pixels).
+    let mq = r.projectPoint(row.currentMark()!)
+    let mark = CGPoint(x: mq.x / scale, y: H - mq.y / scale + 26)
 
     let img = NSImage(size: NSSize(width: W, height: H), flipped: true) { _ in
         shot.draw(in: NSRect(x: 0, y: 0, width: W, height: H), from: .zero, operation: .copy, fraction: 1, respectFlipped: true, hints: nil)
-        ink.withAlphaComponent(0.9).setStroke()
-        let lp = loop(ring); lp.lineWidth = 2.2; lp.lineCapStyle = .round; lp.lineJoinStyle = .round; lp.stroke()
+        // The "Now playing" tag (NowPlayingTag in DiscScreen.swift): bars + label in a capsule.
+        let label = text("NOW PLAYING", .systemFont(ofSize: 10, weight: .semibold), ink.withAlphaComponent(0.85), kern: 1.8)
+        let lw = label.size().width, pw = 12 + 9.5 + 8 + lw + 12, ph: CGFloat = 26
+        let pill = NSRect(x: mark.x - pw / 2, y: mark.y - ph / 2, width: pw, height: ph)
+        ink.withAlphaComponent(0.08).setFill()
+        NSBezierPath(roundedRect: pill, xRadius: ph / 2, yRadius: ph / 2).fill()
+        ink.withAlphaComponent(0.22).setStroke()
+        let border = NSBezierPath(roundedRect: pill.insetBy(dx: 0.5, dy: 0.5), xRadius: ph / 2 - 0.5, yRadius: ph / 2 - 0.5)
+        border.lineWidth = 1; border.stroke()
+        ink.setFill()
+        for (i, bh) in [5.0, 9.0, 6.5].enumerated() {
+            let bx = pill.minX + 12 + CGFloat(i) * 3.5
+            NSBezierPath(roundedRect: NSRect(x: bx, y: pill.midY + 4.5 - bh, width: 2, height: bh), xRadius: 1, yRadius: 1).fill()
+        }
+        label.draw(at: NSPoint(x: pill.minX + 12 + 9.5 + 8, y: pill.midY - label.size().height / 2))
 
         // Top-right buttons
         for (i, name) in ["xmark", dark ? "sun.max" : "moon", "quote.bubble.fill"].enumerated() {

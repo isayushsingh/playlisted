@@ -5,7 +5,7 @@
 //  What's drawn over the discs in the full-screen player: one column on the right with an
 //  editorial info table (title, artist, album, the playlists it's in, when it was added, up next),
 //  the lyric line, and the progress bar with ⏮ ⏯ ⏭; lyrics / light-dark / close buttons top-right,
-//  and the hand-drawn circle around the playing disc. When the mouse rests,
+//  and a "Now playing" tag with moving bars under the open case. When the mouse rests,
 //  the buttons and pointer hide and the controls dim, so it works as an idle screen.
 //
 
@@ -29,10 +29,15 @@ struct DiscScreen: View {
                         // Click a past disc to play that song again (when it's in your library).
                         .onTapGesture(coordinateSpace: .local) { p in c.click(at: p, in: g.size) }
                 }
-                HandCircle(points: c.ring, ink: ink, draw: c.ringDraw)
-                    .opacity(c.ringVisible ? 1 : 0)
-                    .animation(.easeInOut(duration: c.ringVisible ? 0.3 : 0.15), value: c.ringVisible)
-                    .allowsHitTesting(false)
+                if let p = c.mark {
+                    NowPlayingTag(ink: ink, playing: m.isPlaying)
+                        .fixedSize()
+                        .position(x: p.x, y: p.y + 26)
+                        .opacity(c.markVisible ? 1 : 0)
+                        .offset(y: c.markVisible ? 0 : 6)
+                        .animation(.easeOut(duration: c.markVisible ? 0.4 : 0.15), value: c.markVisible)
+                        .allowsHitTesting(false)
+                }
                 // Buttons along the top right; they hide when the mouse rests.
                 VStack {
                     HStack(spacing: 8) {
@@ -236,50 +241,24 @@ private struct DiscLyric: View {
     }
 }
 
-// MARK: Hand-drawn circle
+// MARK: Now playing tag
 
-/// A loose pen loop around the playing disc, drawn in one stroke that overshoots its start,
-/// like a circle scribbled on a printout. `points` is the disc's outline on screen.
-private struct HandCircle: View {
-    let points: [CGPoint]
+/// A small pill under the open case: moving bars (still when paused) and "NOW PLAYING".
+private struct NowPlayingTag: View {
     let ink: Color
-    let draw: Int
-    @State private var progress: CGFloat = 0
+    let playing: Bool
     var body: some View {
-        LoopShape(points: points)
-            .trim(from: 0, to: progress)
-            .stroke(ink.opacity(0.9), style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-            .onChange(of: draw) { _ in
-                progress = 0
-                withAnimation(.easeInOut(duration: 1.2)) { progress = 1 }
-            }
-            .onAppear { withAnimation(.easeInOut(duration: 1.2)) { progress = 1 } }
-    }
-}
-
-private struct LoopShape: Shape {
-    let points: [CGPoint]
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let n = points.count
-        guard n > 3 else { return p }
-        let cx = points.map(\.x).reduce(0, +) / CGFloat(n)
-        let cy = points.map(\.y).reduce(0, +) / CGFloat(n)
-        let turns: CGFloat = 1.13, steps = 220
-        let start = CGFloat(n) * 0.62          // begin top-left, like a hand would
-        for s in 0...steps {
-            let u = CGFloat(s) / CGFloat(steps) * turns
-            let f = start + u * CGFloat(n)
-            let i = Int(floor(f)) % n, j = (i + 1) % n, t = f - floor(f)
-            let q = CGPoint(x: points[i].x + (points[j].x - points[i].x) * t,
-                            y: points[i].y + (points[j].y - points[i].y) * t)
-            // Slightly uneven, and spiralling out a touch so the overlap doesn't sit on the start.
-            let a = u * 2 * .pi
-            let k = 1.07 + 0.018 * sin(a * 2 + 1.3) + 0.012 * sin(a * 5 + 0.4) + 0.045 * u
-            let pt = CGPoint(x: cx + (q.x - cx) * k, y: cy + (q.y - cy) * k)
-            if s == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        HStack(spacing: 8) {
+            Equalizer(playing: playing, tint: ink)
+            Text(playing ? "NOW PLAYING" : "PAUSED")
+                .font(.system(size: 10, weight: .semibold))
+                .kerning(1.8)
+                .foregroundStyle(ink.opacity(0.85))
         }
-        return p
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(ink.opacity(0.08)))
+        .overlay(Capsule().strokeBorder(ink.opacity(0.22), lineWidth: 1))
     }
 }
 

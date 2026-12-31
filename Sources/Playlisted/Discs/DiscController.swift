@@ -51,23 +51,21 @@ final class DiscController: ObservableObject {
     private var row: DiscRow?
     private var keyMonitor: Any?
     private var syncTimer: Timer?
-    private var ringWork: DispatchWorkItem?
+    private var markWork: DispatchWorkItem?
     private var previousApp: NSRunningApplication?
 
-    /// The hand-drawn circle around the playing disc, in view points (top-left origin).
-    @Published var ring: [CGPoint] = []
-    /// Bumped when the circle should draw itself again (a new song).
-    @Published var ringDraw = 0
-    @Published var ringVisible = false
+    /// Where the "Now playing" tag hangs under the open case, in view points (top-left origin).
+    @Published var mark: CGPoint?
+    @Published var markVisible = false
     /// A short line at the bottom ("Not in your library").
     @Published var toast: String?
     private var toastWork: DispatchWorkItem?
-    private var ringFor: String?
 
     @Published var dark = UserDefaults.standard.object(forKey: "discDark") as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(dark, forKey: "discDark")
             stage?.apply(dark: dark)
+            row?.dark = dark
             view?.backgroundColor = DiscStage.background(dark: dark)
             window?.backgroundColor = DiscStage.background(dark: dark)
         }
@@ -93,11 +91,11 @@ final class DiscController: ObservableObject {
             guard dir != 0 else { return }
             upNext = nil
             guard let row else { return }
-            ringVisible = false
+            markVisible = false
             row.sync(history, dir: dir, animated: true)
             fetchMissingArt()
             loadNext()
-            scheduleRing()
+            scheduleMark()
         } else if m.artwork !== lastArt, let art = m.artwork {
             lastArt = art
             if history.cur >= 0, history.entries[history.cur].key == key {
@@ -121,7 +119,8 @@ final class DiscController: ObservableObject {
         }
 
         let stage = DiscStage(dark: dark)
-        let row = DiscRow()
+        let row = DiscRow(dark: dark)
+        row.fit(width: screen.frame.width, height: screen.frame.height)
         stage.scene.rootNode.addChildNode(row.root)
         row.playing = m.isPlaying
         let v = SCNView(frame: NSRect(origin: .zero, size: screen.frame.size))
@@ -159,10 +158,9 @@ final class DiscController: ObservableObject {
         syncTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.m.syncPlayback() }
         }
-        ringFor = nil
         fetchMissingArt()
         loadNext()
-        scheduleRing(after: 0.5)
+        scheduleMark(after: 0.5)
     }
 
     private func key(_ code: UInt16) -> Bool {
@@ -181,8 +179,8 @@ final class DiscController: ObservableObject {
         window = nil
         if let k = keyMonitor { NSEvent.removeMonitor(k); keyMonitor = nil }
         syncTimer?.invalidate(); syncTimer = nil
-        ringWork?.cancel()
-        ringVisible = false
+        markWork?.cancel()
+        markVisible = false
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.25
             w.animator().alphaValue = 0
@@ -281,27 +279,22 @@ final class DiscController: ObservableObject {
         }
     }
 
-    // MARK: Hand-drawn circle
+    // MARK: Now playing tag
 
-    /// Once the discs have settled, outline the playing one; a new song draws the circle again.
-    private func scheduleRing(after delay: Double = 1.1) {
-        ringWork?.cancel()
+    /// Once the cases have settled (and the lid is open), hang the tag under the playing one.
+    private func scheduleMark(after delay: Double = 1.1) {
+        markWork?.cancel()
         let w = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated { self?.updateRing() }
+            MainActor.assumeIsolated { self?.updateMark() }
         }
-        ringWork = w
+        markWork = w
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: w)
     }
 
-    private func updateRing() {
-        guard let row, let view, history.cur >= 0 else { ringVisible = false; return }
-        let h = view.bounds.height
-        ring = row.currentOutline().map { p in
-            let q = view.projectPoint(p)
-            return CGPoint(x: q.x, y: h - q.y)
-        }
-        let key = history.entries[history.cur].key
-        if key != ringFor { ringFor = key; ringDraw += 1 }
-        ringVisible = true
+    private func updateMark() {
+        guard let row, let view, let p = row.currentMark() else { markVisible = false; return }
+        let q = view.projectPoint(p)
+        mark = CGPoint(x: q.x, y: view.bounds.height - q.y)
+        markVisible = true
     }
 }

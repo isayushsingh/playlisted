@@ -30,7 +30,7 @@ PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   body { background: url('{sky}') center 30% / cover, #5c9fe0; color: #fff; display: flex; flex-direction: column; align-items: center;
          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   body::after { content: ""; position: fixed; inset: auto 0 0; height: 360px; background: linear-gradient(180deg, rgba(11,11,12,0), rgba(11,11,12,.55)); z-index: -1; }
-  .brand { position: absolute; left: 44px; top: 38px; display: flex; align-items: center; gap: 12px; font: 650 22px/1 inherit; letter-spacing: -.02em; }
+  .brand { position: absolute; left: 44px; top: 38px; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
   .brand img { width: 40px; height: 40px; }
   h1 { margin: 92px 0 0; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -.045em; text-shadow: 0 2px 24px rgba(20,60,120,.25); }
   p { margin: 18px 0 0; font-size: 24px; font-weight: 500; letter-spacing: -.01em; color: rgba(255,255,255,.95); text-shadow: 0 1px 12px rgba(20,60,120,.2); }
