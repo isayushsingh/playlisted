@@ -853,7 +853,7 @@
     <span class="lbl">Featured on</span>
     <div class="badges">
       <a href="https://macbase.app/apps/playlisted?ref=badge" target="_blank" rel="noopener"><img src="https://macbase.app/badge/featured-on-macbase-dark.svg" alt="Playlisted is featured on MacBase" height="64" style="height:64px;width:auto"></a>
-      <a href="https://pickmacapps.store" target="_blank" rel="noopener"><img src="https://pickmacapps.store/badge-classic.svg" alt="Featured on PickMacApps" width="200" height="54"></a>
+      <a href="https://pickmacapps.store/apps/playlisted" target="_blank" rel="noopener"><img src="https://pickmacapps.store/badge-classic.svg" alt="Featured on PickMacApps" width="200" height="54"></a>
       <a href="https://www.trymacapps.com" target="_blank" rel="noopener"><img src="https://www.trymacapps.com/badge.png" alt="Featured on TryMacApps" width="200" height="67"></a>
       <a href="https://justmacapps.com/apps/playlisted" data-justmacapps="cd5d40ec-b01d-46b5-ab15-3299e1216924" target="_blank" rel="noopener"><img src="https://justmacapps.com/badges/playlisted.svg?style=download" alt="Download it on JustMacApps" width="240" height="56"></a>
       <a href="https://macappindex.com/apps/playlisted?ref=badge" target="_blank" title="playlisted on Mac App Index"><img src="https://macappindex.com/apps/playlisted/badge.svg?theme=dark&height=40" alt="playlisted on Mac App Index" width="160" height="40"></a>
@@ -1508,6 +1508,12 @@ curl -fsSL https://raw.githubusercontent.com/isayushsingh/playlisted/main/instal
     navigator.clipboard.writeText(document.getElementById('brewCmd').textContent).then(() => {
       copyBtn.textContent = 'Copied'; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
     }).catch(() => { getSelection().selectAllChildren(document.getElementById('brewCmd')); });
+  });
+
+  // A directory that moves or drops its badge image shouldn't leave a broken box: hide that badge.
+  document.querySelectorAll('.badges img').forEach(img => {
+    const hide = () => { img.closest('a').hidden = true; };
+    if (img.complete && img.naturalWidth === 0) hide(); else img.addEventListener('error', hide);
   });
 
   // Live download count on the download card: every release zip, from GitHub (hidden if it can't be read).
